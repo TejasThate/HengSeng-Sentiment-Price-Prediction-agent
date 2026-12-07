@@ -1,0 +1,33 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets (NEVER commit real tokens)
+.env
+.env.*
+!.env.example
+
+# Raw & processed data (N-05: raw scraped text stays out of public repo)
+data/raw/
+data/processed/
+data/*.duckdb
+data/*.duckdb.wal
+data/cache/
+reports/generated/
+
+# Python caches & builds
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/

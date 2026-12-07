@@ -1,0 +1,53 @@
+social_sources:
+  HKEX:
+    - id: "lihkg"
+      role: "primary"
+      type: "forum"
+      actor_slug: "claude_code_reviewer/lihkg-scraper-en"
+      actor_id: "PJDFRxJdpPknN9nYn"
+      fallback_actor_slug: "claude_code_reviewer/lihkg-scraper"
+      fallback_actor_id: "pwCnD34epqg3YfeMB"
+      notes: "LIHKG forum search + thread replies; supports dateFrom; no views/reposts/followers."
+    - id: "telegram"
+      role: "secondary"
+      type: "channel_broadcast"
+      actor_slug: "pomlabs/telegram-channel-scraper"
+      actor_id: null # Resolve dynamically via Apify API before submission
+      fallback_actor_slug: "datalume/telegram-channel-scraper"
+      notes: "Public t.me/s/<channel> scraper; requires vetted channels in telegram_channels.yaml."
+
+  KRX:
+    - id: "naver"
+      role: "primary"
+      type: "stock_board"
+      actor_slug: "hgservices/naver-stock-discussion-scraper"
+      actor_id: "xXFbG2oX6UpaPtcTC"
+      fallback_actor_slug: null
+      notes: "Naver Finance Jongmok-toronsil; query by 6-digit stock code; filter itemNewsPrice."
+    - id: "telegram"
+      role: "secondary"
+      type: "channel_broadcast"
+      actor_slug: "pomlabs/telegram-channel-scraper"
+      actor_id: null # Resolve dynamically via Apify API before submission
+      fallback_actor_slug: "pnda/telegram-channel-scraper"
+      notes: "Public Korean stock Telegram channels; matched locally via alias table."
+
+news_sources:
+  primary:
+    id: "exa"
+    endpoint: "https://api.exa.ai/search"
+    category: "news"
+  optional:
+    id: "tavily"
+    enabled: false
+    endpoint: "https://api.tavily.com/search"
+
+market_sources:
+  HKEX:
+    primary: "yfinance"
+    cross_check: null
+  KRX:
+    primary: "yfinance"
+    cross_check: "finance_datareader"
+    reconciliation_max_diff_pct: 0.5
+    reconciliation_min_match_rate: 0.98

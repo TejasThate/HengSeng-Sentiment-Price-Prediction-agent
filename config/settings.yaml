@@ -1,0 +1,46 @@
+project:
+  name: "hengseng-sentiment-agent"
+  db_path: "data/hsp.duckdb"
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  reports_dir: "reports/generated"
+
+collection:
+  lookback_days: 10
+  market_history_years: 3
+  allow_mock: false
+  dry_run: false
+
+cost_guards:
+  apify_total_max_usd: 45.0
+  lihkg_per_ticker_max_usd: 3.0
+  lihkg_total_max_usd: 15.0
+  naver_total_max_usd: 25.0
+  telegram_total_max_usd: 5.0
+  exa_max_requests_per_run: 100
+  tavily_max_requests_per_run: 50
+
+lihkg:
+  top_n_threads_per_ticker: 15
+  max_replies_per_thread: 60
+  max_items_search: 200
+  use_residential_proxy_fallback: true
+  enable_ai_labels: false # Always false: avoids non-reproducible third-party labeling
+
+naver:
+  max_results_per_ticker: 500
+  filter_auto_price_alerts: true # Drops postType == itemNewsPrice
+
+telegram:
+  max_messages_per_channel: 300
+
+exa:
+  category: "news"
+  num_results_per_query: 20
+  include_text_chars: 1500
+  use_highlights: true
+
+tavily:
+  enabled: false # Optional secondary cross-check behind feature flag
+  topic: "news"
+  max_results: 10

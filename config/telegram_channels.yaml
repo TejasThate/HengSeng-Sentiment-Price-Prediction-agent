@@ -1,0 +1,23 @@
+# Telegram Channel Vetting Registry (Human-in-the-Loop Protocol)
+# Rules:
+# 1. Public t.me/s/<channel> channels ONLY (never login-gated/private groups).
+# 2. Must be active in last 10 days, discuss exchange tickers, and have <30% forwards.
+# 3. Reject paid-signal pumpers, referral spam, and copy-paste bots.
+# 4. Run `hsp ingest telegram --dry-run` first to estimate cost before scraping.
+
+channels:
+  HKEX:
+    # Populate/verify handles with the Day-1 Telegram pilot before live scraping:
+    - handle: "hsi_stock_watch_placeholder"
+      language: "zh-HK"
+      subscribers: null
+      vetted: false
+      vetted_date: null
+      rationale: "Placeholder — replace with 3+ vetted public HK stock channels from Apify directory lookup."
+  KRX:
+    - handle: "krx_stock_watch_placeholder"
+      language: "ko"
+      subscribers: null
+      vetted: false
+      vetted_date: null
+      rationale: "Placeholder — replace with 3+ vetted public KR stock channels from Apify directory lookup."

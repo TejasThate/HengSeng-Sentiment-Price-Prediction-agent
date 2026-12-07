@@ -1,0 +1,122 @@
+exchanges:
+  HKEX:
+    calendar_code: "XHKG"
+    timezone: "Asia/Hong_Kong"
+    currency: "HKD"
+    assets:
+      - ticker: "0700.HK"
+        code: "0700"
+        yahoo_symbol: "0700.HK"
+        fdr_symbol: null
+        asset_name: "Tencent Holdings"
+        sector: "Technology / Internet"
+        aliases:
+          ticker_code: ["0700.HK", "0700", "700.HK", "700"]
+          cashtag: ["$0700.HK", "$0700", "$TCEHY", "#0700", "#700"]
+          name: ["Tencent", "Tencent Holdings", "騰訊", "騰訊控股"]
+          nickname: ["企鵝", "大鵝", "700號"]
+      - ticker: "9988.HK"
+        code: "9988"
+        yahoo_symbol: "9988.HK"
+        fdr_symbol: null
+        asset_name: "Alibaba Group"
+        sector: "E-Commerce / Cloud"
+        aliases:
+          ticker_code: ["9988.HK", "9988"]
+          cashtag: ["$9988.HK", "$9988", "$BABA", "#9988"]
+          name: ["Alibaba", "Alibaba Group", "阿里巴巴", "阿里"]
+          nickname: ["Baba", "馬雲", "阿里爸爸"]
+      - ticker: "1810.HK"
+        code: "1810"
+        yahoo_symbol: "1810.HK"
+        fdr_symbol: null
+        asset_name: "Xiaomi Corporation"
+        sector: "Consumer Electronics / EV"
+        aliases:
+          ticker_code: ["1810.HK", "1810"]
+          cashtag: ["$1810.HK", "$1810", "#1810"]
+          name: ["Xiaomi", "Xiaomi Corp", "小米", "小米集團"]
+          nickname: ["雷軍", "SU7", "小米汽車"]
+      - ticker: "3690.HK"
+        code: "3690"
+        yahoo_symbol: "3690.HK"
+        fdr_symbol: null
+        asset_name: "Meituan"
+        sector: "Local Services / Tech"
+        aliases:
+          ticker_code: ["3690.HK", "3690"]
+          cashtag: ["$3690.HK", "$3690", "#3690"]
+          name: ["Meituan", "美團", "美團點評"]
+          nickname: ["袋鼠", "Keeta"]
+      - ticker: "1211.HK"
+        code: "1211"
+        yahoo_symbol: "1211.HK"
+        fdr_symbol: null
+        asset_name: "BYD Company"
+        sector: "Electric Vehicles / Batteries"
+        aliases:
+          ticker_code: ["1211.HK", "1211"]
+          cashtag: ["$1211.HK", "$1211", "#1211"]
+          name: ["BYD", "BYD Company", "比亞迪", "比亞迪股份"]
+          nickname: ["BYD Auto", "比亞迪電動車"]
+
+  KRX:
+    calendar_code: "XKRX"
+    timezone: "Asia/Seoul"
+    currency: "KRW"
+    assets:
+      - ticker: "005930.KS"
+        code: "005930"
+        yahoo_symbol: "005930.KS"
+        fdr_symbol: "005930"
+        asset_name: "Samsung Electronics"
+        sector: "Semiconductors / Hardware"
+        aliases:
+          ticker_code: ["005930.KS", "005930"]
+          cashtag: ["$005930", "$005930.KS", "#005930", "#삼성전자"]
+          name: ["Samsung Electronics", "삼성전자"]
+          nickname: ["삼전", "삼성", "전자"]
+      - ticker: "000660.KS"
+        code: "000660"
+        yahoo_symbol: "000660.KS"
+        fdr_symbol: "000660"
+        asset_name: "SK Hynix"
+        sector: "Semiconductors / HBM"
+        aliases:
+          ticker_code: ["000660.KS", "000660"]
+          cashtag: ["$000660", "$000660.KS", "#000660", "#SK하이닉스"]
+          name: ["SK Hynix", "SK하이닉스", "하이닉스"]
+          nickname: ["하닉", "닉스"]
+      - ticker: "035420.KS"
+        code: "035420"
+        yahoo_symbol: "035420.KS"
+        fdr_symbol: "035420"
+        asset_name: "NAVER Corporation"
+        sector: "Internet / AI"
+        aliases:
+          ticker_code: ["035420.KS", "035420"]
+          cashtag: ["$035420", "$035420.KS", "#035420", "#네이버"]
+          name: ["NAVER", "Naver Corp", "네이버"]
+          nickname: ["초록창", "네이버웹툰"]
+      - ticker: "035720.KS"
+        code: "035720"
+        yahoo_symbol: "035720.KS"
+        fdr_symbol: "035720"
+        asset_name: "Kakao Corporation"
+        sector: "Internet / Platform"
+        aliases:
+          ticker_code: ["035720.KS", "035720"]
+          cashtag: ["$035720", "$035720.KS", "#035720", "#카카오"]
+          name: ["Kakao", "Kakao Corp", "카카오"]
+          nickname: ["카톡", "카카오톡"]
+      - ticker: "005380.KS"
+        code: "005380"
+        yahoo_symbol: "005380.KS"
+        fdr_symbol: "005380"
+        asset_name: "Hyundai Motor"
+        sector: "Automotive / Mobility"
+        aliases:
+          ticker_code: ["005380.KS", "005380"]
+          cashtag: ["$005380", "$005380.KS", "#005380", "#현대차"]
+          name: ["Hyundai Motor", "Hyundai", "현대자동차", "현대차"]
+          nickname: ["현차", "현기차"]
