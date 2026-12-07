@@ -43,12 +43,12 @@ class EnvSecrets(BaseSettings):
 class CostGuardsConfig(BaseModel):
     """Hard caps for API usage to prevent runaway scraping costs."""
 
-    apify_total_max_usd: float = 45.0
-    market_total_max_usd: float = 10.0
-    lihkg_per_ticker_max_usd: float = 3.0
-    lihkg_total_max_usd: float = 15.0
-    naver_total_max_usd: float = 25.0
-    telegram_total_max_usd: float = 5.0
+    apify_total_max_usd: float = 4.50
+    market_total_max_usd: float = 0.60
+    lihkg_per_ticker_max_usd: float = 0.35
+    lihkg_total_max_usd: float = 1.50
+    naver_total_max_usd: float = 1.75
+    telegram_total_max_usd: float = 0.65
     exa_max_requests_per_run: int = 100
     tavily_max_requests_per_run: int = 50
 
@@ -67,26 +67,27 @@ class CollectionConfig(BaseModel):
     """Collection window and safety flags."""
 
     lookback_days: int = 10
-    market_history_years: int = 3
+    market_history_range: str = "5y"
+    krx_crosscheck_days: int = 10
     allow_mock: bool = False
     dry_run: bool = False
 
 
 class LihkgConfig(BaseModel):
-    top_n_threads_per_ticker: int = 15
-    max_replies_per_thread: int = 60
-    max_items_search: int = 200
+    top_n_threads_per_ticker: int = 5
+    max_replies_per_thread: int = 10
+    max_items_search: int = 25
     use_residential_proxy_fallback: bool = True
     enable_ai_labels: bool = False
 
 
 class NaverConfig(BaseModel):
-    max_results_per_ticker: int = 500
+    max_results_per_ticker: int = 100
     filter_auto_price_alerts: bool = True
 
 
 class TelegramConfig(BaseModel):
-    max_messages_per_channel: int = 300
+    max_messages_per_channel: int = 80
 
 
 class ExaConfig(BaseModel):

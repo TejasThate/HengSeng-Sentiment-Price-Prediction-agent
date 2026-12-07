@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import timedelta
 from typing import Any
 
 import pandas as pd
@@ -10,7 +10,6 @@ import pandas as pd
 from hsp.core.config import SourcesConfig
 from hsp.core.logging import get_logger
 from hsp.core.time_utils import get_calendar, get_session_close_utc, now_utc
-from hsp.ingest.base import CostLedger
 from hsp.ingest.social import ApifyRunner
 from hsp.storage.models import DataOrigin, PriceBar
 from hsp.universe.registry import AssetSpec
@@ -32,7 +31,11 @@ def normalize_historical_actor_rows(
     for item in rows:
         if item.get("dry_run"):
             continue
-        history = item.get("history")
+        item_sym = str(item.get("symbol") or "").strip().upper()
+        if item_sym and item_sym != asset.apify_symbol.upper():
+            continue
+
+        history = item.get("bars") or item.get("history")
         records = history if isinstance(history, list) else [item]
         for row in records:
             raw_date = row.get("date")
@@ -42,17 +45,18 @@ def normalize_historical_actor_rows(
             if not cal.is_session(pd.Timestamp(sess_date)):
                 continue
             open_p = row.get("open")
-            high_p = row.get("high")
-            low_p = row.get("low")
             close_p = row.get("close")
             if open_p is None or close_p is None:
                 continue
             open_f, close_f = float(open_p), float(close_p)
             if open_f <= 0 or close_f <= 0:
                 continue
+            high_p = row.get("high")
+            low_p = row.get("low")
             high_f = max(float(high_p) if high_p is not None else close_f, open_f, close_f)
             low_f = min(float(low_p) if low_p is not None else close_f, open_f, close_f)
-            adj_f = float(row.get("adjClose") or close_f)
+            adj_raw = row.get("adj_close") if row.get("adj_close") is not None else row.get("adjClose")
+            adj_f = float(adj_raw) if adj_raw is not None else close_f
             vol = int(row.get("volume") or 0)
 
             bars.append(
@@ -91,6 +95,9 @@ def normalize_krx_actor_rows(
 
     for row in rows:
         if row.get("dry_run"):
+            continue
+        row_ticker = str(row.get("ticker") or "").strip()
+        if row_ticker and row_ticker != asset.code:
             continue
         raw_date = row.get("date")
         if not raw_date:
@@ -133,87 +140,70 @@ def normalize_krx_actor_rows(
 
 
 class ApifyMarketCollector:
-    """Fetches historical OHLCV bars and official-source portal quotes exclusively via Apify actors."""
+    """Fetches historical OHLCV bars and KRX portal cross-checks exclusively via Apify actors."""
 
     def __init__(self, runner: ApifyRunner, sources: SourcesConfig) -> None:
         self.runner = runner
         self.sources = sources
 
-    def fetch_historical_bars(
-        self, asset: AssetSpec, years: int = 3, dry_run: bool = False
-    ) -> list[PriceBar]:
-        spec = self.sources.market_sources[asset.exchange]
-        actor_slug = (
-            spec.get("fallback_ohlcv_actor_slug")
-            if asset.exchange == "KRX"
-            else spec.get("actor_slug")
-        ) or "newpo/historical-stock-prices"
+    def fetch_historical_bars_batch(
+        self, assets: list[AssetSpec], range_str: str = "5y", dry_run: bool = False
+    ) -> dict[str, list[PriceBar]]:
+        """Batch-fetch OHLCV history for all assets in one Apify actor call (~$0.004 total)."""
+        if not assets:
+            return {}
+        spec = self.sources.market_sources[assets[0].exchange]
+        actor_slug = spec.get("actor_slug") or "newpo/historical-stock-prices"
+        actor_id = spec.get("actor_id") or "YWZJS3JOlxhGhb9io"
         run_input = {
-            "symbols": [asset.apify_symbol],
-            "range": f"{years}y",
+            "symbols": [a.apify_symbol for a in assets],
+            "range": range_str,
+            "interval": "1d",
         }
         _, items, _ = self.runner.run_actor(
             stream="market",
             actor_slug=actor_slug,
-            actor_id=None,
+            actor_id=actor_id,
             run_input=run_input,
             dry_run=dry_run,
-            projected_usd=0.25,
+            projected_usd=0.05,
         )
-        return normalize_historical_actor_rows(items, asset, source_name="apify_historical_prices")
+        return {
+            a.ticker: normalize_historical_actor_rows(items, a, source_name="apify_historical_prices")
+            for a in assets
+        }
 
-    def fetch_krx_ohlcv(
-        self, asset: AssetSpec, years: int = 3, dry_run: bool = False
-    ) -> list[PriceBar]:
-        actor_slug = self.sources.market_sources["KRX"]["actor_slug"]
+    def fetch_krx_ohlcv_window(
+        self, assets: list[AssetSpec], days: int = 10, dry_run: bool = False
+    ) -> dict[str, list[PriceBar]]:
+        """Fetch recent KRX daily bars via `huggable_quote/krx-stock-scraper` as cross-check."""
+        if not assets:
+            return {}
+        spec = self.sources.market_sources["KRX"]
+        actor_slug = spec["cross_check_actor_slug"]
+        actor_id = spec.get("cross_check_actor_id")
         end_day = now_utc().date()
-        start_day = end_day - timedelta(days=365 * years)
+        start_day = end_day - timedelta(days=days + 7)
         run_input = {
             "mode": "stock_detail",
-            "tickers": [asset.code],
-            "market": "all",
-            "dateFrom": start_day.isoformat(),
-            "dateTo": end_day.isoformat(),
+            "tickers": [a.code for a in assets],
+            "market": "ALL",
+            "fromDate": start_day.isoformat(),
+            "toDate": end_day.isoformat(),
+            "frequency": "daily",
         }
         _, items, _ = self.runner.run_actor(
             stream="market",
             actor_slug=actor_slug,
-            actor_id=None,
+            actor_id=actor_id,
             run_input=run_input,
             dry_run=dry_run,
-            projected_usd=0.25,
+            projected_usd=0.45,
         )
-        return normalize_krx_actor_rows(items, asset, source_name="apify_krx_stock")
-
-    def fetch_aastocks_quote(self, asset: AssetSpec, dry_run: bool = False) -> list[dict[str, Any]]:
-        """Optional HKEX current-quote snapshot via official PDF source AAStocks."""
-        if not asset.aastocks_code:
-            return []
-        actor_slug = self.sources.market_sources["HKEX"]["quote_actor_slug"]
-        run_input = {"mode": "quote", "symbols": [asset.aastocks_code]}
-        _, items, _ = self.runner.run_actor(
-            stream="market",
-            actor_slug=actor_slug,
-            actor_id=None,
-            run_input=run_input,
-            dry_run=dry_run,
-            projected_usd=0.1,
-        )
-        return items
-
-    def fetch_naver_finance_quote(self, asset: AssetSpec, dry_run: bool = False) -> list[dict[str, Any]]:
-        """Optional KRX metrics snapshot via official PDF source Naver Finance."""
-        actor_slug = self.sources.market_sources["KRX"]["cross_check_actor_slug"]
-        run_input = {"stockCodes": [asset.code], "maxItems": 1}
-        _, items, _ = self.runner.run_actor(
-            stream="market",
-            actor_slug=actor_slug,
-            actor_id=None,
-            run_input=run_input,
-            dry_run=dry_run,
-            projected_usd=0.1,
-        )
-        return items
+        return {
+            a.ticker: normalize_krx_actor_rows(items, a, source_name="apify_krx_stock")
+            for a in assets
+        }
 
 
 def reconcile_price_streams(

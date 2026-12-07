@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from decimal import Decimal
 import re
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -75,8 +76,10 @@ class ApifyRunner:
             return slug_or_id
         try:
             info = self._client.actor(slug_or_id).get()
-            if info and info.get("id"):
-                return str(info["id"])
+            if info is not None:
+                aid = info.get("id") if isinstance(info, dict) else getattr(info, "id", None)
+                if aid:
+                    return str(aid)
         except Exception:
             pass
         return slug_or_id
@@ -125,9 +128,12 @@ class ApifyRunner:
             raise IngestionError("APIFY_TOKEN is missing in .env; cannot run live Apify collector.")
 
         target = actor_id or actor_slug
-        resolved_id = self.resolve_actor_id(actor_slug)
+        resolved_id = actor_id or self.resolve_actor_id(actor_slug)
         try:
-            actor_run = self._client.actor(target).call(run_input=run_input)
+            actor_run = self._client.actor(target).call(
+                run_input=run_input,
+                max_total_charge_usd=Decimal(str(round(projected_usd, 4))),
+            )
         except Exception as exc:
             msg = redact(str(exc), self.known_secrets)
             raise IngestionError(f"Apify actor '{actor_slug}' failed: {msg}") from exc
@@ -135,13 +141,18 @@ class ApifyRunner:
         if not actor_run:
             raise IngestionError(f"Apify actor '{actor_slug}' returned empty run handle.")
 
-        dataset_id = actor_run.get("defaultDatasetId")
-        apify_run_id = str(actor_run.get("id") or run_id)
-        build_num = str(actor_run.get("buildNumber") or actor_run.get("buildId") or "")
-        cost_usd = float(actor_run.get("usageUsd") or 0.0)
+        if isinstance(actor_run, dict):
+            dataset_id = actor_run.get("defaultDatasetId")
+            build_num = str(actor_run.get("buildNumber") or actor_run.get("buildId") or "")
+            cost_usd = float(actor_run.get("usageTotalUsd") or actor_run.get("usageUsd") or 0.0)
+        else:
+            dataset_id = getattr(actor_run, "default_dataset_id", None)
+            build_num = str(getattr(actor_run, "build_number", None) or getattr(actor_run, "build_id", None) or "")
+            cost_usd = float(getattr(actor_run, "usage_total_usd", None) or getattr(actor_run, "usage_usd", None) or 0.0)
+
         items: list[dict[str, Any]] = []
         if dataset_id:
-            items = list(self._client.dataset(dataset_id).iterate_items())
+            items = list(self._client.dataset(str(dataset_id)).iterate_items())
 
         self.ledger.record_apify_spend(stream, cost_usd)
         raw_path, raw_sha = write_raw_jsonl(self.settings.project.raw_dir, f"apify_{stream}", run_id, items)
@@ -492,11 +503,11 @@ class SocialIngestionCoordinator:
             return []
 
         spec = next(s for s in self.sources.social_sources[exchange] if s.id == "telegram")
-        start_utc, _ = lookback_window_utc(self.settings.collection.lookback_days)
         run_input = {
             "channels": vetted,
-            "sinceDate": start_utc.date().isoformat(),
-            "maxMessages": self.settings.telegram.max_messages_per_channel,
+            "lastNDays": self.settings.collection.lookback_days,
+            "maxPostsPerChannel": self.settings.telegram.max_messages_per_channel,
+            "includeChannelInfo": True,
         }
         run_id, items, _ = self.runner.run_actor(
             stream="telegram",
@@ -504,6 +515,6 @@ class SocialIngestionCoordinator:
             actor_id=spec.actor_id,
             run_input=run_input,
             dry_run=dry_run,
-            projected_usd=0.5,
+            projected_usd=0.32,
         )
         return normalize_telegram_rows(items, exchange, self.registry, run_id, self.salt)

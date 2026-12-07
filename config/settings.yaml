@@ -7,33 +7,34 @@ project:
 
 collection:
   lookback_days: 10
-  market_history_years: 3
+  market_history_range: "5y"
+  krx_crosscheck_days: 10
   allow_mock: false
   dry_run: false
 
 cost_guards:
-  apify_total_max_usd: 45.0
-  market_total_max_usd: 10.0
-  lihkg_per_ticker_max_usd: 3.0
-  lihkg_total_max_usd: 15.0
-  naver_total_max_usd: 25.0
-  telegram_total_max_usd: 5.0
+  apify_total_max_usd: 4.50
+  market_total_max_usd: 0.60
+  lihkg_per_ticker_max_usd: 0.35
+  lihkg_total_max_usd: 1.50
+  naver_total_max_usd: 1.75
+  telegram_total_max_usd: 0.65
   exa_max_requests_per_run: 100
   tavily_max_requests_per_run: 50
 
 lihkg:
-  top_n_threads_per_ticker: 15
-  max_replies_per_thread: 60
-  max_items_search: 200
+  top_n_threads_per_ticker: 5
+  max_replies_per_thread: 10
+  max_items_search: 25
   use_residential_proxy_fallback: true
   enable_ai_labels: false # Always false: avoids non-reproducible third-party labeling
 
 naver:
-  max_results_per_ticker: 500
+  max_results_per_ticker: 100
   filter_auto_price_alerts: true # Drops postType == itemNewsPrice
 
 telegram:
-  max_messages_per_channel: 300
+  max_messages_per_channel: 80
 
 exa:
   category: "news"

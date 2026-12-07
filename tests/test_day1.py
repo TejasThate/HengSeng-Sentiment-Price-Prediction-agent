@@ -175,8 +175,8 @@ def test_apify_market_normalization_reconciliation_and_duckdb(tmp_path: Path):
     hist_rows = [
         {
             "symbol": "0700.HK",
-            "history": [
-                {"date": "2026-12-01", "open": 400.0, "high": 410.0, "low": 398.0, "close": 405.0, "adjClose": 405.0, "volume": 15000000}
+            "bars": [
+                {"date": "2026-12-01", "open": 400.0, "high": 410.0, "low": 398.0, "close": 405.0, "adj_close": 405.0, "volume": 15000000}
             ],
         }
     ]
@@ -186,9 +186,11 @@ def test_apify_market_normalization_reconciliation_and_duckdb(tmp_path: Path):
     assert hk_bars[0].ts_utc == datetime(2026, 12, 1, 8, 0, tzinfo=UTC)
 
     krx_rows = [
-        {"date": "2026-12-01", "open": 55000, "high": 56000, "low": 54500, "close": 55500, "volume": 1000000}
+        {"ticker": "005930", "date": "2026-12-01", "open": 55000, "high": 56000, "low": 54500, "close": 55500, "volume": 1000000},
+        {"ticker": "000660", "date": "2026-12-01", "open": 100000, "high": 102000, "low": 99000, "close": 101000, "volume": 500000},
     ]
     kr_bars_primary = normalize_krx_actor_rows(krx_rows, kr_asset, data_origin=DataOrigin.MOCK)
+    assert len(kr_bars_primary) == 1  # Filters strictly to asset.code 005930
     kr_bars_secondary = [kr_bars_primary[0].model_copy(update={"source": "apify_historical_prices", "close": 55550.0})]
     rec = reconcile_price_streams(kr_bars_primary, kr_bars_secondary)
     assert rec["passed"] is True

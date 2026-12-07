@@ -70,7 +70,10 @@ def doctor() -> None:
         apify_ok = secrets.apify_token is not None and bool(secrets.apify_token.get_secret_value().strip())
         exa_ok = secrets.exa_api_key is not None and bool(secrets.exa_api_key.get_secret_value().strip())
         tavily_ok = secrets.tavily_api_key is not None and bool(secrets.tavily_api_key.get_secret_value().strip())
-        llm_ok = (secrets.gemini_api_key is not None) or (secrets.openai_api_key is not None)
+        llm_ok = (
+            (secrets.gemini_api_key is not None and bool(secrets.gemini_api_key.get_secret_value().strip()))
+            or (secrets.openai_api_key is not None and bool(secrets.openai_api_key.get_secret_value().strip()))
+        )
 
         table.add_row(
             "APIFY_TOKEN",
@@ -138,8 +141,9 @@ def universe() -> None:
 
 @app.command("ingest-market")
 def ingest_market(
-    years: int = typer.Option(3, help="Years of daily historical OHLCV bars to fetch via Apify."),
+    range_str: str = typer.Option("5y", "--range", help="Apify history range: 1mo|3mo|6mo|1y|2y|5y|10y|ytd|max"),
     exchange: Optional[str] = typer.Option(None, help="Filter by exchange: HKEX or KRX."),
+    krx_crosscheck: bool = typer.Option(False, help="Also pull recent KRX bars via huggable_quote/krx-stock-scraper."),
     dry_run: bool = typer.Option(False, help="Record dry-run manifests without calling Apify."),
 ) -> None:
     """Fetch and validate OHLCV price bars exclusively via Apify actors."""
@@ -149,42 +153,77 @@ def ingest_market(
         runner = ApifyRunner(token, settings, store, ledger, secrets.secret_values())
         market = ApifyMarketCollector(runner, sources)
 
-        table = Table(title=f"Apify Market Ingestion ({years}y daily, dry_run={dry_run})")
+        assets = registry.all_assets(exchange)
+        hist_map = market.fetch_historical_bars_batch(assets, range_str=range_str, dry_run=dry_run)
+        krx_assets = [a for a in assets if a.exchange == "KRX"]
+        krx_map = (
+            market.fetch_krx_ohlcv_window(krx_assets, days=settings.collection.krx_crosscheck_days, dry_run=dry_run)
+            if (krx_crosscheck and krx_assets)
+            else {}
+        )
+
+        table = Table(title=f"Apify Market Ingestion (range={range_str}, dry_run={dry_run})")
         table.add_column("Ticker")
         table.add_column("Primary Bars")
-        table.add_column("Secondary Bars")
+        table.add_column("KRX Cross-Check")
         table.add_column("Validation")
 
-        for asset in registry.all_assets(exchange):
-            if asset.exchange == "KRX":
-                primary = market.fetch_krx_ohlcv(asset, years=years, dry_run=dry_run)
-                secondary = market.fetch_historical_bars(asset, years=years, dry_run=dry_run)
-                store.upsert_price_bars(primary)
+        for asset in assets:
+            primary = hist_map.get(asset.ticker, [])
+            store.upsert_price_bars(primary)
+            secondary = krx_map.get(asset.ticker, [])
+            if secondary:
                 store.upsert_price_bars(secondary)
-                if dry_run:
-                    status = "[yellow]DRY_RUN[/yellow]"
-                else:
-                    rec = reconcile_price_streams(primary, secondary)
-                    status = (
-                        f"[green]MATCH {rec['match_rate']*100:.1f}%[/green]"
-                        if rec["passed"]
-                        else f"[yellow]CHECK {rec['match_rate']*100:.1f}%[/yellow]"
-                    )
-                table.add_row(asset.ticker, str(len(primary)), str(len(secondary)), status)
-            else:
-                primary = market.fetch_historical_bars(asset, years=years, dry_run=dry_run)
-                store.upsert_price_bars(primary)
-                if dry_run:
-                    status = "[yellow]DRY_RUN[/yellow]"
-                else:
-                    san = check_market_sanity(primary, asset.calendar_code)
-                    status = (
-                        f"[green]OK[/green] (gaps={san['missing_sessions']})"
-                        if san["passed"]
-                        else f"[yellow]WARN[/yellow] (gaps={san['missing_sessions']})"
-                    )
-                table.add_row(asset.ticker, str(len(primary)), "-", status)
 
+            if dry_run:
+                status = "[yellow]DRY_RUN[/yellow]"
+            elif secondary:
+                rec = reconcile_price_streams(primary, secondary)
+                san = check_market_sanity(primary, asset.calendar_code)
+                status = (
+                    f"[green]OK[/green] (gaps={san['missing_sessions']}, match={rec['match_rate']*100:.1f}%)"
+                    if san["passed"]
+                    else f"[yellow]WARN[/yellow] (gaps={san['missing_sessions']})"
+                )
+            else:
+                san = check_market_sanity(primary, asset.calendar_code)
+                status = (
+                    f"[green]OK[/green] (gaps={san['missing_sessions']}, zero_vol={san['zero_volume_days']})"
+                    if san["passed"]
+                    else f"[yellow]WARN[/yellow] (gaps={san['missing_sessions']})"
+                )
+            table.add_row(asset.ticker, str(len(primary)), str(len(secondary)) if secondary else "-", status)
+
+        console.print(table)
+    finally:
+        store.close()
+
+
+@app.command("replay-market")
+def replay_market(raw_jsonl: Path = typer.Argument(..., help="Path to saved raw JSONL snapshot.")) -> None:
+    """Re-normalize and load OHLCV bars from an immutable raw JSONL snapshot ($0 cost)."""
+    import json
+    from hsp.ingest.market import normalize_historical_actor_rows
+
+    _, _, _, base, registry, store, _ = _bootstrap()
+    try:
+        path = raw_jsonl if raw_jsonl.is_absolute() else base / raw_jsonl
+        rows = [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+        table = Table(title=f"Replayed Market Bars from {path.name}")
+        table.add_column("Ticker")
+        table.add_column("Bars Loaded")
+        table.add_column("Validation")
+
+        for asset in registry.all_assets():
+            bars = normalize_historical_actor_rows(rows, asset)
+            count = store.upsert_price_bars(bars)
+            san = check_market_sanity(bars, asset.calendar_code)
+            status = (
+                f"[green]OK[/green] (gaps={san['missing_sessions']}, zero_vol={san['zero_volume_days']})"
+                if san["passed"]
+                else f"[yellow]WARN[/yellow] (gaps={san['missing_sessions']})"
+            )
+            table.add_row(asset.ticker, str(count), status)
         console.print(table)
     finally:
         store.close()
@@ -243,10 +282,10 @@ def ingest_news(
 @app.command("ingest-all")
 def ingest_all(
     dry_run: bool = typer.Option(False, help="Dry-run Apify and Exa calls without spending credits."),
-    years: int = typer.Option(3, help="Years of daily OHLCV market history."),
+    range_str: str = typer.Option("5y", "--range", help="Historical OHLCV range."),
 ) -> None:
     """Run full Day 1 Apify (social + price) and Exa (news) ingestion."""
-    ingest_market(years=years, exchange=None, dry_run=dry_run)
+    ingest_market(range_str=range_str, exchange=None, krx_crosscheck=False, dry_run=dry_run)
     ingest_social(source="all", exchange=None, dry_run=dry_run)
     ingest_news(exchange=None, dry_run=dry_run)
 
