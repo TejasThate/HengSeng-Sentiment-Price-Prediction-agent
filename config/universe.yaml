@@ -13,7 +13,7 @@ exchanges:
         aliases:
           ticker_code: ["0700.HK", "0700", "700.HK", "700"]
           cashtag: ["$0700.HK", "$0700", "$TCEHY", "#0700", "#700"]
-          name: ["Tencent", "Tencent Holdings", "騰訊", "騰訊控股"]
+          name: ["Tencent", "Tencent Holdings", "騰訊", "騰訊控股", "腾讯", "腾讯控股"]
           nickname: ["企鵝", "大鵝", "700號"]
       - ticker: "9988.HK"
         code: "9988"
@@ -35,8 +35,8 @@ exchanges:
         aliases:
           ticker_code: ["1810.HK", "1810"]
           cashtag: ["$1810.HK", "$1810", "#1810"]
-          name: ["Xiaomi", "Xiaomi Corp", "小米", "小米集團"]
-          nickname: ["雷軍", "SU7", "小米汽車"]
+          name: ["Xiaomi", "Xiaomi Corp", "小米", "小米集團", "小米集团"]
+          nickname: ["雷軍", "雷军", "SU7", "小米汽車", "小米汽车"]
       - ticker: "3690.HK"
         code: "3690"
         apify_symbol: "3690.HK"
@@ -46,7 +46,7 @@ exchanges:
         aliases:
           ticker_code: ["3690.HK", "3690"]
           cashtag: ["$3690.HK", "$3690", "#3690"]
-          name: ["Meituan", "美團", "美團點評"]
+          name: ["Meituan", "美團", "美團點評", "美团", "美团点评"]
           nickname: ["袋鼠", "Keeta"]
       - ticker: "1211.HK"
         code: "1211"
@@ -57,8 +57,8 @@ exchanges:
         aliases:
           ticker_code: ["1211.HK", "1211"]
           cashtag: ["$1211.HK", "$1211", "#1211"]
-          name: ["BYD", "BYD Company", "比亞迪", "比亞迪股份"]
-          nickname: ["BYD Auto", "比亞迪電動車"]
+          name: ["BYD", "BYD Company", "比亞迪", "比亞迪股份", "比亚迪", "比亚迪股份"]
+          nickname: ["BYD Auto", "比亞迪電動車", "比亚迪汽车"]
 
   KRX:
     calendar_code: "XKRX"

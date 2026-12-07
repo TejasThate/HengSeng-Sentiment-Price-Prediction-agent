@@ -339,8 +339,17 @@ def normalize_telegram_rows(
     cal_code = registry.exchanges[exchange].calendar_code
     tz_name = registry.exchanges[exchange].timezone
 
+    # Map channel subscriber counts emitted on type=='channel' metadata rows
+    subs_by_channel: dict[str, int] = {}
     for row in rows:
-        if row.get("dry_run"):
+        if row.get("type") == "channel" or row.get("rowType") == "channel":
+            ch_key = str(row.get("channel") or row.get("username") or "").lower()
+            s_val = _parse_int_or_none(row.get("subscribers") or row.get("subscriberCount"))
+            if ch_key and s_val is not None:
+                subs_by_channel[ch_key] = s_val
+
+    for row in rows:
+        if row.get("dry_run") or row.get("type") in ("channel", "error") or row.get("rowType") == "channel":
             continue
         raw_text = str(row.get("text") or row.get("message") or "").strip()
         if not raw_text:
@@ -350,8 +359,10 @@ def normalize_telegram_rows(
             continue
         ticker, matched_via = match
 
-        channel = str(row.get("channel") or row.get("channelName") or "unknown")
-        msg_id = str(row.get("id") or row.get("messageId") or hash_payload({"c": channel, "t": raw_text[:80]}))
+        channel = str(row.get("channel") or row.get("channelUsername") or row.get("channelName") or "unknown")
+        msg_id = str(
+            row.get("postId") or row.get("id") or row.get("messageId") or hash_payload({"c": channel, "t": raw_text[:80]})
+        )
         native_id = f"{channel}:{msg_id}"
         ts_raw = row.get("date") or row.get("timestamp") or row.get("createdAt")
         if not ts_raw:
@@ -359,11 +370,24 @@ def normalize_telegram_rows(
         created_utc = to_utc(str(ts_raw), assume_tz="UTC")
         sess_date, _ = align_to_session_bucket(created_utc, cal_code)
 
-        raw_views = str(row.get("views") or "")
-        views = _parse_int_or_none(row.get("views"))
-        views_rounded = ("K" in raw_views.upper() or "M" in raw_views.upper()) if raw_views else (views is not None)
-        likes = _parse_int_or_none(row.get("reactionsCount") or row.get("reactions") or row.get("likes"))
+        raw_views_str = str(row.get("viewsText") or row.get("views") or "")
+        views = _parse_int_or_none(row.get("views") or row.get("viewsText"))
+        views_rounded = (
+            ("K" in raw_views_str.upper() or "M" in raw_views_str.upper())
+            if raw_views_str
+            else (views is not None)
+        )
+
+        react_val = row.get("reactionsTotal")
+        if react_val is None and isinstance(row.get("reactions"), list):
+            react_val = sum(int(r.get("count", 0)) for r in row["reactions"] if isinstance(r, dict))
+        if react_val is None:
+            react_val = row.get("reactionsCount") or row.get("likes")
+        likes = _parse_int_or_none(react_val)
+
         subs = _parse_int_or_none(row.get("subscribers") or row.get("channelSubscribers"))
+        if subs is None:
+            subs = subs_by_channel.get(channel.lower())
 
         posts.append(
             SocialPost(
@@ -388,7 +412,7 @@ def normalize_telegram_rows(
                 dislikes=None,
                 reposts=None,
                 views=views,
-                replies=_parse_int_or_none(row.get("replies")),
+                replies=_parse_int_or_none(row.get("commentCount") or row.get("replies")),
                 likes_missing=likes is None,
                 reposts_missing=True,
                 views_missing=views is None,
@@ -398,9 +422,11 @@ def normalize_telegram_rows(
                 author_followers=subs,
                 followers_missing=subs is None,
                 holder_verified=None,
-                is_reply=False,
-                parent_id=None,
-                is_forward=bool(row.get("forwardedFrom") or row.get("isForward")),
+                is_reply=bool(row.get("replyToMessageId") or row.get("replyTo")),
+                parent_id=str(row.get("replyToMessageId") or row.get("replyTo"))
+                if (row.get("replyToMessageId") or row.get("replyTo"))
+                else None,
+                is_forward=bool(row.get("forwardedFrom") or row.get("isForwarded") or row.get("isForward")),
                 data_origin=data_origin,
             )
         )
@@ -493,7 +519,13 @@ class SocialIngestionCoordinator:
             ch_cfg = yaml.safe_load(f) or {}
 
         entries = (ch_cfg.get("channels") or {}).get(exchange, [])
-        vetted = [e["handle"] for e in entries if e.get("vetted") is True and "placeholder" not in e["handle"]]
+        vetted = [
+            str(e.get("username") or e.get("handle"))
+            for e in entries
+            if e.get("vetted") is True
+            and e.get("status", "vetted") != "incompatible"
+            and "placeholder" not in str(e.get("username") or e.get("handle") or "")
+        ]
         if not vetted:
             log.warning(
                 "telegram_no_vetted_channels",

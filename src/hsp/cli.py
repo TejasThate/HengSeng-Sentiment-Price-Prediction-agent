@@ -49,14 +49,14 @@ def doctor() -> None:
             ch_cfg = yaml.safe_load(f) or {}
 
         hk_vetted = [
-            c["handle"]
+            str(c.get("username") or c.get("handle"))
             for c in (ch_cfg.get("channels") or {}).get("HKEX", [])
-            if c.get("vetted") is True and "placeholder" not in c["handle"]
+            if c.get("vetted") is True and "placeholder" not in str(c.get("username") or c.get("handle") or "")
         ]
         kr_vetted = [
-            c["handle"]
+            str(c.get("username") or c.get("handle"))
             for c in (ch_cfg.get("channels") or {}).get("KRX", [])
-            if c.get("vetted") is True and "placeholder" not in c["handle"]
+            if c.get("vetted") is True and "placeholder" not in str(c.get("username") or c.get("handle") or "")
         ]
 
         table = Table(title="HSP Day-1 Environment & Readiness Check")
@@ -225,6 +225,90 @@ def replay_market(raw_jsonl: Path = typer.Argument(..., help="Path to saved raw 
             )
             table.add_row(asset.ticker, str(count), status)
         console.print(table)
+    finally:
+        store.close()
+
+
+@app.command("vet-telegram")
+def vet_telegram(
+    discover: bool = typer.Option(False, help="Run Apify findChannels discovery for HKEX & KRX stock channels."),
+    sample_posts: int = typer.Option(15, help="Sample posts per candidate channel to score (<= 20 recommended)."),
+    dry_run: bool = typer.Option(False, help="Dry-run without spending Apify credits."),
+) -> None:
+    """Discover and quantitatively vet Telegram channel candidates on a 100-point rubric."""
+    from hsp.ingest.vetting import (
+        discover_telegram_channels,
+        sample_telegram_channel,
+        score_channel_sample,
+        write_vetting_csv,
+    )
+
+    settings, _, secrets, base, registry, store, ledger = _bootstrap()
+    try:
+        token = secrets.apify_token.get_secret_value() if secrets.apify_token else None
+        runner = ApifyRunner(token, settings, store, ledger, secrets.secret_values())
+
+        if discover:
+            hk_found = discover_telegram_channels(runner, ["港股", "恒指", "HKEX", "騰訊"], max_found=15, dry_run=dry_run)
+            kr_found = discover_telegram_channels(runner, ["주식", "코스피", "삼성전자"], max_found=15, dry_run=dry_run)
+            console.print(f"Discovery complete: HKEX candidates={len(hk_found)}, KRX candidates={len(kr_found)}")
+            for item in (hk_found + kr_found)[:20]:
+                uname = item.get("username") or item.get("channel") or item.get("handle")
+                title = item.get("title") or item.get("name") or ""
+                subs = item.get("subscribers") or item.get("members") or ""
+                console.print(f"  - @{uname} | {title} | subs={subs}")
+
+        ch_file = base / "config" / "telegram_channels.yaml"
+        with ch_file.open("r", encoding="utf-8") as f:
+            ch_cfg = yaml.safe_load(f) or {}
+
+        results = []
+        for ex in ("HKEX", "KRX"):
+            for entry in (ch_cfg.get("channels") or {}).get(ex, []):
+                handle = str(entry.get("username") or entry.get("handle") or "").strip()
+                if not handle or "placeholder" in handle:
+                    continue
+                name = str(entry.get("name") or handle)
+                cat = str(entry.get("category") or "investor_discussion")
+                try:
+                    rows = sample_telegram_channel(runner, handle, max_posts=sample_posts, dry_run=dry_run)
+                except Exception as exc:
+                    log.warning("telegram_candidate_failed", handle=handle, error=str(exc))
+                    rows = []
+                res = score_channel_sample(
+                    handle=handle,
+                    name=name,
+                    exchange=ex,  # type: ignore[arg-type]
+                    category=cat,
+                    rows=rows,
+                    registry=registry,
+                )
+                results.append(res)
+
+        if results:
+            out_csv = write_vetting_csv(results, base / settings.project.reports_dir / "telegram_vetting_report.csv")
+            table = Table(title=f"Telegram Candidate Vetting Scorecard (dry_run={dry_run})")
+            table.add_column("Exchange")
+            table.add_column("Handle")
+            table.add_column("Access")
+            table.add_column("Posts (10d)")
+            table.add_column("Ticker Hits")
+            table.add_column("Fwd %")
+            table.add_column("Score / 100")
+            table.add_column("Verdict")
+            for r in sorted(results, key=lambda x: (x.exchange, -x.total_score_100)):
+                table.add_row(
+                    r.exchange,
+                    f"@{r.handle}",
+                    "YES" if r.accessible else "NO",
+                    f"{r.sample_posts} ({r.recent_10d_posts})",
+                    f"{r.ticker_matches} ({','.join(r.matched_tickers)})",
+                    f"{r.forward_ratio*100:.0f}%",
+                    str(r.total_score_100),
+                    r.verdict,
+                )
+            console.print(table)
+            console.print(f"Saved scorecard CSV: {out_csv}")
     finally:
         store.close()
 

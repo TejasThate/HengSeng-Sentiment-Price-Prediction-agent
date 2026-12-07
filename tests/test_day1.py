@@ -19,6 +19,7 @@ from hsp.ingest.market import (
 )
 from hsp.ingest.news import canonicalize_url, normalize_exa_results, parse_exa_published_date
 from hsp.ingest.social import normalize_lihkg_rows, normalize_naver_rows, normalize_telegram_rows
+from hsp.ingest.vetting import score_channel_sample
 from hsp.storage.duckdb_store import DuckDBStore, write_raw_jsonl
 from hsp.storage.models import DataOrigin, PriceBar
 from hsp.universe.registry import UniverseRegistry
@@ -126,21 +127,28 @@ def test_lihkg_and_naver_normalization_and_alert_filter():
 def test_telegram_normalization_rounded_views():
     registry = UniverseRegistry.from_yaml(ROOT / "config" / "universe.yaml")
     rows = [
+        {"type": "channel", "channel": "clsvip", "subscribers": 41213},
         {
-            "id": "55",
-            "channel": "hk_finance_ch",
+            "type": "post",
+            "postId": "55",
+            "channel": "clsvip",
             "text": "小米 $1810.HK EV deliveries up sharply",
             "date": "2026-12-02T03:00:00Z",
-            "views": "15.2K",
-            "reactionsCount": 80,
-            "subscribers": 12500,
-        }
+            "views": 15200,
+            "viewsText": "15.2K",
+            "reactionsTotal": 80,
+            "commentCount": 5,
+            "isForwarded": False,
+        },
     ]
     posts = normalize_telegram_rows(rows, "HKEX", registry, "run3", "salt", DataOrigin.MOCK)
     assert len(posts) == 1
     assert posts[0].matched_ticker == "1810.HK"
     assert posts[0].views == 15200
     assert posts[0].views_is_rounded is True
+    assert posts[0].likes == 80
+    assert posts[0].replies == 5
+    assert posts[0].author_followers == 41213
     assert posts[0].reposts_missing is True
 
 
@@ -205,3 +213,37 @@ def test_apify_market_normalization_reconciliation_and_duckdb(tmp_path: Path):
         assert (tmp_path / "processed" / "price_bars" / "exchange=KRX" / "data.parquet").exists()
     finally:
         store.close()
+
+
+def test_telegram_channel_vetting_rubric():
+    registry = UniverseRegistry.from_yaml(ROOT / "config" / "universe.yaml")
+    recent_iso = datetime.now(tz=UTC).isoformat()
+    good_rows = [
+        {"text": "삼성전자 HBM3E 실적 전망 상승 기대 매수 의견", "date": recent_iso, "views": 1200},
+        {"text": "SK하이닉스 목표가 상향 반도체 업황 반등", "date": recent_iso, "views": 950},
+        {"text": "네이버 AI 검색 실적 성장 전망 긍정적", "date": recent_iso, "views": 800},
+    ]
+    res_good = score_channel_sample(
+        handle="yeouido_lab",
+        name="Yeouido Lab",
+        exchange="KRX",
+        category="market_analysis",
+        rows=good_rows,
+        registry=registry,
+    )
+    assert res_good.accessible is True
+    assert res_good.total_score_100 >= 70.0
+    assert res_good.verdict == "VETTED"
+    assert set(res_good.matched_tickers) == {"005930.KS", "000660.KS", "035420.KS"}
+
+    res_incompat = score_channel_sample(
+        handle="RkMO7Fg9LPZeBAeFdB2wfA",
+        name="Invite Group",
+        exchange="HKEX",
+        category="investor_discussion",
+        rows=[],
+        registry=registry,
+    )
+    assert res_incompat.accessible is False
+    assert res_incompat.verdict == "INCOMPATIBLE"
+    assert res_incompat.total_score_100 == 0.0
