@@ -52,9 +52,12 @@ def test_alias_resolution_and_boundary_safety():
     assert registry.resolve_alias("카카오뱅크 목표가 상향", "KRX") is None
     assert registry.resolve_alias("현대모비스 실적 호조", "KRX") is None
     assert registry.resolve_alias("小米手環 銷量", "HKEX") is None
-    # Multi-ticker extraction in LIHKG megathread replies
+    assert registry.resolve_alias("QQQ ETF 創新高", "HKEX") is None
+    # Multi-ticker extraction in LIHKG megathread replies + Cantonese slang
     multi = registry.resolve_aliases("騰訊 0700 同 小米 1810 今日都升", "HKEX")
     assert {t for t, _ in multi} == {"0700.HK", "1810.HK"}
+    canto = registry.resolve_aliases("外賣仔7% 巴巴6% 700升3% 阿里雲平頭哥晶片", "HKEX")
+    assert {t for t, _ in canto} == {"3690.HK", "9988.HK", "0700.HK"}
 
 
 def test_utc_rejects_naive_and_aligns_sessions():
@@ -161,6 +164,20 @@ def test_telegram_normalization_rounded_views():
     assert posts[0].author_followers == 41213
     assert posts[0].reposts_missing is True
 
+    # Multi-ticker Telegram message must credit both tickers
+    multi_rows = [
+        {
+            "type": "post",
+            "postId": "56",
+            "channel": "clsvip",
+            "text": "消息称腾讯与阿里云芯片采购转向国产方案",
+            "date": "2026-12-03T01:07:46Z",
+            "views": 5000,
+        }
+    ]
+    multi_posts = normalize_telegram_rows(multi_rows, "HKEX", registry, "run4", "salt", DataOrigin.MOCK)
+    assert {p.matched_ticker for p in multi_posts} == {"0700.HK", "9988.HK"}
+
 
 def test_exa_date_confidence_and_url_dedup():
     registry = UniverseRegistry.from_yaml(ROOT / "config" / "universe.yaml")
@@ -259,6 +276,9 @@ def test_telegram_channel_vetting_rubric():
     assert res_incompat.total_score_100 == 0.0
     assert classify_telegram_message("리딩방 무료상담 가입 http://a.com http://b.com") == "promotional_spam"
     assert classify_telegram_message("삼성전자 목표가 상향 매수 의견") == "investor_discussion"
+    # HKEX research/news channels must never be labeled as retail investor discussion
+    assert classify_telegram_message("腾讯混元模型发布 机构看好", channel_role="research_news") == "research_news"
+    assert classify_telegram_message("比亚迪竞争加剧 目标价上调", channel_role="news") == "financial_news"
 
 
 def test_lihkg_megathread_body_extraction():
@@ -354,10 +374,49 @@ def test_data_quality_quarantine_and_truncation_invariance(tmp_path: Path):
         assert summary.rejection_counts["FUTURE_TIMESTAMP"] == 1
         assert summary.valid_unique_rows == 1
 
-        # Truncation invariance: cutoff at 2026-12-07 08:00 UTC must ignore post-cutoff rows
-        buckets = build_asof_session_buckets(store, registry, cutoff_utc=datetime(2026, 12, 7, 8, 0, tzinfo=UTC))
+        # Truncation invariance + no neutral sentiment imputation on missing days
+        buckets = build_asof_session_buckets(
+            store, registry, cutoff_utc=datetime(2026, 12, 7, 8, 0, tzinfo=UTC),
+            channels_config_path=ROOT / "config" / "telegram_channels.yaml",
+        )
         assert len(buckets) == 1
         assert buckets[0].ticker == "0700.HK"
         assert buckets[0].n_social_valid == 1
+        assert buckets[0].has_retail_social is True
+        assert buckets[0].retail_sentiment_missing is False
+
+        # Institutional HKEX Telegram research channel must NOT flip has_retail_social=True or impute 0.0
+        store.upsert_social_posts([
+            SocialPost(
+                post_id="p_clsvip",
+                source="telegram",
+                exchange="HKEX",
+                run_id="r3",
+                native_id="clsvip:999",
+                matched_ticker="9988.HK",
+                matched_via="alias",
+                text_raw="阿里云超节点发布 机构看好",
+                text_clean="阿里云超节点发布 机构看好",
+                created_at_utc=base_ts,
+                created_at_local=base_ts.replace(tzinfo=None),
+                available_at_utc=base_ts,
+                first_seen_at_utc=base_ts,
+                session_date=date(2026, 12, 7),
+                engagement_snapshot_utc=base_ts,
+                author_hash="a4",
+                data_origin=DataOrigin.MOCK,
+            )
+        ])
+        b2 = [
+            b for b in build_asof_session_buckets(
+                store, registry, cutoff_utc=datetime(2026, 12, 7, 8, 0, tzinfo=UTC),
+                channels_config_path=ROOT / "config" / "telegram_channels.yaml",
+            ) if b.ticker == "9988.HK"
+        ][0]
+        assert b2.n_telegram_discussion == 0
+        assert b2.n_telegram_research_news == 1
+        assert b2.has_retail_social is False
+        assert b2.retail_sentiment_missing is True
+        assert b2.retail_sentiment_score is None
     finally:
         store.close()

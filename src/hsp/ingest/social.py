@@ -179,6 +179,9 @@ class ApifyRunner:
         return run_id, items, sr
 
 
+NAVER_SUPPORTS_PAGINATION = False
+
+
 def normalize_lihkg_rows(
     rows: list[dict[str, Any]],
     asset: AssetSpec | None,
@@ -190,22 +193,31 @@ def normalize_lihkg_rows(
 ) -> list[SocialPost]:
     """Map raw LIHKG actor items into canonical SocialPost objects.
 
+    Supports both `claude_code_reviewer/lihkg-scraper-en` and `thescrapelab/lihkg-posts-replies`.
     When `registry` is supplied (e.g. Finance catIds=['15'] megathreads), extracts all
-    HKEX ticker mentions from each reply's `own_text` body using contextual aliases.
+    HKEX ticker mentions from each reply's own text using contextual aliases.
     """
     snap = now_utc()
     posts: list[SocialPost] = []
     for row in rows:
         if row.get("dry_run"):
             continue
-        native_id = str(row.get("reply_id") or row.get("thread_id") or "")
+        reply_id = row.get("reply_id") or (row.get("id") if row.get("type") == "reply" else None)
+        thread_id = row.get("thread_id") or row.get("threadId")
+        native_id = str(reply_id or row.get("id") or thread_id or "")
         if not native_id:
             continue
-        # Prefer own_text to avoid quote-reply echo poisoning sentiment
-        raw_text = str(row.get("own_text") or row.get("content") or row.get("title") or "").strip()
+        # Prefer own_text / originalText to avoid quote-reply echo poisoning sentiment
+        raw_text = str(
+            row.get("own_text")
+            or row.get("originalText")
+            or row.get("content")
+            or row.get("title")
+            or ""
+        ).strip()
         if not raw_text:
             continue
-        ts_raw = row.get("created_at") or row.get("last_reply_at")
+        ts_raw = row.get("created_at") or row.get("createdAt") or row.get("last_reply_at")
         if not ts_raw:
             continue
         created_utc = to_utc(str(ts_raw), assume_tz="Asia/Hong_Kong")
@@ -222,6 +234,10 @@ def normalize_lihkg_rows(
         elif asset is not None:
             targets.append((asset, matched_via))
 
+        likes_val = row.get("like_count") if row.get("like_count") is not None else row.get("likeCount")
+        dislikes_val = row.get("dislike_count") if row.get("dislike_count") is not None else row.get("dislikeCount")
+        url_val = row.get("thread_url") or row.get("sourceUrl")
+
         for idx, (target_asset, via) in enumerate(targets):
             sess_date, _ = align_to_session_bucket(created_utc, target_asset.calendar_code)
             pk_key = native_id if idx == 0 else f"{native_id}#{target_asset.ticker}"
@@ -232,7 +248,7 @@ def normalize_lihkg_rows(
                     exchange="HKEX",
                     run_id=run_id,
                     native_id=native_id,
-                    url=row.get("thread_url"),
+                    url=url_val,
                     matched_ticker=target_asset.ticker,
                     matched_via=via,
                     title=row.get("title"),
@@ -244,12 +260,12 @@ def normalize_lihkg_rows(
                     available_at_utc=created_utc,
                     first_seen_at_utc=snap,
                     session_date=sess_date,
-                    likes=_parse_int_or_none(row.get("like_count")),
-                    dislikes=_parse_int_or_none(row.get("dislike_count")),
+                    likes=_parse_int_or_none(likes_val),
+                    dislikes=_parse_int_or_none(dislikes_val),
                     reposts=None,
                     views=None,
                     replies=_parse_int_or_none(row.get("reply_count")),
-                    likes_missing=row.get("like_count") is None,
+                    likes_missing=likes_val is None,
                     reposts_missing=True,
                     views_missing=True,
                     views_is_rounded=False,
@@ -258,8 +274,8 @@ def normalize_lihkg_rows(
                     author_followers=None,
                     followers_missing=True,
                     holder_verified=None,
-                    is_reply=bool(row.get("reply_id")),
-                    parent_id=str(row.get("thread_id")) if row.get("reply_id") else None,
+                    is_reply=bool(reply_id),
+                    parent_id=str(thread_id) if (reply_id and thread_id) else None,
                     is_forward=False,
                     data_origin=data_origin,
                 )
@@ -373,10 +389,9 @@ def normalize_telegram_rows(
         raw_text = str(row.get("text") or row.get("message") or "").strip()
         if not raw_text:
             continue
-        match = registry.resolve_alias(raw_text, exchange)
-        if match is None:
+        hits = registry.resolve_aliases(raw_text, exchange)
+        if not hits:
             continue
-        ticker, matched_via = match
 
         channel = str(row.get("channel") or row.get("channelUsername") or row.get("channelName") or "unknown")
         msg_id = str(
@@ -408,47 +423,49 @@ def normalize_telegram_rows(
         if subs is None:
             subs = subs_by_channel.get(channel.lower())
 
-        posts.append(
-            SocialPost(
-                post_id=make_post_id("telegram", native_id),
-                source="telegram",
-                exchange=exchange,
-                run_id=run_id,
-                native_id=native_id,
-                url=row.get("url") or row.get("link"),
-                matched_ticker=ticker,
-                matched_via=matched_via,
-                title=None,
-                text_raw=raw_text,
-                text_clean=_clean_text(raw_text),
-                lang="zh-HK" if exchange == "HKEX" else "ko",
-                created_at_utc=created_utc,
-                created_at_local=to_local(created_utc, tz_name),
-                available_at_utc=created_utc,
-                first_seen_at_utc=snap,
-                session_date=sess_date,
-                likes=likes,
-                dislikes=None,
-                reposts=None,
-                views=views,
-                replies=_parse_int_or_none(row.get("commentCount") or row.get("replies")),
-                likes_missing=likes is None,
-                reposts_missing=True,
-                views_missing=views is None,
-                views_is_rounded=views_rounded,
-                engagement_snapshot_utc=snap,
-                author_hash=hash_author(channel, salt),
-                author_followers=subs,
-                followers_missing=subs is None,
-                holder_verified=None,
-                is_reply=bool(row.get("replyToMessageId") or row.get("replyTo")),
-                parent_id=str(row.get("replyToMessageId") or row.get("replyTo"))
-                if (row.get("replyToMessageId") or row.get("replyTo"))
-                else None,
-                is_forward=bool(row.get("forwardedFrom") or row.get("isForwarded") or row.get("isForward")),
-                data_origin=data_origin,
+        for idx, (ticker, matched_via) in enumerate(hits):
+            pk_key = native_id if idx == 0 else f"{native_id}#{ticker}"
+            posts.append(
+                SocialPost(
+                    post_id=make_post_id("telegram", pk_key),
+                    source="telegram",
+                    exchange=exchange,
+                    run_id=run_id,
+                    native_id=native_id,
+                    url=row.get("url") or row.get("link"),
+                    matched_ticker=ticker,
+                    matched_via=matched_via,
+                    title=None,
+                    text_raw=raw_text,
+                    text_clean=_clean_text(raw_text),
+                    lang="zh-HK" if exchange == "HKEX" else "ko",
+                    created_at_utc=created_utc,
+                    created_at_local=to_local(created_utc, tz_name),
+                    available_at_utc=created_utc,
+                    first_seen_at_utc=snap,
+                    session_date=sess_date,
+                    likes=likes,
+                    dislikes=None,
+                    reposts=None,
+                    views=views,
+                    replies=_parse_int_or_none(row.get("commentCount") or row.get("replies")),
+                    likes_missing=likes is None,
+                    reposts_missing=True,
+                    views_missing=views is None,
+                    views_is_rounded=views_rounded,
+                    engagement_snapshot_utc=snap,
+                    author_hash=hash_author(channel, salt),
+                    author_followers=subs,
+                    followers_missing=subs is None,
+                    holder_verified=None,
+                    is_reply=bool(row.get("replyToMessageId") or row.get("replyTo")),
+                    parent_id=str(row.get("replyToMessageId") or row.get("replyTo"))
+                    if (row.get("replyToMessageId") or row.get("replyTo"))
+                    else None,
+                    is_forward=bool(row.get("forwardedFrom") or row.get("isForwarded") or row.get("isForward")),
+                    data_origin=data_origin,
+                )
             )
-        )
     return posts
 
 
@@ -661,38 +678,49 @@ class SocialIngestionCoordinator:
             salt=self.salt,
             registry=self.registry,
         )
-        return [p for p in posts if p.created_at_utc >= start_utc]
+        return [p for p in posts if p.session_date >= start_utc.date()]
 
-    def collect_naver(self, dry_run: bool = False) -> list[SocialPost]:
-        """Batch-fetch KRX stock discussions via Naver actor in one audited run."""
+    def collect_naver(self, dry_run: bool = False, tickers: list[str] | None = None) -> list[SocialPost]:
+        """Fetch KRX stock discussions per ticker via `hgservices/naver-stock-discussion-scraper`.
+
+        Verified Apify actor limitation: the input schema supports ONLY `stocks`, `dateFrom`,
+        and `maxResults` (newest-first, no `page`/`cursor`/`dateTo` pagination). Querying
+        per ticker avoids shared multi-ticker truncation caps.
+        """
         spec = next(s for s in self.sources.social_sources["KRX"] if s.id == "naver")
         start_utc, _ = lookback_window_utc(self.settings.collection.lookback_days)
         kst_date_from = to_local(start_utc, "Asia/Seoul").date().isoformat()
         kr_assets = self.registry.all_assets("KRX")
-        asset_by_code = {a.code: a for a in kr_assets}
-
-        run_input = {
-            "stocks": [a.code for a in kr_assets],
-            "dateFrom": kst_date_from,
-            "maxResults": self.settings.naver.max_results_per_ticker,
-        }
-        projected = round(len(kr_assets) * self.settings.naver.max_results_per_ticker * 0.0026 + 0.05, 2)
-        run_id, items, sr = self.runner.run_actor(
-            stream="naver",
-            actor_slug=spec.actor_slug,
-            actor_id=spec.actor_id,
-            run_input=run_input,
-            dry_run=dry_run,
-            projected_usd=min(projected, self.settings.cost_guards.naver_total_max_usd),
-        )
-        if dry_run:
-            return []
+        if tickers:
+            allowed = set(tickers)
+            kr_assets = [a for a in kr_assets if a.ticker in allowed or a.code in allowed]
 
         all_posts: list[SocialPost] = []
         for asset in kr_assets:
-            asset_rows = [r for r in items if str(r.get("stockCode") or "").strip() == asset.code]
+            run_input = {
+                "stocks": [asset.code],
+                "dateFrom": kst_date_from,
+                "maxResults": self.settings.naver.max_results_per_ticker,
+            }
+            projected = round(self.settings.naver.max_results_per_ticker * 0.0026 + 0.02, 3)
+            run_id, items, sr = self.runner.run_actor(
+                stream="naver",
+                actor_slug=spec.actor_slug,
+                actor_id=spec.actor_id,
+                run_input=run_input,
+                dry_run=dry_run,
+                projected_usd=min(projected, self.settings.cost_guards.naver_total_max_usd),
+            )
+            if dry_run:
+                continue
+            asset_rows = [r for r in items if not r.get("stockCode") or str(r.get("stockCode")).strip() == asset.code]
             if len(asset_rows) >= self.settings.naver.max_results_per_ticker:
-                log.warning("naver_possible_truncation", ticker=asset.ticker, count=len(asset_rows))
+                log.warning(
+                    "naver_truncated_newest_first",
+                    ticker=asset.ticker,
+                    count=len(asset_rows),
+                    supports_pagination=NAVER_SUPPORTS_PAGINATION,
+                )
                 sr.status = "TRUNCATED"
                 self.runner.store.record_source_run(sr)
             posts = normalize_naver_rows(
@@ -705,91 +733,41 @@ class SocialIngestionCoordinator:
             all_posts.extend(posts)
         return all_posts
 
-    def collect_lihkg_finance_board(
-        self, max_list_items: int = 35, max_threads: int = 6, max_replies: int = 40, dry_run: bool = False
+    def collect_lihkg_megathread(
+        self, thread_id: str | list[str], max_replies: int = 400, dry_run: bool = False
     ) -> list[SocialPost]:
-        """Targeted Finance board (catIds=['15']) scrape extracting HKEX mentions from reply bodies."""
-        spec = next(s for s in self.sources.social_sources["HKEX"] if s.id == "lihkg")
+        """Pull deep replies from LIHKG Finance megathreads via `thescrapelab/lihkg-posts-replies`."""
         start_utc, _ = lookback_window_utc(self.settings.collection.lookback_days)
-
-        list_input = {
-            "mode": "thread-list",
-            "catIds": ["15"],
-            "maxItems": max_list_items,
-            "order": "desc_reply_time",
-            "aiLabels": False,
+        tids = (
+            [t.strip() for t in thread_id.split(",") if t.strip()]
+            if isinstance(thread_id, str)
+            else list(thread_id)
+        )
+        run_input = {
+            "startUrls": [{"url": f"https://lihkg.com/thread/{tid}/page/1"} for tid in tids],
+            "maxThreads": max(1, len(tids)),
+            "maxRepliesPerThread": max_replies,
         }
-        _, list_rows, _ = self.runner.run_actor(
+        projected = round(len(tids) * max_replies * 0.0007 + 0.02, 3)
+        run_id, items, _ = self.runner.run_actor(
             stream="lihkg",
-            actor_slug=spec.actor_slug,
-            actor_id=spec.actor_id,
-            run_input=list_input,
+            actor_slug="thescrapelab/lihkg-posts-replies",
+            actor_id="thescrapelab/lihkg-posts-replies",
+            run_input=run_input,
             dry_run=dry_run,
-            projected_usd=0.09,
+            projected_usd=projected,
         )
-        if dry_run or not list_rows:
+        if dry_run or not items:
             return []
-
-        # Prioritize threads mentioning HK stocks, HSI/港股, or any HKEX ticker alias
-        hk_hint_re = re.compile(r"(港股|恒指|恆指|恒生|hsi|hkex|騰訊|阿里|小米|美團|比亞迪|0700|9988|1810|3690|1211)", re.I)
-        candidates: list[tuple[int, dict[str, Any]]] = []
-        for row in list_rows:
-            tid = str(row.get("thread_id") or "")
-            if not tid:
-                continue
-            ts_raw = row.get("last_reply_at") or row.get("created_at")
-            if ts_raw:
-                try:
-                    if to_utc(str(ts_raw), assume_tz="Asia/Hong_Kong") < start_utc:
-                        continue
-                except Exception:
-                    pass
-            title = str(row.get("title") or "")
-            has_alias = self.registry.resolve_alias(title, "HKEX") is not None
-            has_hk_hint = bool(hk_hint_re.search(title))
-            if has_alias or has_hk_hint:
-                prio = (2 if has_alias else 1) * 1000 + int(row.get("reply_count") or 0)
-                candidates.append((prio, row))
-
-        # Fall back to top active Finance threads if few titles match explicitly
-        if len(candidates) < max_threads:
-            seen_tids = {str(r[1]["thread_id"]) for r in candidates}
-            for row in sorted(list_rows, key=lambda r: int(r.get("reply_count") or 0), reverse=True):
-                tid = str(row.get("thread_id") or "")
-                if tid and tid not in seen_tids:
-                    candidates.append((int(row.get("reply_count") or 0), row))
-                    seen_tids.add(tid)
-                if len(candidates) >= max_threads:
-                    break
-
-        selected_ids = [str(r[1]["thread_id"]) for r in sorted(candidates, key=lambda x: x[0], reverse=True)[:max_threads]]
-        if not selected_ids:
-            return []
-
-        thread_input = {
-            "mode": "thread",
-            "threadIds": selected_ids,
-            "maxItems": len(selected_ids),
-            "maxReplies": max_replies,
-            "aiLabels": False,
-        }
-        run_id_thread, thread_rows, _ = self.runner.run_actor(
-            stream="lihkg",
-            actor_slug=spec.actor_slug,
-            actor_id=spec.actor_id,
-            run_input=thread_input,
-            dry_run=False,
-            projected_usd=0.35,
-        )
         posts = normalize_lihkg_rows(
-            thread_rows,
+            items,
             asset=None,
-            run_id=run_id_thread,
+            run_id=run_id,
             matched_via="alias",
             salt=self.salt,
             registry=self.registry,
         )
-        return [p for p in posts if p.created_at_utc >= start_utc]
+        return [p for p in posts if p.session_date >= start_utc.date()]
 
     def collect_telegram(self, exchange: Literal["HKEX", "KRX"], dry_run: bool = False) -> list[SocialPost]:
         ch_file = self.root_dir / "config" / "telegram_channels.yaml"

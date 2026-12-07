@@ -8,6 +8,7 @@ from datetime import timedelta
 from pathlib import Path
 from typing import Any, Literal
 
+import yaml
 from pydantic import BaseModel
 
 from hsp.core.time_utils import now_utc, to_utc
@@ -30,12 +31,48 @@ _NEWS_PATTERNS = re.compile(
 )
 
 
+def load_channel_roles(
+    config_path: Path, vetted_only: bool = False
+) -> dict[str, str]:
+    """Load lowercase handle -> signal_role mapping from config/telegram_channels.yaml."""
+    if not config_path.exists():
+        return {}
+    with config_path.open("r", encoding="utf-8") as f:
+        raw = yaml.safe_load(f) or {}
+    roles: dict[str, str] = {}
+    for entries in (raw.get("channels") or {}).values():
+        for entry in entries:
+            if vetted_only and entry.get("vetted") is not True:
+                continue
+            role = str(entry.get("signal_role") or entry.get("category") or "mixed_analysis_news")
+            for key in (entry.get("username"), entry.get("handle")):
+                if key:
+                    roles[str(key).strip().lower()] = role
+    return roles
+
+
 def classify_telegram_message(
-    text: str, is_forward: bool = False
-) -> Literal["investor_discussion", "financial_news", "promotional_spam"]:
-    """Categorize a Telegram message into discussion, financial news, or promotional spam."""
+    text: str,
+    is_forward: bool = False,
+    channel_role: str | None = None,
+) -> Literal["investor_discussion", "research_news", "financial_news", "promotional_spam"]:
+    """Categorize a Telegram message without mislabeling news/research as retail sentiment.
+
+    Channels with `signal_role` in ('news', 'research_news') are strictly routed to
+    financial/institutional research buckets rather than 'investor_discussion'.
+    """
     if compute_spam_score(text, is_forward=is_forward) >= 0.5:
         return "promotional_spam"
+    if channel_role == "news":
+        return "financial_news"
+    if channel_role == "research_news":
+        return "research_news"
+    if channel_role == "mixed_analysis_news":
+        if _NEWS_PATTERNS.search(text) and not _OPINION_PATTERNS.search(text):
+            return "financial_news"
+        if _OPINION_PATTERNS.search(text) and len(text.strip()) >= 80:
+            return "investor_discussion"
+        return "financial_news"
     if _NEWS_PATTERNS.search(text) and not _OPINION_PATTERNS.search(text):
         return "financial_news"
     if _OPINION_PATTERNS.search(text) or len(text.strip()) >= 80:
@@ -180,7 +217,14 @@ def score_channel_sample(
     # 1. Ticker relevance (30%)
     s_ticker = min(30.0, 18.0 * min(1.0, match_ratio * 2.5) + 12.0 * (len(matched_tickers) / 5.0))
     # 2. Actual investor opinions / discussions (25%)
-    cat_bonus = {"investor_discussion": 8.0, "investment_research": 7.0, "market_analysis": 6.0}.get(category, 2.0)
+    cat_bonus = {
+        "investor_discussion": 8.0,
+        "discussion_research": 7.0,
+        "investment_research": 7.0,
+        "market_analysis": 6.0,
+        "mixed_analysis_news": 6.0,
+        "research_news": 5.0,
+    }.get(category, 2.0)
     s_discuss = min(25.0, cat_bonus + 17.0 * min(1.0, discuss_ratio * 1.4))
     # 3. Posting frequency over last 10 days (15%)
     s_freq = min(15.0, (recent_10d / max(1, min(n, 15))) * 15.0)

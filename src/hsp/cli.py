@@ -338,20 +338,41 @@ def ingest_lihkg_finance(
         store.close()
 
 
+@app.command("ingest-lihkg-megathread")
+def ingest_lihkg_megathread(
+    thread_id: str = typer.Option("4185234", help="LIHKG megathread ID (e.g. hi 淡友 HSI thread)."),
+    max_replies: int = typer.Option(400, help="Max replies to inspect via thescrapelab/lihkg-posts-replies."),
+    dry_run: bool = typer.Option(False, help="Estimate cost without Apify spend."),
+) -> None:
+    """Fetch replies from an active LIHKG Finance megathread and match HKEX aliases in bodies."""
+    settings, sources, secrets, base, registry, store, ledger = _bootstrap()
+    try:
+        token = secrets.apify_token.get_secret_value() if secrets.apify_token else None
+        runner = ApifyRunner(token, settings, store, ledger, secrets.secret_values())
+        coord = SocialIngestionCoordinator(runner, settings, sources, registry, base, secrets.author_hash_salt)
+        posts = coord.collect_lihkg_megathread(thread_id=thread_id, max_replies=max_replies, dry_run=dry_run)
+        saved = store.upsert_social_posts(posts)
+        console.print(f"LIHKG megathread {thread_id} complete (dry_run={dry_run}). Upserted {saved} posts.")
+    finally:
+        store.close()
+
+
 @app.command("audit-quality")
 def audit_quality() -> None:
     """Run full data quality, dedup, spam, quarantine, coverage, and session alignment audit."""
     from hsp.features.session_align import build_asof_session_buckets
-    from hsp.ingest.vetting import classify_telegram_message
+    from hsp.ingest.vetting import classify_telegram_message, load_channel_roles
     from validation.data_quality import run_full_quality_audit
 
     settings, _, _, base, registry, store, _ = _bootstrap()
     try:
         reports_dir = base / settings.project.reports_dir
+        channels_cfg = base / "config" / "telegram_channels.yaml"
+        active_roles = load_channel_roles(channels_cfg, vetted_only=True)
         summary = run_full_quality_audit(
             store, registry, reports_dir=reports_dir, lookback_days=settings.collection.lookback_days
         )
-        buckets = build_asof_session_buckets(store, registry)
+        buckets = build_asof_session_buckets(store, registry, channels_config_path=channels_cfg)
 
         table = Table(title="Data Quality & Quarantine Summary")
         table.add_column("Metric")
@@ -363,6 +384,7 @@ def audit_quality() -> None:
         table.add_row("Quarantined Unique Posts", str(summary.quarantined_rows))
         table.add_row("Exa News Rows (Low Date Conf)", f"{summary.news_total_rows} ({summary.news_low_confidence_rows})")
         table.add_row("Truncated Source Runs", str(len(summary.truncated_runs)))
+        table.add_row("Naver Actor Pagination", "False (newest-first maxResults only)")
         table.add_row("Leakage-Safe Session Buckets", str(len(buckets)))
         console.print(table)
 
@@ -383,19 +405,27 @@ def audit_quality() -> None:
                 )
         console.print(cov_table)
 
-        # Print Telegram 3-way message breakdown on stored rows
+        # Print role-aware Telegram breakdown on active vetted channels (HKEX never labeled retail discussion)
         cur = store.conn.cursor()
         try:
             tg_rows = cur.execute(
-                "SELECT exchange, matched_ticker, text_clean, is_forward FROM social_posts WHERE source='telegram' AND is_cluster_rep"
+                "SELECT exchange, native_id, text_clean, is_forward FROM social_posts WHERE source='telegram' AND is_cluster_rep"
             ).fetchall()
         finally:
             cur.close()
         if tg_rows:
-            counts = {"investor_discussion": 0, "financial_news": 0, "promotional_spam": 0}
-            for _, _, txt, fwd in tg_rows:
-                counts[classify_telegram_message(str(txt or ""), bool(fwd))] += 1
-            console.print(f"Telegram Categorization (unique posts): {counts}")
+            by_ex: dict[str, dict[str, int]] = {"HKEX": {}, "KRX": {}}
+            deprioritized = 0
+            for ex, nat_id, txt, fwd in tg_rows:
+                handle = str(nat_id or "").split(":", 1)[0].strip().lower()
+                if active_roles and handle not in active_roles:
+                    deprioritized += 1
+                    continue
+                role = active_roles.get(handle)
+                cat = classify_telegram_message(str(txt or ""), bool(fwd), channel_role=role)
+                ex_map = by_ex.setdefault(str(ex), {})
+                ex_map[cat] = ex_map.get(cat, 0) + 1
+            console.print(f"Telegram Role Breakdown (vetted channels): {by_ex} | deprioritized_archived={deprioritized}")
 
         console.print(f"Audit JSON + CSV saved under: {reports_dir}")
     finally:

@@ -13,8 +13,9 @@ from hsp.core.errors import ConfigError
 
 _FINANCE_CONTEXT_RE = re.compile(
     r"(주가|주식|종목|실적|목표가|매수|매도|상승|하락|배당|시총|코스피|반도체|HBM|자동차|전기차|반등|폭등|급등|전망|투자|리포트|차트|"
-    r"股|港股|恒指|升|跌|買|賣|業績|目標價|財報|市值|估值|成交|電動車|汽車|新能源|"
-    r"stock|share|shares|price|earnings|revenue|margin|guidance|target|bull|bear|hkex|krx|ev|deliveries|ai|cloud)",
+    r"股|港股|恒指|恆指|升|跌|買|賣|業績|目標價|財報|市值|估值|成交|電動車|汽車|新能源|加倉|減持|淡友|牛熊|睇好|睇淡|大漲|大跌|"
+    r"芯片|晶片|算力|模型|电报|電報|机构|機構|"
+    r"stock|share|shares|price|earnings|revenue|margin|guidance|target|bull|bear|hkex|krx|ev|deliveries|ai|cloud|call|put)",
     flags=re.IGNORECASE,
 )
 
@@ -115,6 +116,7 @@ class UniverseRegistry:
                     existing_cash = {t.strip().lower() for t in asset.aliases.cashtag}
                     existing_names = {t.strip().lower() for t in asset.aliases.name}
                     existing_nick = {t.strip().lower() for t in asset.aliases.nickname}
+                    asset.aliases.ticker_code = [t for t in asset.aliases.ticker_code if t.strip().lower() not in ambig_low]
                     asset.aliases.nickname = [t for t in asset.aliases.nickname if t.strip().lower() not in ambig_low]
                     asset.aliases.name = [t for t in asset.aliases.name if t.strip().lower() not in ambig_low]
                     for term in extra_aliases:
@@ -180,9 +182,9 @@ class UniverseRegistry:
 
 def _strip_excluded_context(text: str, exclude_terms: list[str]) -> str:
     """Remove sibling-company or non-stock phrases before matching ambiguous terms."""
+    cleaned = re.sub(r"\s+", " ", text)
     if not exclude_terms:
-        return text
-    cleaned = text
+        return cleaned
     for term in exclude_terms:
         if term:
             cleaned = re.sub(re.escape(term), " ", cleaned, flags=re.IGNORECASE)

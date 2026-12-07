@@ -89,6 +89,11 @@ class DataQualitySummary:
     rejection_counts: dict[str, int] = field(default_factory=dict)
     missing_field_rates: dict[str, dict[str, float]] = field(default_factory=dict)
     truncated_runs: list[dict[str, Any]] = field(default_factory=list)
+    naver_pagination_supported: bool = False
+    naver_actor_notes: str = (
+        "Confirmed via Apify actor inputSchema (hgservices/naver-stock-discussion-scraper): "
+        "supports only stocks, dateFrom, maxResults newest-first; no page/cursor/dateTo pagination."
+    )
     news_total_rows: int = 0
     news_low_confidence_rows: int = 0
     coverage_rows: list[dict[str, Any]] = field(default_factory=list)
@@ -104,6 +109,8 @@ class DataQualitySummary:
             "rejection_counts": self.rejection_counts,
             "missing_field_rates": self.missing_field_rates,
             "truncated_runs": self.truncated_runs,
+            "naver_pagination_supported": self.naver_pagination_supported,
+            "naver_actor_notes": self.naver_actor_notes,
             "news_total_rows": self.news_total_rows,
             "news_low_confidence_rows": self.news_low_confidence_rows,
             "coverage_rows": self.coverage_rows,

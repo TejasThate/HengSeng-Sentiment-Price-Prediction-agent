@@ -9,13 +9,14 @@ channels:
       exchange: "KRX"
       language: "Korean"
       category: "investment_research"
+      signal_role: "discussion_research"
       priority: "high"
       status: "vetted"
       vetted: true
       vetted_date: "2026-12-07"
-      subscribers: 40000
+      subscribers: 40010
       score_100: 89.9
-      rationale: "Top KRX score (89.9/100): 10/14 ticker hits, 10 opinion posts, 14% forwards."
+      rationale: "Keep (89.9/100): Top KRX ticker relevance (53 hits, 4 tickers), original research & investor opinions."
 
     - name: "YM Research (YM리서치)"
       handle: "ym_research"
@@ -23,41 +24,14 @@ channels:
       exchange: "KRX"
       language: "Korean"
       category: "investment_research"
+      signal_role: "discussion_research"
       priority: "high"
       status: "vetted"
       vetted: true
       vetted_date: "2026-12-07"
-      subscribers: 40000
-      score_100: 83.0
-      rationale: "83.0/100: 6/15 ticker hits across 3 distinct KRX tickers, 13% forwards."
-
-    - name: "Yeouido Story Ver2.0 (여의도스토리)"
-      handle: "yeouidostory2"
-      username: "yeouidostory2"
-      exchange: "KRX"
-      language: "Korean"
-      category: "market_analysis"
-      priority: "high"
-      status: "vetted"
-      vetted: true
-      vetted_date: "2026-12-07"
-      subscribers: 58000
-      score_100: 76.1
-      rationale: "76.1/100: 0% forwards, 5/14 ticker hits, clean timestamps & views."
-
-    - name: "Value Investment Club (가치투자클럽)"
-      handle: "corevalue"
-      username: "corevalue"
-      exchange: "KRX"
-      language: "Korean"
-      category: "investment_research"
-      priority: "medium"
-      status: "vetted"
-      vetted: true
-      vetted_date: "2026-12-07"
-      subscribers: 67059
-      score_100: 74.0
-      rationale: "74.0/100: 9/15 ticker hits, 20% forwards."
+      subscribers: 39705
+      score_100: 86.3
+      rationale: "Keep (86.3/100): 11 hits across 3 KRX tickers, high discussion & thesis density, 13.5% forwards."
 
     - name: "FastStockNews (주식 급등일보)"
       handle: "FastStockNews"
@@ -65,13 +39,44 @@ channels:
       exchange: "KRX"
       language: "Korean"
       category: "market_news"
+      signal_role: "news"
       priority: "medium"
       status: "vetted"
       vetted: true
       vetted_date: "2026-12-07"
-      subscribers: 128779
-      score_100: 72.6
-      rationale: "72.6/100: high attention/news frequency (7/15 hits, 7% forwards); kept as news-attention stream."
+      subscribers: 128952
+      score_100: 79.0
+      rationale: "Keep as news (79.0/100): High-frequency KRX market news/attention feed (19 hits); excluded from pure retail sentiment."
+
+    - name: "Yeouido Story Ver2.0 (여의도스토리)"
+      handle: "yeouidostory2"
+      username: "yeouidostory2"
+      exchange: "KRX"
+      language: "Korean"
+      category: "market_analysis"
+      signal_role: "mixed_analysis_news"
+      priority: "high"
+      status: "vetted"
+      vetted: true
+      vetted_date: "2026-12-07"
+      subscribers: 57712
+      score_100: 76.5
+      rationale: "Keep as mixed analysis/news (76.5/100): 0% forwards, 11 ticker hits, mixed reports and news."
+
+    - name: "Value Investment Club (가치투자클럽)"
+      handle: "corevalue"
+      username: "corevalue"
+      exchange: "KRX"
+      language: "Korean"
+      category: "investment_research"
+      signal_role: "mixed_analysis_news"
+      priority: "low"
+      status: "deprioritized"
+      vetted: false
+      vetted_date: "2026-12-08"
+      subscribers: 66981
+      score_100: 77.2
+      rationale: "Deprioritized: Forward ratio 30.5% exceeded 30% strict gate and heavy news repost overlap (48 news vs 41 discussion)."
 
     - name: "Yeouido Lab"
       handle: "yeouido_lab"
@@ -79,13 +84,14 @@ channels:
       exchange: "KRX"
       language: "Korean"
       category: "market_analysis"
+      signal_role: "low_signal"
       priority: "low"
       status: "rejected"
       vetted: false
       vetted_date: "2026-12-07"
-      subscribers: 43000
-      score_100: 54.5
-      rationale: "Rejected by vetting rubric: 87% forwarded messages (13/15) and only 1 ticker hit."
+      subscribers: 43425
+      score_100: 39.9
+      rationale: "Removed: 86.7% forwarded messages and 0 ticker relevance in 10d sample."
 
   HKEX:
     - name: "Cailian Press VIP Research (财联社VIP文章分享)"
@@ -94,13 +100,14 @@ channels:
       exchange: "HKEX"
       language: "Chinese"
       category: "investment_research"
+      signal_role: "research_news"
       priority: "high"
       status: "vetted"
       vetted: true
       vetted_date: "2026-12-07"
-      subscribers: 41169
-      score_100: 68.4
-      rationale: "Discovered via Apify findChannels; 68.4/100, 5.3% forwards, verified 9988.HK coverage."
+      subscribers: 41213
+      score_100: 71.3
+      rationale: "Keep as research/news (71.3/100): Institutional research briefings (4.4% forwards). Do NOT label as retail investor sentiment."
 
     - name: "Bloomberg Chinese Stocks (彭博中文 股票财经新闻)"
       handle: "bloombergzh"
@@ -108,13 +115,14 @@ channels:
       exchange: "HKEX"
       language: "Chinese"
       category: "market_news"
+      signal_role: "news"
       priority: "medium"
       status: "vetted"
       vetted: true
       vetted_date: "2026-12-07"
-      subscribers: 12555
-      score_100: 56.9
-      rationale: "Discovered via Apify findChannels; 56.9/100, 0% forwards, clean equity commentary."
+      subscribers: 12796
+      score_100: 54.8
+      rationale: "Keep as news (54.8/100): Chinese financial news stream (0.9% forwards). Do NOT label as retail investor sentiment."
 
     - name: "Jin10 Flash News (金十数据 闪电资讯)"
       handle: "jin10news"
@@ -122,13 +130,14 @@ channels:
       exchange: "HKEX"
       language: "Chinese"
       category: "market_news"
+      signal_role: "low_signal"
       priority: "low"
-      status: "backup"
+      status: "deprioritized"
       vetted: false
-      vetted_date: "2026-12-07"
-      subscribers: 5450
-      score_100: 43.2
-      rationale: "Public HK/CN market feed (0% forwards) retained to improve 10-day HK ticker recall."
+      vetted_date: "2026-12-08"
+      subscribers: 5256
+      score_100: 39.8
+      rationale: "Deprioritized/Removed: Low signal (39.8/100), 0 HKEX ticker hits in 10d sample."
 
     - name: "HK & US Stock Discussion Group (港美股票交流群)"
       handle: "china300trade"
@@ -136,13 +145,14 @@ channels:
       exchange: "HKEX"
       language: "Chinese"
       category: "investor_discussion"
+      signal_role: "incompatible"
       priority: "low"
       status: "incompatible"
       vetted: false
       vetted_date: "2026-12-07"
       subscribers: 15567
       score_100: 0.0
-      rationale: "Incompatible: Apify returned no_public_preview (group chat, not public t.me/s/ channel)."
+      rationale: "Removed (Incompatible): Group chat, no public t.me/s/ broadcast preview."
 
     - name: "港股交流GP (Invite Link)"
       handle: "RkMO7Fg9LPZeBAeFdB2wfA"
@@ -150,10 +160,11 @@ channels:
       exchange: "HKEX"
       language: "Chinese"
       category: "investor_discussion"
+      signal_role: "incompatible"
       priority: "low"
       status: "incompatible"
       vetted: false
       vetted_date: "2026-12-07"
       subscribers: 152
       score_100: 0.0
-      rationale: "Incompatible: private joinchat invite link cannot be scraped via public t.me/s/ actors."
+      rationale: "Removed (Incompatible): Private invite link, inaccessible to public Telegram scrapers."
