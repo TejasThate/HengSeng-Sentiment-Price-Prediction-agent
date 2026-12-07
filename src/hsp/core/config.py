@@ -48,7 +48,7 @@ class CostGuardsConfig(BaseModel):
     lihkg_per_ticker_max_usd: float = 0.35
     lihkg_total_max_usd: float = 1.50
     naver_total_max_usd: float = 1.75
-    telegram_total_max_usd: float = 0.65
+    telegram_total_max_usd: float = 0.95
     exa_max_requests_per_run: int = 100
     tavily_max_requests_per_run: int = 50
 

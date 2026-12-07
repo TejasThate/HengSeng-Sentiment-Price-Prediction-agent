@@ -453,58 +453,145 @@ class SocialIngestionCoordinator:
         self.salt = salt
 
     def collect_lihkg(self, dry_run: bool = False) -> list[SocialPost]:
+        """Two-stage LIHKG collection: search listings -> fetch top thread own_text + replies."""
         spec = next(s for s in self.sources.social_sources["HKEX"] if s.id == "lihkg")
+        hk_assets = self.registry.all_assets("HKEX")
+        start_utc, _ = lookback_window_utc(self.settings.collection.lookback_days)
+
+        # Map primary search terms per asset (avoid dateFrom bug on search mode; filter locally)
+        asset_by_kw: dict[str, AssetSpec] = {}
+        all_keywords: list[str] = []
+        for asset in hk_assets:
+            trad_names = [n for n in asset.aliases.name if any(ord(c) >= 128 for c in n)]
+            kws = list(dict.fromkeys(([trad_names[0]] if trad_names else []) + [asset.code, asset.aliases.name[0]]))[:2]
+            for kw in kws:
+                asset_by_kw[kw.lower()] = asset
+                all_keywords.append(kw)
+
+        search_input = {
+            "mode": "search",
+            "keywords": all_keywords,
+            "order": "desc_reply_time",
+            "maxItems": self.settings.lihkg.max_items_search,
+            "aiLabels": False,
+        }
+        run_id_search, listing_rows, _ = self.runner.run_actor(
+            stream="lihkg",
+            actor_slug=spec.actor_slug,
+            actor_id=spec.actor_id,
+            run_input=search_input,
+            dry_run=dry_run,
+            projected_usd=0.55,
+        )
+        if dry_run:
+            return []
+
+        # Pick top N active threads per ticker within the 10-day window
+        threads_by_ticker: dict[str, dict[str, dict[str, Any]]] = {a.ticker: {} for a in hk_assets}
+        thread_owner: dict[str, AssetSpec] = {}
+        for row in listing_rows:
+            tid = str(row.get("thread_id") or "")
+            if not tid:
+                continue
+            ts_raw = row.get("last_reply_at") or row.get("created_at")
+            if ts_raw:
+                try:
+                    if to_utc(str(ts_raw), assume_tz="Asia/Hong_Kong") < start_utc:
+                        continue
+                except Exception:
+                    pass
+            title = str(row.get("title") or "")
+            match = self.registry.resolve_alias(title, "HKEX")
+            if match is not None:
+                asset = self.registry.get_asset(match[0])
+            else:
+                q_kw = str(row.get("source_query") or "").lower()
+                asset = asset_by_kw.get(q_kw)  # type: ignore[assignment]
+            if asset is None:
+                continue
+            threads_by_ticker[asset.ticker][tid] = row
+            thread_owner[tid] = asset
+
+        selected_ids: list[str] = []
+        for asset in hk_assets:
+            ranked = sorted(
+                threads_by_ticker[asset.ticker].values(),
+                key=lambda r: (int(r.get("reply_count") or 0) + int(r.get("like_count") or 0)),
+                reverse=True,
+            )
+            for r in ranked[: self.settings.lihkg.top_n_threads_per_ticker]:
+                tid = str(r["thread_id"])
+                if tid not in selected_ids:
+                    selected_ids.append(tid)
+
         all_posts: list[SocialPost] = []
-        for asset in self.registry.all_assets("HKEX"):
-            keywords = list(dict.fromkeys(asset.aliases.ticker_code[:2] + asset.aliases.name[:2]))
-            search_input = {
-                "mode": "search",
-                "keywords": keywords,
-                "order": "desc_reply_time",
-                "dateFrom": f"{self.settings.collection.lookback_days}d",
-                "maxItems": self.settings.lihkg.max_items_search,
+        if selected_ids:
+            thread_input = {
+                "mode": "thread",
+                "threadIds": selected_ids,
+                "maxItems": len(selected_ids),
                 "maxReplies": self.settings.lihkg.max_replies_per_thread,
                 "aiLabels": False,
             }
-            run_id, items, _ = self.runner.run_actor(
+            run_id_thread, thread_rows, _ = self.runner.run_actor(
                 stream="lihkg",
                 actor_slug=spec.actor_slug,
                 actor_id=spec.actor_id,
-                run_input=search_input,
-                dry_run=dry_run,
-                projected_usd=min(1.0, self.settings.cost_guards.lihkg_per_ticker_max_usd),
+                run_input=thread_input,
+                dry_run=False,
+                projected_usd=min(1.20, self.settings.cost_guards.lihkg_total_max_usd - 0.30),
             )
-            posts = normalize_lihkg_rows(items, asset, run_id, "keyword", self.salt)
-            all_posts.extend(posts)
+            for asset in hk_assets:
+                asset_rows = [
+                    r for r in thread_rows if thread_owner.get(str(r.get("thread_id") or "")) == asset
+                ]
+                posts = normalize_lihkg_rows(asset_rows, asset, run_id_thread, "keyword", self.salt)
+                all_posts.extend([p for p in posts if p.created_at_utc >= start_utc])
+
+        # Fallback: keep listing titles for any ticker with 0 full thread posts
+        covered_tickers = {p.matched_ticker for p in all_posts}
+        for asset in hk_assets:
+            if asset.ticker not in covered_tickers and threads_by_ticker[asset.ticker]:
+                fallback_rows = list(threads_by_ticker[asset.ticker].values())[: self.settings.lihkg.top_n_threads_per_ticker]
+                posts = normalize_lihkg_rows(fallback_rows, asset, run_id_search, "keyword", self.salt)
+                all_posts.extend([p for p in posts if p.created_at_utc >= start_utc])
+
         return all_posts
 
     def collect_naver(self, dry_run: bool = False) -> list[SocialPost]:
+        """Batch-fetch KRX stock discussions via Naver actor in one audited run."""
         spec = next(s for s in self.sources.social_sources["KRX"] if s.id == "naver")
         start_utc, _ = lookback_window_utc(self.settings.collection.lookback_days)
         kst_date_from = to_local(start_utc, "Asia/Seoul").date().isoformat()
-        all_posts: list[SocialPost] = []
+        kr_assets = self.registry.all_assets("KRX")
+        asset_by_code = {a.code: a for a in kr_assets}
 
-        for asset in self.registry.all_assets("KRX"):
-            run_input = {
-                "stocks": [asset.code],
-                "dateFrom": kst_date_from,
-                "maxResults": self.settings.naver.max_results_per_ticker,
-            }
-            run_id, items, sr = self.runner.run_actor(
-                stream="naver",
-                actor_slug=spec.actor_slug,
-                actor_id=spec.actor_id,
-                run_input=run_input,
-                dry_run=dry_run,
-                projected_usd=0.5,
-            )
-            if not dry_run and len(items) >= self.settings.naver.max_results_per_ticker:
-                log.warning("naver_possible_truncation", ticker=asset.ticker, count=len(items))
+        run_input = {
+            "stocks": [a.code for a in kr_assets],
+            "dateFrom": kst_date_from,
+            "maxResults": self.settings.naver.max_results_per_ticker,
+        }
+        projected = round(len(kr_assets) * self.settings.naver.max_results_per_ticker * 0.0026 + 0.05, 2)
+        run_id, items, sr = self.runner.run_actor(
+            stream="naver",
+            actor_slug=spec.actor_slug,
+            actor_id=spec.actor_id,
+            run_input=run_input,
+            dry_run=dry_run,
+            projected_usd=min(projected, self.settings.cost_guards.naver_total_max_usd),
+        )
+        if dry_run:
+            return []
+
+        all_posts: list[SocialPost] = []
+        for asset in kr_assets:
+            asset_rows = [r for r in items if str(r.get("stockCode") or "").strip() == asset.code]
+            if len(asset_rows) >= self.settings.naver.max_results_per_ticker:
+                log.warning("naver_possible_truncation", ticker=asset.ticker, count=len(asset_rows))
                 sr.status = "TRUNCATED"
                 self.runner.store.record_source_run(sr)
-
             posts = normalize_naver_rows(
-                items,
+                asset_rows,
                 asset,
                 run_id,
                 self.salt,
@@ -547,6 +634,6 @@ class SocialIngestionCoordinator:
             actor_id=spec.actor_id,
             run_input=run_input,
             dry_run=dry_run,
-            projected_usd=0.32,
+            projected_usd=round(len(vetted) * self.settings.telegram.max_messages_per_channel * 0.0012 + 0.03, 2),
         )
         return normalize_telegram_rows(items, exchange, self.registry, run_id, self.salt)
