@@ -123,7 +123,8 @@ channels:
       language: "Chinese"
       category: "market_news"
       priority: "low"
-      status: "vetted"
+      status: "backup"
+      vetted: false
       vetted_date: "2026-12-07"
       subscribers: 5450
       score_100: 43.2
