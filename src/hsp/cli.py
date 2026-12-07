@@ -13,7 +13,7 @@ from rich.table import Table
 from hsp.core.config import load_settings
 from hsp.core.logging import configure_logging, get_logger
 from hsp.ingest.base import CostLedger
-from hsp.ingest.market import FdrProvider, YahooProvider, check_hk_sanity, reconcile_krx_bars
+from hsp.ingest.market import ApifyMarketCollector, check_market_sanity, reconcile_price_streams
 from hsp.ingest.news import ExaCollector
 from hsp.ingest.social import ApifyRunner, SocialIngestionCoordinator
 from hsp.storage.duckdb_store import DuckDBStore
@@ -75,17 +75,17 @@ def doctor() -> None:
         table.add_row(
             "APIFY_TOKEN",
             "[green]SET[/green]" if apify_ok else "[red]MISSING[/red]",
-            "Required for LIHKG, Naver & Telegram scraping",
+            "Required for Apify Sentiment (LIHKG/Naver/Telegram) & Price Ingestion",
         )
         table.add_row(
             "EXA_API_KEY",
             "[green]SET[/green]" if exa_ok else "[red]MISSING[/red]",
-            "Required for financial news ingestion",
+            "Required for financial news ingestion (exa.com)",
         )
         table.add_row(
             "TAVILY_API_KEY",
             "[green]SET[/green]" if tavily_ok else "[yellow]OPTIONAL (not set)[/yellow]",
-            f"Feature flag tavily.enabled={settings.tavily.enabled}",
+            f"Optional submission source (tavily.enabled={settings.tavily.enabled})",
         )
         table.add_row(
             "LLM Key (Gemini/OpenAI)",
@@ -104,7 +104,7 @@ def doctor() -> None:
 
 @app.command()
 def universe() -> None:
-    """Display the 10 selected assets (5 HKEX + 5 KRX) and alias counts."""
+    """Display the 10 selected assets (5 HKEX + 5 KRX) and Apify/portal codes."""
     _, _, _, _, registry, store, _ = _bootstrap()
     try:
         table = Table(title="HSP Ticker Universe (5 HKEX + 5 KRX)")
@@ -112,7 +112,7 @@ def universe() -> None:
         table.add_column("Ticker")
         table.add_column("Asset Name")
         table.add_column("Sector")
-        table.add_column("Yahoo / FDR")
+        table.add_column("Apify / Portal Code")
         table.add_column("Aliases")
 
         for a in registry.all_assets():
@@ -122,12 +122,13 @@ def universe() -> None:
                 + len(a.aliases.name)
                 + len(a.aliases.nickname)
             )
+            portal = a.aastocks_code or a.code
             table.add_row(
                 a.exchange,
                 a.ticker,
                 a.asset_name,
                 a.sector,
-                f"{a.yahoo_symbol} / {a.fdr_symbol or '-'}",
+                f"{a.apify_symbol} / {portal}",
                 str(n_aliases),
             )
         console.print(table)
@@ -137,42 +138,52 @@ def universe() -> None:
 
 @app.command("ingest-market")
 def ingest_market(
-    years: int = typer.Option(3, help="Years of daily historical OHLCV bars to fetch."),
+    years: int = typer.Option(3, help="Years of daily historical OHLCV bars to fetch via Apify."),
     exchange: Optional[str] = typer.Option(None, help="Filter by exchange: HKEX or KRX."),
+    dry_run: bool = typer.Option(False, help="Record dry-run manifests without calling Apify."),
 ) -> None:
-    """Fetch and reconcile daily OHLCV market data via yfinance + FinanceDataReader."""
-    settings, _, _, _, registry, store, _ = _bootstrap()
-    yahoo = YahooProvider()
-    fdr = FdrProvider()
+    """Fetch and validate OHLCV price bars exclusively via Apify actors."""
+    settings, sources, secrets, _, registry, store, ledger = _bootstrap()
     try:
-        table = Table(title=f"Market Ingestion & Validation ({years}y daily)")
+        token = secrets.apify_token.get_secret_value() if secrets.apify_token else None
+        runner = ApifyRunner(token, settings, store, ledger, secrets.secret_values())
+        market = ApifyMarketCollector(runner, sources)
+
+        table = Table(title=f"Apify Market Ingestion ({years}y daily, dry_run={dry_run})")
         table.add_column("Ticker")
-        table.add_column("Yahoo Bars")
-        table.add_column("FDR Bars")
+        table.add_column("Primary Bars")
+        table.add_column("Secondary Bars")
         table.add_column("Validation")
 
         for asset in registry.all_assets(exchange):
-            y_bars = yahoo.fetch_daily(asset, years=years)
-            store.upsert_price_bars(y_bars)
-
             if asset.exchange == "KRX":
-                f_bars = fdr.fetch_daily(asset, years=years)
-                store.upsert_price_bars(f_bars)
-                rec = reconcile_krx_bars(y_bars, f_bars)
-                status = (
-                    f"[green]MATCH {rec['match_rate']*100:.1f}%[/green] ({rec['overlap_sessions']} sess)"
-                    if rec["passed"]
-                    else f"[yellow]CHECK {rec['match_rate']*100:.1f}%[/yellow]"
-                )
-                table.add_row(asset.ticker, str(len(y_bars)), str(len(f_bars)), status)
+                primary = market.fetch_krx_ohlcv(asset, years=years, dry_run=dry_run)
+                secondary = market.fetch_historical_bars(asset, years=years, dry_run=dry_run)
+                store.upsert_price_bars(primary)
+                store.upsert_price_bars(secondary)
+                if dry_run:
+                    status = "[yellow]DRY_RUN[/yellow]"
+                else:
+                    rec = reconcile_price_streams(primary, secondary)
+                    status = (
+                        f"[green]MATCH {rec['match_rate']*100:.1f}%[/green]"
+                        if rec["passed"]
+                        else f"[yellow]CHECK {rec['match_rate']*100:.1f}%[/yellow]"
+                    )
+                table.add_row(asset.ticker, str(len(primary)), str(len(secondary)), status)
             else:
-                san = check_hk_sanity(y_bars, asset.calendar_code)
-                status = (
-                    f"[green]OK[/green] (gaps={san['missing_sessions']}, zero_vol={san['zero_volume_days']})"
-                    if san["passed"]
-                    else f"[yellow]WARN[/yellow] (gaps={san['missing_sessions']})"
-                )
-                table.add_row(asset.ticker, str(len(y_bars)), "-", status)
+                primary = market.fetch_historical_bars(asset, years=years, dry_run=dry_run)
+                store.upsert_price_bars(primary)
+                if dry_run:
+                    status = "[yellow]DRY_RUN[/yellow]"
+                else:
+                    san = check_market_sanity(primary, asset.calendar_code)
+                    status = (
+                        f"[green]OK[/green] (gaps={san['missing_sessions']})"
+                        if san["passed"]
+                        else f"[yellow]WARN[/yellow] (gaps={san['missing_sessions']})"
+                    )
+                table.add_row(asset.ticker, str(len(primary)), "-", status)
 
         console.print(table)
     finally:
@@ -231,11 +242,11 @@ def ingest_news(
 
 @app.command("ingest-all")
 def ingest_all(
-    dry_run: bool = typer.Option(False, help="Dry-run paid APIs (Apify/Exa) while fetching free market data."),
+    dry_run: bool = typer.Option(False, help="Dry-run Apify and Exa calls without spending credits."),
     years: int = typer.Option(3, help="Years of daily OHLCV market history."),
 ) -> None:
-    """Run Day 1 ingestion: market OHLCV + social Apify + Exa news."""
-    ingest_market(years=years, exchange=None)
+    """Run full Day 1 Apify (social + price) and Exa (news) ingestion."""
+    ingest_market(years=years, exchange=None, dry_run=dry_run)
     ingest_social(source="all", exchange=None, dry_run=dry_run)
     ingest_news(exchange=None, dry_run=dry_run)
 

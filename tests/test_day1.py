@@ -1,4 +1,4 @@
-"""Offline Day-1 validation suite covering config, leakage guards, normalization, and storage."""
+"""Offline Day-1 validation suite covering config, leakage guards, Apify/Exa normalization, and storage."""
 
 from __future__ import annotations
 
@@ -8,15 +8,19 @@ from pathlib import Path
 import pytest
 
 from hsp.core.config import CostGuardsConfig, load_settings
-from hsp.core.errors import CostGuardError, LeakageError, SchemaValidationError
+from hsp.core.errors import CostGuardError, LeakageError
 from hsp.core.logging import redact
 from hsp.core.time_utils import align_to_session_bucket, to_utc
 from hsp.ingest.base import CostLedger
-from hsp.ingest.market import reconcile_krx_bars
+from hsp.ingest.market import (
+    normalize_historical_actor_rows,
+    normalize_krx_actor_rows,
+    reconcile_price_streams,
+)
 from hsp.ingest.news import canonicalize_url, normalize_exa_results, parse_exa_published_date
 from hsp.ingest.social import normalize_lihkg_rows, normalize_naver_rows, normalize_telegram_rows
 from hsp.storage.duckdb_store import DuckDBStore, write_raw_jsonl
-from hsp.storage.models import DataOrigin, PriceBar, SocialPost
+from hsp.storage.models import DataOrigin, PriceBar
 from hsp.universe.registry import UniverseRegistry
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,6 +34,8 @@ def test_config_and_universe_invariants():
     assert len({s.id for s in sources.social_sources["HKEX"]}) >= 2
     assert len({s.id for s in sources.social_sources["KRX"]}) >= 2
     assert settings.collection.lookback_days == 10
+    assert sources.market_sources["HKEX"]["primary"].startswith("apify_")
+    assert sources.market_sources["KRX"]["primary"].startswith("apify_")
 
 
 def test_alias_resolution_and_boundary_safety():
@@ -37,7 +43,6 @@ def test_alias_resolution_and_boundary_safety():
     assert registry.resolve_alias("Bullish on $0700.HK today!", "HKEX") == ("0700.HK", "cashtag")
     assert registry.resolve_alias("騰訊控股 looks strong", "HKEX") == ("0700.HK", "alias")
     assert registry.resolve_alias("삼성전자 실적 기대", "KRX") == ("005930.KS", "alias")
-    # Numeric boundary check: '700' must NOT match '17000'
     assert registry.resolve_alias("Market volume was 17000 units", "HKEX") is None
 
 
@@ -45,8 +50,6 @@ def test_utc_rejects_naive_and_aligns_sessions():
     with pytest.raises(LeakageError):
         to_utc("2026-12-01 10:00:00")
 
-    # HKEX closes at 16:00 HKT = 08:00 UTC. A post at 07:30 UTC on 2026-12-01 belongs to 2026-12-01;
-    # a post at 09:00 UTC (after close) must roll forward to 2026-12-02!
     d1, _ = align_to_session_bucket(datetime(2026, 12, 1, 7, 30, tzinfo=UTC), "XHKG")
     d2, _ = align_to_session_bucket(datetime(2026, 12, 1, 9, 0, tzinfo=UTC), "XHKG")
     assert d1 == date(2026, 12, 1)
@@ -114,7 +117,7 @@ def test_lihkg_and_naver_normalization_and_alert_filter():
         },
     ]
     kr_posts = normalize_naver_rows(naver_rows, kr_asset, "run2", "salt", True, DataOrigin.MOCK)
-    assert len(kr_posts) == 1  # itemNewsPrice auto alert filtered out
+    assert len(kr_posts) == 1
     assert kr_posts[0].matched_via == "board"
     assert kr_posts[0].holder_verified is True
     assert kr_posts[0].views == 420
@@ -146,7 +149,6 @@ def test_exa_date_confidence_and_url_dedup():
     asset = registry.get_asset("0700.HK")
     retrieved = datetime(2026, 12, 3, 10, 0, tzinfo=UTC)
 
-    # Midnight placeholder -> date_only & low confidence
     _, prec1, conf1, avail1 = parse_exa_published_date("2026-12-02T00:00:00.000Z", retrieved)
     assert prec1 == "date_only"
     assert conf1 == "low"
@@ -165,30 +167,30 @@ def test_exa_date_confidence_and_url_dedup():
     assert items[0].date_confidence == "high"
 
 
-def test_krx_reconciliation_and_duckdb_roundtrip(tmp_path: Path):
-    now = datetime(2026, 12, 2, 10, 0, tzinfo=UTC)
-    y_bars = [
-        PriceBar(
-            exchange="KRX",
-            ticker="005930.KS",
-            asset_name="Samsung Electronics",
-            ts_utc=datetime(2026, 12, 1, 6, 30, tzinfo=UTC),
-            session_date=date(2026, 12, 1),
-            open=55000,
-            high=56000,
-            low=54500,
-            close=55500,
-            adj_close=55500,
-            volume=1000000,
-            currency="KRW",
-            source="yahoo",
-            fetched_at_utc=now,
-        )
+def test_apify_market_normalization_reconciliation_and_duckdb(tmp_path: Path):
+    registry = UniverseRegistry.from_yaml(ROOT / "config" / "universe.yaml")
+    hk_asset = registry.get_asset("0700.HK")
+    kr_asset = registry.get_asset("005930.KS")
+
+    hist_rows = [
+        {
+            "symbol": "0700.HK",
+            "history": [
+                {"date": "2026-12-01", "open": 400.0, "high": 410.0, "low": 398.0, "close": 405.0, "adjClose": 405.0, "volume": 15000000}
+            ],
+        }
     ]
-    f_bars = [
-        y_bars[0].model_copy(update={"source": "fdr", "close": 55550}),
+    hk_bars = normalize_historical_actor_rows(hist_rows, hk_asset, data_origin=DataOrigin.MOCK)
+    assert len(hk_bars) == 1
+    assert hk_bars[0].source == "apify_historical_prices"
+    assert hk_bars[0].ts_utc == datetime(2026, 12, 1, 8, 0, tzinfo=UTC)
+
+    krx_rows = [
+        {"date": "2026-12-01", "open": 55000, "high": 56000, "low": 54500, "close": 55500, "volume": 1000000}
     ]
-    rec = reconcile_krx_bars(y_bars, f_bars)
+    kr_bars_primary = normalize_krx_actor_rows(krx_rows, kr_asset, data_origin=DataOrigin.MOCK)
+    kr_bars_secondary = [kr_bars_primary[0].model_copy(update={"source": "apify_historical_prices", "close": 55550.0})]
+    rec = reconcile_price_streams(kr_bars_primary, kr_bars_secondary)
     assert rec["passed"] is True
 
     raw_path, sha = write_raw_jsonl(tmp_path / "raw", "mock", "r1", [{"a": 1}])
@@ -196,9 +198,8 @@ def test_krx_reconciliation_and_duckdb_roundtrip(tmp_path: Path):
 
     store = DuckDBStore(tmp_path / "test.duckdb", tmp_path / "processed")
     try:
-        # Regression check: querying total cost right before upsert must not trigger ResourceInUseException
         assert store.total_apify_cost_usd() == 0.0
-        assert store.upsert_price_bars(y_bars) == 1
+        assert store.upsert_price_bars(kr_bars_primary) == 1
         assert (tmp_path / "processed" / "price_bars" / "exchange=KRX" / "data.parquet").exists()
     finally:
         store.close()

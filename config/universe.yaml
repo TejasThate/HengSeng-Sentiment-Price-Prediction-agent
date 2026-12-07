@@ -6,8 +6,8 @@ exchanges:
     assets:
       - ticker: "0700.HK"
         code: "0700"
-        yahoo_symbol: "0700.HK"
-        fdr_symbol: null
+        apify_symbol: "0700.HK"
+        aastocks_code: "00700"
         asset_name: "Tencent Holdings"
         sector: "Technology / Internet"
         aliases:
@@ -17,8 +17,8 @@ exchanges:
           nickname: ["企鵝", "大鵝", "700號"]
       - ticker: "9988.HK"
         code: "9988"
-        yahoo_symbol: "9988.HK"
-        fdr_symbol: null
+        apify_symbol: "9988.HK"
+        aastocks_code: "09988"
         asset_name: "Alibaba Group"
         sector: "E-Commerce / Cloud"
         aliases:
@@ -28,8 +28,8 @@ exchanges:
           nickname: ["Baba", "馬雲", "阿里爸爸"]
       - ticker: "1810.HK"
         code: "1810"
-        yahoo_symbol: "1810.HK"
-        fdr_symbol: null
+        apify_symbol: "1810.HK"
+        aastocks_code: "01810"
         asset_name: "Xiaomi Corporation"
         sector: "Consumer Electronics / EV"
         aliases:
@@ -39,8 +39,8 @@ exchanges:
           nickname: ["雷軍", "SU7", "小米汽車"]
       - ticker: "3690.HK"
         code: "3690"
-        yahoo_symbol: "3690.HK"
-        fdr_symbol: null
+        apify_symbol: "3690.HK"
+        aastocks_code: "03690"
         asset_name: "Meituan"
         sector: "Local Services / Tech"
         aliases:
@@ -50,8 +50,8 @@ exchanges:
           nickname: ["袋鼠", "Keeta"]
       - ticker: "1211.HK"
         code: "1211"
-        yahoo_symbol: "1211.HK"
-        fdr_symbol: null
+        apify_symbol: "1211.HK"
+        aastocks_code: "01211"
         asset_name: "BYD Company"
         sector: "Electric Vehicles / Batteries"
         aliases:
@@ -67,8 +67,8 @@ exchanges:
     assets:
       - ticker: "005930.KS"
         code: "005930"
-        yahoo_symbol: "005930.KS"
-        fdr_symbol: "005930"
+        apify_symbol: "005930.KS"
+        aastocks_code: null
         asset_name: "Samsung Electronics"
         sector: "Semiconductors / Hardware"
         aliases:
@@ -78,8 +78,8 @@ exchanges:
           nickname: ["삼전", "삼성", "전자"]
       - ticker: "000660.KS"
         code: "000660"
-        yahoo_symbol: "000660.KS"
-        fdr_symbol: "000660"
+        apify_symbol: "000660.KS"
+        aastocks_code: null
         asset_name: "SK Hynix"
         sector: "Semiconductors / HBM"
         aliases:
@@ -89,8 +89,8 @@ exchanges:
           nickname: ["하닉", "닉스"]
       - ticker: "035420.KS"
         code: "035420"
-        yahoo_symbol: "035420.KS"
-        fdr_symbol: "035420"
+        apify_symbol: "035420.KS"
+        aastocks_code: null
         asset_name: "NAVER Corporation"
         sector: "Internet / AI"
         aliases:
@@ -100,8 +100,8 @@ exchanges:
           nickname: ["초록창", "네이버웹툰"]
       - ticker: "035720.KS"
         code: "035720"
-        yahoo_symbol: "035720.KS"
-        fdr_symbol: "035720"
+        apify_symbol: "035720.KS"
+        aastocks_code: null
         asset_name: "Kakao Corporation"
         sector: "Internet / Platform"
         aliases:
@@ -111,8 +111,8 @@ exchanges:
           nickname: ["카톡", "카카오톡"]
       - ticker: "005380.KS"
         code: "005380"
-        yahoo_symbol: "005380.KS"
-        fdr_symbol: "005380"
+        apify_symbol: "005380.KS"
+        aastocks_code: null
         asset_name: "Hyundai Motor"
         sector: "Automotive / Mobility"
         aliases:

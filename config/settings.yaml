@@ -13,6 +13,7 @@ collection:
 
 cost_guards:
   apify_total_max_usd: 45.0
+  market_total_max_usd: 10.0
   lihkg_per_ticker_max_usd: 3.0
   lihkg_total_max_usd: 15.0
   naver_total_max_usd: 25.0

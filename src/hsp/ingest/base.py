@@ -41,6 +41,7 @@ class CostLedger:
                 f"{projected_usd:.2f} > {self.guards.apify_total_max_usd:.2f} USD"
             )
         stream_cap = {
+            "market": self.guards.market_total_max_usd,
             "lihkg": self.guards.lihkg_total_max_usd,
             "naver": self.guards.naver_total_max_usd,
             "telegram": self.guards.telegram_total_max_usd,

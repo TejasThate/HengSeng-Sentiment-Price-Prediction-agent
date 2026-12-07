@@ -1,6 +1,11 @@
 # HengSeng Sentiment Price-Prediction Agent (`hsp`)
 
-Modular Python pipeline predicting `n+1` returns/prices across **HKEX (Hong Kong)** and **KRX (South Korea)** using social sentiment (**Apify**: LIHKG, Naver Finance 종목토론실, public Telegram channels), recent financial news (**Exa**), historical market bars (**yfinance** + **FinanceDataReader**), and strict out-of-sample validation.
+Modular Python pipeline predicting `n+1` returns/prices across **HKEX (Hong Kong)** and **KRX (South Korea)** using **only the sources specified in the assessment brief**:
+- **Apify (`apify.com`)** for both **Sentiment & Price Ingestion**:
+  - HKEX social: **LIHKG** + **Telegram public channels** (and **AAStocks** quote support)
+  - KRX social: **Naver Finance 종목토론실** + **Telegram public channels**
+  - Historical OHLCV & KRX/HKEX quotes via Apify actors (`newpo/historical-stock-prices`, `huggable_quote/krx-stock-scraper`, `claude_code_reviewer/aastocks-scraper-en`, `parseforge/naver-finance-scraper`)
+- **Exa (`exa.com`)** for recent financial news sentiment (with optional **Tavily** cross-check behind a feature flag).
 
 ## Day 1 Setup & Commands
 
@@ -18,18 +23,14 @@ Modular Python pipeline predicting `n+1` returns/prices across **HKEX (Hong Kong
    hsp doctor
    hsp universe
    ```
-4. **Fetch free 3-year historical OHLCV & run KRX reconciliation (no API key required):**
+4. **Dry-run Apify (market + social) and Exa news before spending credits:**
    ```powershell
-   hsp ingest-market --years 3
+   hsp ingest-all --dry-run
    ```
-5. **Dry-run paid scrapers & news before spending credits:**
-   ```powershell
-   hsp ingest-social --dry-run
-   hsp ingest-news --dry-run
-   ```
-6. **Run live 10-day social & news collection:**
+5. **Run live 10-day ingestion & OHLCV market collection:**
    *(First vet public channels in `config/telegram_channels.yaml` and set `vetted: true`.)*
    ```powershell
+   hsp ingest-market --years 3
    hsp ingest-social
    hsp ingest-news
    hsp coverage

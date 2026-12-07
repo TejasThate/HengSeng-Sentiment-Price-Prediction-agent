@@ -44,6 +44,7 @@ class CostGuardsConfig(BaseModel):
     """Hard caps for API usage to prevent runaway scraping costs."""
 
     apify_total_max_usd: float = 45.0
+    market_total_max_usd: float = 10.0
     lihkg_per_ticker_max_usd: float = 3.0
     lihkg_total_max_usd: float = 15.0
     naver_total_max_usd: float = 25.0

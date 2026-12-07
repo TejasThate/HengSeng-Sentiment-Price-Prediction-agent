@@ -22,8 +22,8 @@ class TickerAliases(BaseModel):
 class AssetSpec(BaseModel):
     ticker: str
     code: str
-    yahoo_symbol: str
-    fdr_symbol: str | None = None
+    apify_symbol: str
+    aastocks_code: str | None = None
     asset_name: str
     sector: str = ""
     exchange: Literal["HKEX", "KRX"] = "HKEX"

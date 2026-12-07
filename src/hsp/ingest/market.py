@@ -1,174 +1,243 @@
-"""Historical OHLCV market data ingestion via yfinance + FinanceDataReader (R-13)."""
+"""Apify-based OHLCV market data ingestion (100% aligned with official assessment PDF)."""
 
 from __future__ import annotations
 
 from datetime import date, timedelta
+from typing import Any
 
-import FinanceDataReader as fdr
 import pandas as pd
-import yfinance as yf
-from tenacity import retry, stop_after_attempt, wait_exponential
 
+from hsp.core.config import SourcesConfig
 from hsp.core.logging import get_logger
 from hsp.core.time_utils import get_calendar, get_session_close_utc, now_utc
+from hsp.ingest.base import CostLedger
+from hsp.ingest.social import ApifyRunner
 from hsp.storage.models import DataOrigin, PriceBar
 from hsp.universe.registry import AssetSpec
 
 log = get_logger("hsp.ingest.market")
 
 
-def _normalize_yf_df(raw_df: pd.DataFrame) -> pd.DataFrame:
-    if raw_df.empty:
-        return raw_df
-    df = raw_df.copy()
-    if isinstance(df.columns, pd.MultiIndex):
-        df.columns = [col[0] for col in df.columns]
-    return df
+def normalize_historical_actor_rows(
+    rows: list[dict[str, Any]],
+    asset: AssetSpec,
+    source_name: str = "apify_historical_prices",
+    data_origin: DataOrigin = DataOrigin.HISTORICAL,
+) -> list[PriceBar]:
+    """Normalize rows from `newpo/historical-stock-prices` into PriceBar objects."""
+    cal = get_calendar(asset.calendar_code)
+    fetched_at = now_utc()
+    bars: list[PriceBar] = []
+
+    for item in rows:
+        if item.get("dry_run"):
+            continue
+        history = item.get("history")
+        records = history if isinstance(history, list) else [item]
+        for row in records:
+            raw_date = row.get("date")
+            if not raw_date:
+                continue
+            sess_date = pd.Timestamp(str(raw_date)[:10]).date()
+            if not cal.is_session(pd.Timestamp(sess_date)):
+                continue
+            open_p = row.get("open")
+            high_p = row.get("high")
+            low_p = row.get("low")
+            close_p = row.get("close")
+            if open_p is None or close_p is None:
+                continue
+            open_f, close_f = float(open_p), float(close_p)
+            if open_f <= 0 or close_f <= 0:
+                continue
+            high_f = max(float(high_p) if high_p is not None else close_f, open_f, close_f)
+            low_f = min(float(low_p) if low_p is not None else close_f, open_f, close_f)
+            adj_f = float(row.get("adjClose") or close_f)
+            vol = int(row.get("volume") or 0)
+
+            bars.append(
+                PriceBar(
+                    exchange=asset.exchange,
+                    ticker=asset.ticker,
+                    asset_name=asset.asset_name,
+                    bar_interval="1d",
+                    ts_utc=get_session_close_utc(sess_date, asset.calendar_code),
+                    session_date=sess_date,
+                    open=open_f,
+                    high=high_f,
+                    low=low_f,
+                    close=close_f,
+                    adj_close=adj_f,
+                    volume=max(vol, 0),
+                    currency=asset.currency,
+                    source=source_name,
+                    fetched_at_utc=fetched_at,
+                    data_origin=data_origin,
+                )
+            )
+    return bars
 
 
-class YahooProvider:
-    """Fetches daily OHLCV bars from Yahoo Finance aligned to exchange sessions."""
+def normalize_krx_actor_rows(
+    rows: list[dict[str, Any]],
+    asset: AssetSpec,
+    source_name: str = "apify_krx_stock",
+    data_origin: DataOrigin = DataOrigin.HISTORICAL,
+) -> list[PriceBar]:
+    """Normalize rows from `huggable_quote/krx-stock-scraper` into PriceBar objects."""
+    cal = get_calendar(asset.calendar_code)
+    fetched_at = now_utc()
+    bars: list[PriceBar] = []
 
-    @retry(stop=stop_after_attempt(3), wait=wait_exponential(min=1, max=8), reraise=True)
-    def fetch_daily(self, asset: AssetSpec, years: int = 3) -> list[PriceBar]:
-        end_day = now_utc().date() + timedelta(days=1)
-        start_day = end_day - timedelta(days=365 * years + 15)
-        raw_df = yf.download(
-            asset.yahoo_symbol,
-            start=start_day.isoformat(),
-            end=end_day.isoformat(),
-            interval="1d",
-            auto_adjust=False,
-            progress=False,
-            threads=False,
+    for row in rows:
+        if row.get("dry_run"):
+            continue
+        raw_date = row.get("date")
+        if not raw_date:
+            continue
+        sess_date = pd.Timestamp(str(raw_date)[:10]).date()
+        if not cal.is_session(pd.Timestamp(sess_date)):
+            continue
+        open_p = row.get("open")
+        close_p = row.get("close")
+        if open_p is None or close_p is None:
+            continue
+        open_f, close_f = float(open_p), float(close_p)
+        if open_f <= 0 or close_f <= 0:
+            continue
+        high_f = max(float(row.get("high") or close_f), open_f, close_f)
+        low_f = min(float(row.get("low") or close_f), open_f, close_f)
+        vol = int(row.get("volume") or 0)
+
+        bars.append(
+            PriceBar(
+                exchange=asset.exchange,
+                ticker=asset.ticker,
+                asset_name=asset.asset_name,
+                bar_interval="1d",
+                ts_utc=get_session_close_utc(sess_date, asset.calendar_code),
+                session_date=sess_date,
+                open=open_f,
+                high=high_f,
+                low=low_f,
+                close=close_f,
+                adj_close=close_f,
+                volume=max(vol, 0),
+                currency=asset.currency,
+                source=source_name,
+                fetched_at_utc=fetched_at,
+                data_origin=data_origin,
+            )
         )
-        df = _normalize_yf_df(raw_df)
-        if df.empty:
-            log.warning("yahoo_empty_bars", ticker=asset.ticker, symbol=asset.yahoo_symbol)
-            return []
-
-        cal = get_calendar(asset.calendar_code)
-        fetched_at = now_utc()
-        bars: list[PriceBar] = []
-
-        for idx, row in df.iterrows():
-            sess_date = pd.Timestamp(idx).date()
-            if not cal.is_session(pd.Timestamp(sess_date)):
-                continue
-            open_p = float(row["Open"])
-            high_p = float(row["High"])
-            low_p = float(row["Low"])
-            close_p = float(row["Close"])
-            adj_p = float(row["Adj Close"]) if "Adj Close" in df.columns and pd.notna(row["Adj Close"]) else close_p
-            vol = int(row["Volume"]) if pd.notna(row["Volume"]) else 0
-            if pd.isna(open_p) or pd.isna(close_p) or close_p <= 0 or open_p <= 0:
-                continue
-
-            # Guard tiny upstream floating-point discrepancies in Yahoo high/low
-            high_p = max(high_p, open_p, close_p)
-            low_p = min(low_p, open_p, close_p)
-            ts_utc = get_session_close_utc(sess_date, asset.calendar_code)
-
-            bars.append(
-                PriceBar(
-                    exchange=asset.exchange,
-                    ticker=asset.ticker,
-                    asset_name=asset.asset_name,
-                    bar_interval="1d",
-                    ts_utc=ts_utc,
-                    session_date=sess_date,
-                    open=open_p,
-                    high=high_p,
-                    low=low_p,
-                    close=close_p,
-                    adj_close=adj_p,
-                    volume=max(vol, 0),
-                    currency=asset.currency,
-                    source="yahoo",
-                    fetched_at_utc=fetched_at,
-                    data_origin=DataOrigin.HISTORICAL,
-                )
-            )
-        return bars
+    return bars
 
 
-class FdrProvider:
-    """Fetches KRX daily OHLCV bars via FinanceDataReader as cross-check."""
+class ApifyMarketCollector:
+    """Fetches historical OHLCV bars and official-source portal quotes exclusively via Apify actors."""
 
-    @retry(stop=stop_after_attempt(3), wait=wait_exponential(min=1, max=8), reraise=True)
-    def fetch_daily(self, asset: AssetSpec, years: int = 3) -> list[PriceBar]:
-        if not asset.fdr_symbol:
-            return []
+    def __init__(self, runner: ApifyRunner, sources: SourcesConfig) -> None:
+        self.runner = runner
+        self.sources = sources
+
+    def fetch_historical_bars(
+        self, asset: AssetSpec, years: int = 3, dry_run: bool = False
+    ) -> list[PriceBar]:
+        spec = self.sources.market_sources[asset.exchange]
+        actor_slug = (
+            spec.get("fallback_ohlcv_actor_slug")
+            if asset.exchange == "KRX"
+            else spec.get("actor_slug")
+        ) or "newpo/historical-stock-prices"
+        run_input = {
+            "symbols": [asset.apify_symbol],
+            "range": f"{years}y",
+        }
+        _, items, _ = self.runner.run_actor(
+            stream="market",
+            actor_slug=actor_slug,
+            actor_id=None,
+            run_input=run_input,
+            dry_run=dry_run,
+            projected_usd=0.25,
+        )
+        return normalize_historical_actor_rows(items, asset, source_name="apify_historical_prices")
+
+    def fetch_krx_ohlcv(
+        self, asset: AssetSpec, years: int = 3, dry_run: bool = False
+    ) -> list[PriceBar]:
+        actor_slug = self.sources.market_sources["KRX"]["actor_slug"]
         end_day = now_utc().date()
-        start_day = end_day - timedelta(days=365 * years + 15)
-        df = fdr.DataReader(asset.fdr_symbol, start_day.isoformat(), end_day.isoformat())
-        if df.empty:
-            log.warning("fdr_empty_bars", ticker=asset.ticker, symbol=asset.fdr_symbol)
+        start_day = end_day - timedelta(days=365 * years)
+        run_input = {
+            "mode": "stock_detail",
+            "tickers": [asset.code],
+            "market": "all",
+            "dateFrom": start_day.isoformat(),
+            "dateTo": end_day.isoformat(),
+        }
+        _, items, _ = self.runner.run_actor(
+            stream="market",
+            actor_slug=actor_slug,
+            actor_id=None,
+            run_input=run_input,
+            dry_run=dry_run,
+            projected_usd=0.25,
+        )
+        return normalize_krx_actor_rows(items, asset, source_name="apify_krx_stock")
+
+    def fetch_aastocks_quote(self, asset: AssetSpec, dry_run: bool = False) -> list[dict[str, Any]]:
+        """Optional HKEX current-quote snapshot via official PDF source AAStocks."""
+        if not asset.aastocks_code:
             return []
+        actor_slug = self.sources.market_sources["HKEX"]["quote_actor_slug"]
+        run_input = {"mode": "quote", "symbols": [asset.aastocks_code]}
+        _, items, _ = self.runner.run_actor(
+            stream="market",
+            actor_slug=actor_slug,
+            actor_id=None,
+            run_input=run_input,
+            dry_run=dry_run,
+            projected_usd=0.1,
+        )
+        return items
 
-        cal = get_calendar(asset.calendar_code)
-        fetched_at = now_utc()
-        bars: list[PriceBar] = []
-        for idx, row in df.iterrows():
-            sess_date = pd.Timestamp(idx).date()
-            if not cal.is_session(pd.Timestamp(sess_date)):
-                continue
-            open_p = float(row["Open"])
-            high_p = float(row["High"])
-            low_p = float(row["Low"])
-            close_p = float(row["Close"])
-            vol = int(row["Volume"]) if "Volume" in df.columns and pd.notna(row["Volume"]) else 0
-            if pd.isna(open_p) or pd.isna(close_p) or close_p <= 0 or open_p <= 0:
-                continue
-
-            high_p = max(high_p, open_p, close_p)
-            low_p = min(low_p, open_p, close_p)
-            ts_utc = get_session_close_utc(sess_date, asset.calendar_code)
-            bars.append(
-                PriceBar(
-                    exchange=asset.exchange,
-                    ticker=asset.ticker,
-                    asset_name=asset.asset_name,
-                    bar_interval="1d",
-                    ts_utc=ts_utc,
-                    session_date=sess_date,
-                    open=open_p,
-                    high=high_p,
-                    low=low_p,
-                    close=close_p,
-                    adj_close=close_p,
-                    volume=max(vol, 0),
-                    currency=asset.currency,
-                    source="fdr",
-                    fetched_at_utc=fetched_at,
-                    data_origin=DataOrigin.HISTORICAL,
-                )
-            )
-        return bars
+    def fetch_naver_finance_quote(self, asset: AssetSpec, dry_run: bool = False) -> list[dict[str, Any]]:
+        """Optional KRX metrics snapshot via official PDF source Naver Finance."""
+        actor_slug = self.sources.market_sources["KRX"]["cross_check_actor_slug"]
+        run_input = {"stockCodes": [asset.code], "maxItems": 1}
+        _, items, _ = self.runner.run_actor(
+            stream="market",
+            actor_slug=actor_slug,
+            actor_id=None,
+            run_input=run_input,
+            dry_run=dry_run,
+            projected_usd=0.1,
+        )
+        return items
 
 
-def reconcile_krx_bars(
-    yahoo_bars: list[PriceBar],
-    fdr_bars: list[PriceBar],
+def reconcile_price_streams(
+    primary_bars: list[PriceBar],
+    secondary_bars: list[PriceBar],
     max_diff_pct: float = 0.5,
     min_match_rate: float = 0.98,
 ) -> dict:
-    """Compare overlapping Yahoo vs. FDR KRX closes (Section 4.3 rule)."""
-    yf_map = {b.session_date: b.close for b in yahoo_bars}
-    fdr_map = {b.session_date: b.close for b in fdr_bars}
-    common_dates = sorted(set(yf_map) & set(fdr_map))
+    """Compare overlapping closes across two Apify market streams."""
+    p_map = {b.session_date: b.close for b in primary_bars}
+    s_map = {b.session_date: b.close for b in secondary_bars}
+    common_dates = sorted(set(p_map) & set(s_map))
     if not common_dates:
         return {"overlap_sessions": 0, "match_rate": 0.0, "passed": False, "outliers": []}
 
     matches = 0
     outliers: list[dict] = []
     for d in common_dates:
-        y_c, f_c = yf_map[d], fdr_map[d]
-        pct_diff = abs(y_c - f_c) / max(f_c, 1e-9) * 100.0
+        p_c, s_c = p_map[d], s_map[d]
+        pct_diff = abs(p_c - s_c) / max(s_c, 1e-9) * 100.0
         if pct_diff <= max_diff_pct:
             matches += 1
         else:
-            outliers.append({"date": d.isoformat(), "yahoo": y_c, "fdr": f_c, "diff_pct": round(pct_diff, 4)})
+            outliers.append({"date": d.isoformat(), "primary": p_c, "secondary": s_c, "diff_pct": round(pct_diff, 4)})
 
     match_rate = matches / len(common_dates)
     return {
@@ -179,8 +248,8 @@ def reconcile_krx_bars(
     }
 
 
-def check_hk_sanity(bars: list[PriceBar], calendar_code: str = "XHKG") -> dict:
-    """Sanity checks for single-source HKEX market bars (calendar gaps, zero-volume days)."""
+def check_market_sanity(bars: list[PriceBar], calendar_code: str) -> dict:
+    """Sanity checks for Apify OHLCV bars (calendar gaps, zero-volume days)."""
     if not bars:
         return {"sessions": 0, "missing_sessions": 0, "zero_volume_days": 0, "passed": False}
 
