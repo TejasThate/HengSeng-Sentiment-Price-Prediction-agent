@@ -313,6 +313,95 @@ def vet_telegram(
         store.close()
 
 
+@app.command("ingest-lihkg-finance")
+def ingest_lihkg_finance(
+    max_list_items: int = typer.Option(35, help="Finance category (catIds=['15']) threads to inspect."),
+    max_threads: int = typer.Option(6, help="Top HK-relevant Finance threads/megathreads to expand."),
+    max_replies: int = typer.Option(40, help="Max replies per thread to scan for HKEX aliases."),
+    dry_run: bool = typer.Option(False, help="Dry-run without spending Apify credits."),
+) -> None:
+    """Targeted LIHKG Finance board (catIds=['15']) scrape scanning reply bodies for HKEX tickers."""
+    settings, sources, secrets, base, registry, store, ledger = _bootstrap()
+    try:
+        token = secrets.apify_token.get_secret_value() if secrets.apify_token else None
+        runner = ApifyRunner(token, settings, store, ledger, secrets.secret_values())
+        coord = SocialIngestionCoordinator(runner, settings, sources, registry, base, secrets.author_hash_salt)
+        posts = coord.collect_lihkg_finance_board(
+            max_list_items=max_list_items,
+            max_threads=max_threads,
+            max_replies=max_replies,
+            dry_run=dry_run,
+        )
+        saved = store.upsert_social_posts(posts)
+        console.print(f"LIHKG Finance board ingestion complete (dry_run={dry_run}). Upserted {saved} posts.")
+    finally:
+        store.close()
+
+
+@app.command("audit-quality")
+def audit_quality() -> None:
+    """Run full data quality, dedup, spam, quarantine, coverage, and session alignment audit."""
+    from hsp.features.session_align import build_asof_session_buckets
+    from hsp.ingest.vetting import classify_telegram_message
+    from validation.data_quality import run_full_quality_audit
+
+    settings, _, _, base, registry, store, _ = _bootstrap()
+    try:
+        reports_dir = base / settings.project.reports_dir
+        summary = run_full_quality_audit(
+            store, registry, reports_dir=reports_dir, lookback_days=settings.collection.lookback_days
+        )
+        buckets = build_asof_session_buckets(store, registry)
+
+        table = Table(title="Data Quality & Quarantine Summary")
+        table.add_column("Metric")
+        table.add_column("Value")
+        table.add_row("Total Social Rows", str(summary.total_social_rows))
+        table.add_row("Valid Unique Non-Spam Rows", str(summary.valid_unique_rows))
+        table.add_row("Duplicate Rows Flagged", str(summary.duplicate_rows))
+        table.add_row("Spam Rows Flagged", str(summary.spam_rows))
+        table.add_row("Quarantined Unique Posts", str(summary.quarantined_rows))
+        table.add_row("Exa News Rows (Low Date Conf)", f"{summary.news_total_rows} ({summary.news_low_confidence_rows})")
+        table.add_row("Truncated Source Runs", str(len(summary.truncated_runs)))
+        table.add_row("Leakage-Safe Session Buckets", str(len(buckets)))
+        console.print(table)
+
+        cov_table = Table(title="Ticker Coverage (Days with Valid Posts / Trading Days)")
+        cov_table.add_column("Exchange")
+        cov_table.add_column("Ticker")
+        cov_table.add_column("Valid Posts")
+        cov_table.add_column("Days Hit / Trading Days")
+        cov_table.add_column("Coverage Score")
+        for r in summary.coverage_rows:
+            if r["source"] == "ALL":
+                cov_table.add_row(
+                    r["exchange"],
+                    r["ticker"],
+                    str(r["valid_unique_posts"]),
+                    f"{r['days_with_valid_posts']} / {r['total_trading_days']}",
+                    f"{r['coverage_score']:.3f}",
+                )
+        console.print(cov_table)
+
+        # Print Telegram 3-way message breakdown on stored rows
+        cur = store.conn.cursor()
+        try:
+            tg_rows = cur.execute(
+                "SELECT exchange, matched_ticker, text_clean, is_forward FROM social_posts WHERE source='telegram' AND is_cluster_rep"
+            ).fetchall()
+        finally:
+            cur.close()
+        if tg_rows:
+            counts = {"investor_discussion": 0, "financial_news": 0, "promotional_spam": 0}
+            for _, _, txt, fwd in tg_rows:
+                counts[classify_telegram_message(str(txt or ""), bool(fwd))] += 1
+            console.print(f"Telegram Categorization (unique posts): {counts}")
+
+        console.print(f"Audit JSON + CSV saved under: {reports_dir}")
+    finally:
+        store.close()
+
+
 @app.command("ingest-social")
 def ingest_social(
     source: str = typer.Option("all", help="all | lihkg | naver | telegram"),

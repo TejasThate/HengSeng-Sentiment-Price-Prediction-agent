@@ -1,4 +1,4 @@
-"""Telegram channel discovery and 100-point quantitative vetting rubric."""
+"""Telegram channel discovery, message categorization, and 30/25/15/15/10/5 vetting rubric."""
 
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ from pydantic import BaseModel
 from hsp.core.time_utils import now_utc, to_utc
 from hsp.ingest.social import ApifyRunner
 from hsp.universe.registry import UniverseRegistry
+from validation.data_quality import compute_spam_score
 
 _OPINION_PATTERNS = re.compile(
     r"(매수|매도|상승|하락|목표가|전망|리포트|저평가|고평가|실적|반등|급등|돌파|지지|저항|"
@@ -20,6 +21,26 @@ _OPINION_PATTERNS = re.compile(
     r"bull|bear|buy|sell|target|upside|downside|valuation|earnings)",
     flags=re.IGNORECASE,
 )
+
+_NEWS_PATTERNS = re.compile(
+    r"(속보|뉴스|공시|발표|보도|언론|브리핑|특징주|장마감|시황|"
+    r"快訊|快讯|新聞|新闻|公告|報道|报道|電報|电报|早知道|聯儲局|美联储|"
+    r"breaking|reuters|bloomberg|reportedly|headline|announced|sec filing)",
+    flags=re.IGNORECASE,
+)
+
+
+def classify_telegram_message(
+    text: str, is_forward: bool = False
+) -> Literal["investor_discussion", "financial_news", "promotional_spam"]:
+    """Categorize a Telegram message into discussion, financial news, or promotional spam."""
+    if compute_spam_score(text, is_forward=is_forward) >= 0.5:
+        return "promotional_spam"
+    if _NEWS_PATTERNS.search(text) and not _OPINION_PATTERNS.search(text):
+        return "financial_news"
+    if _OPINION_PATTERNS.search(text) or len(text.strip()) >= 80:
+        return "investor_discussion"
+    return "financial_news"
 
 
 class ChannelEvalResult(BaseModel):
@@ -33,7 +54,10 @@ class ChannelEvalResult(BaseModel):
     ticker_matches: int
     distinct_tickers: int
     matched_tickers: list[str]
-    opinion_posts: int
+    discussion_posts: int
+    news_posts: int
+    spam_posts: int
+    news_to_discussion_ratio: float
     forward_ratio: float
     timestamps_ok: bool
     views_ok: bool
@@ -42,8 +66,8 @@ class ChannelEvalResult(BaseModel):
     score_investor_discussion: float
     score_posting_frequency: float
     score_original_content: float
-    score_sentiment_potential: float
-    score_accessibility: float
+    score_engagement_quality: float
+    score_historical_availability: float
     total_score_100: float
     verdict: Literal["VETTED", "INCOMPATIBLE", "LOW_SIGNAL"]
 
@@ -57,9 +81,11 @@ def score_channel_sample(
     rows: list[dict[str, Any]],
     registry: UniverseRegistry,
 ) -> ChannelEvalResult:
-    """Compute the 100-point vetting score from a sample of scraped Apify items."""
-    # Separate channel profile rows from message rows if present
-    msg_rows = [r for r in rows if not r.get("dry_run") and (r.get("text") or r.get("message"))]
+    """Compute the 100-point vetting score (30/25/15/15/10/5 weights) + message categorization."""
+    msg_rows = [
+        r for r in rows
+        if not r.get("dry_run") and r.get("type") not in ("channel", "error") and (r.get("text") or r.get("message"))
+    ]
     if not msg_rows:
         return ChannelEvalResult(
             exchange=exchange,
@@ -72,7 +98,10 @@ def score_channel_sample(
             ticker_matches=0,
             distinct_tickers=0,
             matched_tickers=[],
-            opinion_posts=0,
+            discussion_posts=0,
+            news_posts=0,
+            spam_posts=0,
+            news_to_discussion_ratio=0.0,
             forward_ratio=0.0,
             timestamps_ok=False,
             views_ok=False,
@@ -81,8 +110,8 @@ def score_channel_sample(
             score_investor_discussion=0.0,
             score_posting_frequency=0.0,
             score_original_content=0.0,
-            score_sentiment_potential=0.0,
-            score_accessibility=0.0,
+            score_engagement_quality=0.0,
+            score_historical_availability=0.0,
             total_score_100=0.0,
             verdict="INCOMPATIBLE",
         )
@@ -91,22 +120,27 @@ def score_channel_sample(
     recent_10d = 0
     matched_tickers: set[str] = set()
     ticker_hits = 0
-    opinion_hits = 0
+    discussion_cnt = 0
+    news_cnt = 0
+    spam_cnt = 0
     forwards = 0
     ts_ok_cnt = 0
     views_ok_cnt = 0
-    rich_len_cnt = 0
+    react_ok_cnt = 0
     subs: int | None = None
+
+    for row in rows:
+        if row.get("type") == "channel" and (row.get("subscribers") or row.get("subscriberCount")):
+            try:
+                subs = int(row.get("subscribers") or row.get("subscriberCount"))
+            except (TypeError, ValueError):
+                pass
 
     for row in msg_rows:
         text = str(row.get("text") or row.get("message") or "").strip()
-        if len(text) >= 40:
-            rich_len_cnt += 1
-        if row.get("subscribers") or row.get("channelSubscribers"):
-            try:
-                subs = int(row.get("subscribers") or row.get("channelSubscribers"))
-            except (TypeError, ValueError):
-                pass
+        is_fwd = bool(row.get("forwardedFrom") or row.get("isForwarded") or row.get("isForward"))
+        if is_fwd:
+            forwards += 1
 
         ts_raw = row.get("date") or row.get("timestamp") or row.get("createdAt")
         if ts_raw:
@@ -120,46 +154,46 @@ def score_channel_sample(
 
         if row.get("views") is not None:
             views_ok_cnt += 1
-        if row.get("forwardedFrom") or row.get("isForward"):
-            forwards += 1
+        if row.get("reactionsTotal") or row.get("reactionsCount") or row.get("likes"):
+            react_ok_cnt += 1
 
-        hit = registry.resolve_alias(text, exchange)
-        if hit is not None:
+        hits = registry.resolve_aliases(text, exchange)
+        if hits:
             ticker_hits += 1
-            matched_tickers.add(hit[0])
-        if _OPINION_PATTERNS.search(text):
-            opinion_hits += 1
+            for t, _ in hits:
+                matched_tickers.add(t)
+
+        msg_cat = classify_telegram_message(text, is_forward=is_fwd)
+        if msg_cat == "investor_discussion":
+            discussion_cnt += 1
+        elif msg_cat == "promotional_spam":
+            spam_cnt += 1
+        else:
+            news_cnt += 1
 
     n = len(msg_rows)
     forward_ratio = forwards / n
     match_ratio = ticker_hits / n
-    opinion_ratio = opinion_hits / n
+    discuss_ratio = discussion_cnt / n
+    news_to_disc = round(news_cnt / max(1, discussion_cnt), 2)
 
-    # 1. HKEX/KRX ticker relevance (25 pts): blend of hit density and distinct universe coverage
-    s_ticker = min(25.0, 15.0 * min(1.0, match_ratio * 2.5) + 10.0 * (len(matched_tickers) / 5.0))
-
-    # 2. Actual investor discussion / thesis depth (25 pts)
-    cat_bonus = {"investor_discussion": 10.0, "investment_research": 8.0, "market_analysis": 7.0}.get(category, 3.0)
-    s_discuss = min(25.0, cat_bonus + 15.0 * min(1.0, opinion_ratio * 1.6))
-
-    # 3. Posting frequency over last 10 days (15 pts)
+    # 1. Ticker relevance (30%)
+    s_ticker = min(30.0, 18.0 * min(1.0, match_ratio * 2.5) + 12.0 * (len(matched_tickers) / 5.0))
+    # 2. Actual investor opinions / discussions (25%)
+    cat_bonus = {"investor_discussion": 8.0, "investment_research": 7.0, "market_analysis": 6.0}.get(category, 2.0)
+    s_discuss = min(25.0, cat_bonus + 17.0 * min(1.0, discuss_ratio * 1.4))
+    # 3. Posting frequency over last 10 days (15%)
     s_freq = min(15.0, (recent_10d / max(1, min(n, 15))) * 15.0)
+    # 4. Unique / original non-spam content (15%)
+    s_orig = max(0.0, 15.0 * (1.0 - min(1.0, forward_ratio + (spam_cnt / n))))
+    # 5. Engagement quality (10%): views + reactions presence
+    s_eng = min(10.0, 6.0 * (views_ok_cnt / n) + 4.0 * min(1.0, (react_ok_cnt / n) * 2.0))
+    # 6. Historical availability & clean timestamps (5%)
+    s_hist = min(5.0, 2.5 * (ts_ok_cnt / n) + 2.5 * (recent_10d / n))
 
-    # 4. Unique/original content (15 pts): penalize channels with >30% forwards
-    s_orig = max(0.0, 15.0 * (1.0 - forward_ratio))
-
-    # 5. Sentiment extraction potential (10 pts): rich text + views availability
-    rich_ratio = rich_len_cnt / n
-    views_ratio = views_ok_cnt / n
-    s_sent = min(10.0, 6.0 * rich_ratio + 4.0 * views_ratio)
-
-    # 6. Public accessibility & clean metadata (10 pts)
-    ts_ratio = ts_ok_cnt / n
-    s_access = 6.0 + 4.0 * ts_ratio
-
-    total = round(s_ticker + s_discuss + s_freq + s_orig + s_sent + s_access, 1)
+    total = round(s_ticker + s_discuss + s_freq + s_orig + s_eng + s_hist, 1)
     verdict: Literal["VETTED", "INCOMPATIBLE", "LOW_SIGNAL"] = (
-        "VETTED" if (total >= 50.0 and forward_ratio <= 0.30 and recent_10d >= 2) else "LOW_SIGNAL"
+        "VETTED" if (total >= 50.0 and forward_ratio <= 0.30 and recent_10d >= 2 and (spam_cnt / n) <= 0.25) else "LOW_SIGNAL"
     )
 
     return ChannelEvalResult(
@@ -173,7 +207,10 @@ def score_channel_sample(
         ticker_matches=ticker_hits,
         distinct_tickers=len(matched_tickers),
         matched_tickers=sorted(matched_tickers),
-        opinion_posts=opinion_hits,
+        discussion_posts=discussion_cnt,
+        news_posts=news_cnt,
+        spam_posts=spam_cnt,
+        news_to_discussion_ratio=news_to_disc,
         forward_ratio=round(forward_ratio, 3),
         timestamps_ok=ts_ok_cnt > 0,
         views_ok=views_ok_cnt > 0,
@@ -182,8 +219,8 @@ def score_channel_sample(
         score_investor_discussion=round(s_discuss, 1),
         score_posting_frequency=round(s_freq, 1),
         score_original_content=round(s_orig, 1),
-        score_sentiment_potential=round(s_sent, 1),
-        score_accessibility=round(s_access, 1),
+        score_engagement_quality=round(s_eng, 1),
+        score_historical_availability=round(s_hist, 1),
         total_score_100=total,
         verdict=verdict,
     )

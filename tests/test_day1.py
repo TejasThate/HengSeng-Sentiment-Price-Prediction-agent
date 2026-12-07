@@ -11,6 +11,7 @@ from hsp.core.config import CostGuardsConfig, load_settings
 from hsp.core.errors import CostGuardError, LeakageError
 from hsp.core.logging import redact
 from hsp.core.time_utils import align_to_session_bucket, to_utc
+from hsp.features.session_align import build_asof_session_buckets
 from hsp.ingest.base import CostLedger
 from hsp.ingest.market import (
     normalize_historical_actor_rows,
@@ -19,10 +20,11 @@ from hsp.ingest.market import (
 )
 from hsp.ingest.news import canonicalize_url, normalize_exa_results, parse_exa_published_date
 from hsp.ingest.social import normalize_lihkg_rows, normalize_naver_rows, normalize_telegram_rows
-from hsp.ingest.vetting import score_channel_sample
+from hsp.ingest.vetting import classify_telegram_message, score_channel_sample
 from hsp.storage.duckdb_store import DuckDBStore, write_raw_jsonl
-from hsp.storage.models import DataOrigin, PriceBar
+from hsp.storage.models import DataOrigin, NewsItem, PriceBar, SocialPost
 from hsp.universe.registry import UniverseRegistry
+from validation.data_quality import audit_and_clean_social_posts
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -45,6 +47,14 @@ def test_alias_resolution_and_boundary_safety():
     assert registry.resolve_alias("騰訊控股 looks strong", "HKEX") == ("0700.HK", "alias")
     assert registry.resolve_alias("삼성전자 실적 기대", "KRX") == ("005930.KS", "alias")
     assert registry.resolve_alias("Market volume was 17000 units", "HKEX") is None
+    # Contextual disambiguation guards
+    assert registry.resolve_alias("삼성바이오로직스 주가 급등", "KRX") is None
+    assert registry.resolve_alias("카카오뱅크 목표가 상향", "KRX") is None
+    assert registry.resolve_alias("현대모비스 실적 호조", "KRX") is None
+    assert registry.resolve_alias("小米手環 銷量", "HKEX") is None
+    # Multi-ticker extraction in LIHKG megathread replies
+    multi = registry.resolve_aliases("騰訊 0700 同 小米 1810 今日都升", "HKEX")
+    assert {t for t, _ in multi} == {"0700.HK", "1810.HK"}
 
 
 def test_utc_rejects_naive_and_aligns_sessions():
@@ -247,3 +257,107 @@ def test_telegram_channel_vetting_rubric():
     assert res_incompat.accessible is False
     assert res_incompat.verdict == "INCOMPATIBLE"
     assert res_incompat.total_score_100 == 0.0
+    assert classify_telegram_message("리딩방 무료상담 가입 http://a.com http://b.com") == "promotional_spam"
+    assert classify_telegram_message("삼성전자 목표가 상향 매수 의견") == "investor_discussion"
+
+
+def test_lihkg_megathread_body_extraction():
+    registry = UniverseRegistry.from_yaml(ROOT / "config" / "universe.yaml")
+    rows = [
+        {
+            "reply_id": "88001",
+            "thread_id": "4189000",
+            "title": "港股認真討論區",
+            "own_text": "騰訊 0700 同 美團 3690 成交好勁",
+            "like_count": 5,
+            "dislike_count": 0,
+            "created_at": "2026-12-07T11:00:00+08:00",
+            "thread_url": "https://lihkg.com/thread/4189000",
+        }
+    ]
+    posts = normalize_lihkg_rows(rows, asset=None, run_id="r_mega", matched_via="alias", salt="s", data_origin=DataOrigin.MOCK, registry=registry)
+    assert {p.matched_ticker for p in posts} == {"0700.HK", "3690.HK"}
+    assert len({p.post_id for p in posts}) == 2
+
+
+def test_data_quality_quarantine_and_truncation_invariance(tmp_path: Path):
+    registry = UniverseRegistry.from_yaml(ROOT / "config" / "universe.yaml")
+    store = DuckDBStore(tmp_path / "dq.duckdb", tmp_path / "processed")
+    try:
+        base_ts = datetime(2026, 12, 7, 5, 0, tzinfo=UTC)
+        future_ts = datetime(2099, 1, 1, 0, 0, tzinfo=UTC)
+        posts = [
+            SocialPost(
+                post_id="p1",
+                source="lihkg",
+                exchange="HKEX",
+                run_id="r1",
+                native_id="1",
+                matched_ticker="0700.HK",
+                matched_via="alias",
+                text_raw="Tencent cloud earnings look strong",
+                text_clean="Tencent cloud earnings look strong",
+                created_at_utc=base_ts,
+                created_at_local=base_ts.replace(tzinfo=None),
+                available_at_utc=base_ts,
+                first_seen_at_utc=base_ts,
+                session_date=date(2026, 12, 7),
+                engagement_snapshot_utc=base_ts,
+                author_hash="a1",
+                data_origin=DataOrigin.MOCK,
+            ),
+            # Exact duplicate of p1
+            SocialPost(
+                post_id="p2",
+                source="lihkg",
+                exchange="HKEX",
+                run_id="r1",
+                native_id="2",
+                matched_ticker="0700.HK",
+                matched_via="alias",
+                text_raw="Tencent cloud earnings look strong!",
+                text_clean="Tencent cloud earnings look strong!",
+                created_at_utc=base_ts.replace(hour=6),
+                created_at_local=base_ts.replace(tzinfo=None),
+                available_at_utc=base_ts.replace(hour=6),
+                first_seen_at_utc=base_ts,
+                session_date=date(2026, 12, 7),
+                engagement_snapshot_utc=base_ts,
+                author_hash="a2",
+                data_origin=DataOrigin.MOCK,
+            ),
+            # Future timestamp + spam post
+            SocialPost(
+                post_id="p3",
+                source="telegram",
+                exchange="KRX",
+                run_id="r2",
+                native_id="3",
+                matched_ticker="005930.KS",
+                matched_via="alias",
+                text_raw="리딩방 무료상담 http://a.com http://b.com",
+                text_clean="리딩방 무료상담 http://a.com http://b.com",
+                created_at_utc=future_ts,
+                created_at_local=future_ts.replace(tzinfo=None),
+                available_at_utc=future_ts,
+                first_seen_at_utc=base_ts,
+                session_date=date(2026, 12, 7),
+                engagement_snapshot_utc=base_ts,
+                author_hash="a3",
+                data_origin=DataOrigin.MOCK,
+            ),
+        ]
+        store.upsert_social_posts(posts)
+        summary = audit_and_clean_social_posts(store, registry, ref_now=datetime(2026, 12, 8, 0, 0, tzinfo=UTC))
+        assert summary.duplicate_rows == 1
+        assert summary.spam_rows >= 1
+        assert summary.rejection_counts["FUTURE_TIMESTAMP"] == 1
+        assert summary.valid_unique_rows == 1
+
+        # Truncation invariance: cutoff at 2026-12-07 08:00 UTC must ignore post-cutoff rows
+        buckets = build_asof_session_buckets(store, registry, cutoff_utc=datetime(2026, 12, 7, 8, 0, tzinfo=UTC))
+        assert len(buckets) == 1
+        assert buckets[0].ticker == "0700.HK"
+        assert buckets[0].n_social_valid == 1
+    finally:
+        store.close()

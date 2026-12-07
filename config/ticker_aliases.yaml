@@ -1,0 +1,270 @@
+# Dedicated Multilingual Ticker Alias & Contextual Disambiguation Config
+# Prevents false positives across conglomerates (e.g. Samsung Bio vs Samsung Electronics)
+# and consumer products (e.g. Xiaomi vacuum vs 1810.HK stock).
+
+tickers:
+  "0700.HK":
+    exchange: "HKEX"
+    company: "Tencent Holdings"
+    aliases:
+      - "0700.HK"
+      - "0700"
+      - "700.HK"
+      - "$0700.HK"
+      - "$0700"
+      - "$TCEHY"
+      - "#0700"
+      - "#700"
+      - "Tencent"
+      - "Tencent Holdings"
+      - "騰訊"
+      - "騰訊控股"
+      - "腾讯"
+      - "腾讯控股"
+      - "企鵝"
+      - "大鵝"
+      - "700號"
+    ambiguous_terms:
+      - "700"
+    exclude_context:
+      - "700萬"
+      - "700億"
+      - "700蚊"
+      - "700元"
+      - "700點"
+      - "S&P 700"
+
+  "9988.HK":
+    exchange: "HKEX"
+    company: "Alibaba Group"
+    aliases:
+      - "9988.HK"
+      - "9988"
+      - "$9988.HK"
+      - "$9988"
+      - "$BABA"
+      - "#9988"
+      - "Alibaba"
+      - "Alibaba Group"
+      - "阿里巴巴"
+      - "阿里"
+      - "Baba"
+      - "阿里爸爸"
+      - "淘寶"
+    ambiguous_terms:
+      - "阿里"
+    exclude_context:
+      - "阿里健康"
+      - "阿里影業"
+      - "AliExpress"
+
+  "1810.HK":
+    exchange: "HKEX"
+    company: "Xiaomi Corporation"
+    aliases:
+      - "1810.HK"
+      - "1810"
+      - "$1810.HK"
+      - "$1810"
+      - "#1810"
+      - "Xiaomi"
+      - "Xiaomi Corp"
+      - "小米"
+      - "小米集團"
+      - "小米集团"
+      - "小米汽車"
+      - "小米汽车"
+      - "SU7"
+      - "雷軍"
+      - "雷军"
+    ambiguous_terms:
+      - "小米"
+      - "Xiaomi"
+    exclude_context:
+      - "小米手環"
+      - "小米手环"
+      - "小米吸塵"
+      - "小米掃地"
+      - "小米電飯煲"
+      - "小米路由器"
+      - "小米電視"
+      - "小米部18"
+
+  "3690.HK":
+    exchange: "HKEX"
+    company: "Meituan"
+    aliases:
+      - "3690.HK"
+      - "3690"
+      - "$3690.HK"
+      - "$3690"
+      - "#3690"
+      - "Meituan"
+      - "美團"
+      - "美團點評"
+      - "美团"
+      - "美团点评"
+      - "Keeta"
+    ambiguous_terms:
+      - "袋鼠"
+    exclude_context: []
+
+  "1211.HK":
+    exchange: "HKEX"
+    company: "BYD Company"
+    aliases:
+      - "1211.HK"
+      - "1211"
+      - "$1211.HK"
+      - "$1211"
+      - "#1211"
+      - "BYD"
+      - "BYD Company"
+      - "BYD Auto"
+      - "比亞迪"
+      - "比亞迪股份"
+      - "比亚迪"
+      - "比亚迪股份"
+      - "比亞迪電動車"
+      - "比亚迪汽车"
+    ambiguous_terms: []
+    exclude_context:
+      - "比亞迪電子"
+      - "比亚迪电子"
+
+  "005930.KS":
+    exchange: "KRX"
+    company: "Samsung Electronics"
+    aliases:
+      - "005930.KS"
+      - "005930"
+      - "$005930"
+      - "$005930.KS"
+      - "#005930"
+      - "#삼성전자"
+      - "Samsung Electronics"
+      - "삼성전자"
+      - "삼전"
+    ambiguous_terms:
+      - "Samsung"
+      - "삼성"
+      - "전자"
+    exclude_context:
+      - "삼성바이오"
+      - "삼성SDI"
+      - "삼성생명"
+      - "삼성물산"
+      - "삼성화재"
+      - "삼성전기"
+      - "삼성중공업"
+      - "삼성증권"
+      - "삼성카드"
+      - "삼성SDS"
+      - "Samsung Bio"
+      - "Samsung SDI"
+      - "Samsung Life"
+      - "Samsung Heavy"
+      - "Samsung C&T"
+
+  "000660.KS":
+    exchange: "KRX"
+    company: "SK Hynix"
+    aliases:
+      - "000660.KS"
+      - "000660"
+      - "$000660"
+      - "$000660.KS"
+      - "#000660"
+      - "#SK하이닉스"
+      - "SK Hynix"
+      - "SK하이닉스"
+      - "하이닉스"
+      - "하닉"
+    ambiguous_terms:
+      - "닉스"
+    exclude_context: []
+
+  "035420.KS":
+    exchange: "KRX"
+    company: "NAVER Corporation"
+    aliases:
+      - "035420.KS"
+      - "035420"
+      - "$035420"
+      - "$035420.KS"
+      - "#035420"
+      - "#네이버"
+      - "NAVER"
+      - "Naver Corp"
+      - "네이버"
+      - "네이버웹툰"
+      - "초록창"
+    ambiguous_terms:
+      - "Naver"
+      - "네이버"
+    exclude_context:
+      - "네이버 금융"
+      - "네이버 증권"
+      - "네이버 종목토론"
+      - "네이버 블로그"
+      - "Naver Map"
+
+  "035720.KS":
+    exchange: "KRX"
+    company: "Kakao Corporation"
+    aliases:
+      - "035720.KS"
+      - "035720"
+      - "$035720"
+      - "$035720.KS"
+      - "#035720"
+      - "#카카오"
+      - "Kakao Corp"
+      - "카카오"
+    ambiguous_terms:
+      - "Kakao"
+      - "카톡"
+      - "카카오톡"
+    exclude_context:
+      - "카카오뱅크"
+      - "카카오페이"
+      - "카카오게임즈"
+      - "카카오엔터"
+      - "KakaoBank"
+      - "Kakao Bank"
+      - "KakaoPay"
+      - "Kakao Pay"
+      - "Kakao Games"
+
+  "005380.KS":
+    exchange: "KRX"
+    company: "Hyundai Motor"
+    aliases:
+      - "005380.KS"
+      - "005380"
+      - "$005380"
+      - "$005380.KS"
+      - "#005380"
+      - "#현대차"
+      - "Hyundai Motor"
+      - "현대자동차"
+      - "현대차"
+      - "현차"
+    ambiguous_terms:
+      - "Hyundai"
+      - "현대"
+      - "현기차"
+    exclude_context:
+      - "현대모비스"
+      - "현대건설"
+      - "현대해상"
+      - "현대글로비스"
+      - "현대제철"
+      - "현대중공업"
+      - "현대오토에버"
+      - "현대로템"
+      - "HD현대"
+      - "현대백화점"
+      - "Hyundai Mobis"
+      - "Hyundai Heavy"
+      - "Hyundai Engineering"
