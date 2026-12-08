@@ -91,9 +91,14 @@ def doctor() -> None:
             f"Optional submission source (tavily.enabled={settings.tavily.enabled})",
         )
         table.add_row(
+            "Local HF Models (Option 2)",
+            "[green]READY[/green]",
+            "Default zero-API-key pipeline (FinBERT + KR-FinBert-SC + ZH-FinBERT)",
+        )
+        table.add_row(
             "LLM Key (Gemini/OpenAI)",
-            "[green]SET[/green]" if llm_ok else "[yellow]NEEDED ON DAY 3[/yellow]",
-            "Used for multilingual slang sentiment classifier",
+            "[green]SET[/green]" if llm_ok else "[yellow]OPTIONAL (not set)[/yellow]",
+            "Optional accuracy comparison on gold set (GEMINI_API_KEY)",
         )
         table.add_row(
             "Telegram Channels",
@@ -627,14 +632,18 @@ def gold_sample(seed: int = typer.Option(42, help="Random seed for stratified 15
 
 @app.command("score-sentiment")
 def score_sentiment(
-    backend: str = typer.Option("auto", help="auto | llm | finbert | kr_finbert | lexicon"),
-    allow_fallback: bool = typer.Option(False, help="Allow lexicon fallback if no LLM API key is configured."),
+    backend: str = typer.Option("auto", help="auto | hf_hybrid | llm | finbert | kr_finbert | zh_finbert | lexicon"),
+    allow_fallback: bool = typer.Option(False, help="Allow lexicon fallback if transformers/LLM are unavailable."),
+    compare_llm: bool = typer.Option(False, help="If GEMINI_API_KEY/OPENAI_API_KEY is set, also evaluate on gold sample."),
     max_items: Optional[int] = typer.Option(None, help="Optional cap on items per stream."),
 ) -> None:
-    """Run hybrid sentiment scoring & aggregate Bayesian-shrunk session buckets."""
+    """Run Option 2 default local HF router (or optional LLM) & aggregate shrunk session buckets."""
+    import importlib.util
+    import json
     from hsp.core.errors import ConfigError
     from hsp.sentiment import (
         CachedLLMClassifier,
+        HybridLocalTransformerClassifier,
         LocalFinBertClassifier,
         aggregate_sentiment_buckets,
         classify_lexicon,
@@ -645,16 +654,20 @@ def score_sentiment(
     try:
         gem_key = secrets.gemini_api_key.get_secret_value() if secrets.gemini_api_key else None
         oai_key = secrets.openai_api_key.get_secret_value() if secrets.openai_api_key else None
+        hf_installed = importlib.util.find_spec("torch") is not None and importlib.util.find_spec("transformers") is not None
+
         chosen = backend.lower()
         if chosen == "auto":
-            if gem_key or oai_key:
+            if hf_installed:
+                chosen = "hf_hybrid"
+            elif gem_key or oai_key:
                 chosen = "llm"
             elif allow_fallback:
                 chosen = "lexicon"
             else:
                 raise ConfigError(
-                    "LLM Key (GEMINI_API_KEY or OPENAI_API_KEY) is not set in .env. "
-                    "Add a key or explicitly select --backend finbert / kr_finbert / --allow-fallback."
+                    "Neither HuggingFace `[ml]` (`torch` + `transformers`) nor LLM API keys are available. "
+                    "Run `pip install -e .` or pass `--allow-fallback`."
                 )
 
         cur = store.conn.cursor()
@@ -673,7 +686,22 @@ def score_sentiment(
             n_df = n_df.head(max_items)
 
         results = []
-        if chosen == "llm":
+        if chosen == "hf_hybrid":
+            clf_hf = HybridLocalTransformerClassifier(
+                cache_path=base / "data" / "cache" / "sentiment_hf_cache.jsonl"
+            )
+            batch = []
+            for _, r in s_df.iterrows():
+                txt = f"{r.get('title') or ''} {r.get('text_clean') or ''}".strip()
+                batch.append((str(r["post_id"]), str(r["matched_ticker"]), txt, r["created_at_utc"].to_pydatetime(), 0.85))
+            for _, r in n_df.iterrows():
+                asset = registry.get_asset(str(r["matched_ticker"]))
+                txt = f"{r.get('title') or ''} {r.get('highlights') or r.get('text_excerpt') or ''}".strip()
+                rel = score_news_relevance(str(r.get("title") or ""), txt, asset)
+                batch.append((str(r["news_id"]), str(r["matched_ticker"]), txt, r["available_at_utc"].to_pydatetime(), rel))
+            results = clf_hf.classify_batch(batch)
+            bucket_backend = "hf_hybrid"
+        elif chosen == "llm":
             clf = CachedLLMClassifier(
                 gemini_api_key=gem_key,
                 openai_api_key=oai_key,
@@ -699,7 +727,7 @@ def score_sentiment(
                     )
                 )
             bucket_backend = f"llm_{clf.provider}"
-        elif chosen in ("finbert", "kr_finbert"):
+        elif chosen in ("finbert", "kr_finbert", "zh_finbert"):
             hf = LocalFinBertClassifier(chosen)  # type: ignore[arg-type]
             batch = []
             for _, r in s_df.iterrows():
@@ -712,7 +740,7 @@ def score_sentiment(
             results = hf.classify_batch(batch)
             bucket_backend = chosen
         elif chosen == "lexicon":
-            if not allow_fallback:
+            if not allow_fallback and backend.lower() != "lexicon":
                 raise ConfigError("Pass --allow-fallback to run lexicon offline fallback.")
             for _, r in s_df.iterrows():
                 asset = registry.get_asset(str(r["matched_ticker"]))
@@ -754,8 +782,213 @@ def score_sentiment(
             f"Sentiment scoring ({bucket_backend}) complete: {n_posts_saved} posts/articles scored, "
             f"{n_buckets_saved} session buckets persisted."
         )
+
+        # Optional LLM gold-set cross-check comparison when GEMINI_API_KEY / OPENAI_API_KEY is present
+        if compare_llm and (gem_key or oai_key):
+            gold_csv = base / "data" / "gold" / "gold_sample_150.csv"
+            if gold_csv.exists():
+                import pandas as pd
+                from sklearn.metrics import cohen_kappa_score, f1_score
+
+                gdf = pd.read_csv(gold_csv)
+                clf_llm = CachedLLMClassifier(
+                    gemini_api_key=gem_key,
+                    openai_api_key=oai_key,
+                    cache_path=base / "data" / "cache" / "sentiment_llm_cache.jsonl",
+                    known_secrets=secrets.secret_values(),
+                )
+                llm_res = [
+                    clf_llm.classify(
+                        post_id=str(r["post_id"]),
+                        ticker=str(r["matched_ticker"]),
+                        text=str(r["text_clean"] or ""),
+                        created_at_utc=pd.Timestamp(r["created_at_utc"], tz="UTC").to_pydatetime(),
+                    )
+                    for _, r in gdf.iterrows()
+                ]
+                store.upsert_sentiment_posts(llm_res)
+                local_map = {(res.post_id, res.ticker): res.stance for res in results}
+                y_loc = [local_map.get((r.post_id, r.ticker), "neutral") for r in llm_res]
+                y_llm = [r.stance for r in llm_res]
+                comp = {
+                    "n": len(llm_res),
+                    "local_backend": bucket_backend,
+                    "llm_backend": f"llm_{clf_llm.provider}",
+                    "agreement": round(sum(a == b for a, b in zip(y_loc, y_llm)) / max(1, len(y_llm)), 4),
+                    "cohens_kappa": round(float(cohen_kappa_score(y_llm, y_loc, labels=["bullish", "neutral", "bearish"])), 4),
+                    "macro_f1_vs_llm": round(float(f1_score(y_llm, y_loc, labels=["bullish", "neutral", "bearish"], average="macro", zero_division=0)), 4),
+                }
+                comp_path = base / settings.project.reports_dir / "gold_comparison.json"
+                comp_path.write_text(json.dumps(comp, indent=2), encoding="utf-8")
+                console.print(f"Optional LLM cross-check summary written to {comp_path}: {comp}")
     finally:
         store.close()
+
+
+@app.command("train-eval")
+def train_eval(
+    sr_tail_rows: int = typer.Option(30, help="Causal S/R lookback rows per ticker."),
+) -> None:
+    """Run purged walk-forward training, sentiment ablation, and statistical scorecard (R-20)."""
+    import json
+    from hsp.features import build_asof_feature_matrix
+    from hsp.models import evaluate_sentiment_ablation, run_purged_walk_forward
+
+    settings, _, _, base, registry, store, _ = _bootstrap()
+    try:
+        feat = build_asof_feature_matrix(store, registry, sr_tail_rows=sr_tail_rows, export_parquet=True)
+        wf = run_purged_walk_forward(feat)
+        ab = evaluate_sentiment_ablation(feat, wf)
+
+        t = Table(title=f"Purged Walk-Forward Scorecard (folds={wf.get('n_folds')}, n_obs={wf.get('oos_obs')})")
+        for col in ("Model", "RMSE", "R2_OS(zero)", "Dir Acc", "Binom p", "DM vs Zero (p)", "MAPE%"):
+            t.add_column(col)
+        for row in wf.get("scorecard", []):
+            t.add_row(
+                row["model"],
+                f"{row['rmse_logret']:.5f}",
+                f"{row['r2_oos_vs_zero']:+.4f}",
+                f"{row['directional_acc']*100:.1f}%",
+                f"{row['binom_p_val']:.3f}",
+                f"{row['dm_vs_zero']:+.2f} ({row['dm_p_val']:.3f})",
+                f"{row.get('mape_pct', 0.0):.2f}%",
+            )
+        console.print(t)
+
+        if ab.get("ablation"):
+            ab_t = Table(title=f"10d Sentiment Overlay Ablation (obs={ab.get('n_sentiment_obs')})")
+            for col in ("Variant", "RMSE", "R2_OS", "Dir Acc", "DM vs PriceOnly (p)"):
+                ab_t.add_column(col)
+            for row in ab["ablation"]:
+                ab_t.add_row(
+                    row["variant"],
+                    f"{row['rmse_logret']:.5f}",
+                    f"{row['r2_oos_vs_zero']:+.4f}",
+                    f"{row['directional_acc']*100:.1f}%",
+                    f"{row['dm_vs_price_only']:+.2f} ({row['dm_vs_price_only_p']:.3f})",
+                )
+            console.print(ab_t)
+
+        out_dir = base / settings.project.reports_dir
+        out_dir.mkdir(parents=True, exist_ok=True)
+        out_json = out_dir / "metrics.json"
+        save_payload = {
+            "status": wf.get("status"),
+            "n_folds": wf.get("n_folds"),
+            "oos_obs": wf.get("oos_obs"),
+            "n_trials_logged": wf.get("n_trials_logged"),
+            "conformal": wf.get("conformal"),
+            "scorecard": wf.get("scorecard"),
+            "ablation": ab,
+        }
+        out_json.write_text(json.dumps(save_payload, indent=2, default=str), encoding="utf-8")
+        console.print(f"Saved metrics & conformal calibration to {out_json}")
+    finally:
+        store.close()
+
+
+@app.command("predict")
+def predict(
+    allow_mock: bool = typer.Option(False, help="Allow predictions on mock/synthetic test data."),
+) -> None:
+    """Predict n+1 price + conformal 80%/90% intervals and append to hash-chained ledger (R-01, R-19)."""
+    from hsp.features import build_asof_feature_matrix
+    from hsp.models import predict_next_session, run_purged_walk_forward, verify_ledger_chain
+
+    settings, _, _, base, registry, store, _ = _bootstrap()
+    try:
+        feat = build_asof_feature_matrix(store, registry, sr_tail_rows=30, export_parquet=True)
+        wf = run_purged_walk_forward(feat)
+        ledger_path = base / settings.project.reports_dir / "prediction_ledger.jsonl"
+        recs = predict_next_session(
+            store, registry, feat, wf, ledger_path=ledger_path, allow_mock=allow_mock
+        )
+        chain_ok, n_entries = verify_ledger_chain(ledger_path)
+
+        t = Table(title=f"n+1 Conformal Forecasts (Ledger SHA-256 Chain OK={chain_ok}, entries={n_entries})")
+        for col in ("Ticker", "Target", "Close", "Pred Price", "LogRet%", "80% Conformal Band", "P(Up)", "Status"):
+            t.add_column(col)
+        for r in recs:
+            t.add_row(
+                r.ticker,
+                str(r.target_session),
+                f"{r.last_close:,.2f}",
+                f"{r.pred_price:,.2f}",
+                f"{r.pred_logret*100:+.2f}%",
+                f"[{r.lo_80:,.2f} .. {r.hi_80:,.2f}]",
+                f"{r.p_up*100:.1f}%",
+                r.status,
+            )
+        console.print(t)
+    finally:
+        store.close()
+
+
+@app.command("score")
+def score() -> None:
+    """Score stored n+1 predictions against realized target_session closing prices (R-19)."""
+    from hsp.models import score_realized_predictions
+
+    _, _, _, _, _, store, _ = _bootstrap()
+    try:
+        df = score_realized_predictions(store)
+        if df.empty:
+            console.print("[yellow]No stored predictions found. Run `hsp predict` first.[/yellow]")
+            return
+        scored = df[df["realised_close"].notna()]
+        console.print(f"Scored {len(scored)} / {len(df)} prediction records with realized target closes.")
+        for _, r in scored.head(20).iterrows():
+            console.print(
+                f"  {r['ticker']} target={r['target_session']} pred={r['pred_price']:,.2f} real={r['realised_close']:,.2f} "
+                f"(pred_lr={r['pred_logret']:+.4f} vs real_lr={r['realised_logret']:+.4f})"
+            )
+    finally:
+        store.close()
+
+
+@app.command("build-report")
+def build_report() -> None:
+    """Generate visual HTML reports per exchange (HKEX, KRX, ALL) sorted by mentions/sentiment/direction."""
+    from hsp.features import build_asof_feature_matrix
+    from hsp.models import evaluate_sentiment_ablation, run_purged_walk_forward
+    from hsp.reports import generate_visual_reports
+
+    settings, _, _, base, registry, store, _ = _bootstrap()
+    try:
+        feat = build_asof_feature_matrix(store, registry, sr_tail_rows=30, export_parquet=False)
+        wf = run_purged_walk_forward(feat) if not feat.empty else {}
+        ab = evaluate_sentiment_ablation(feat, wf) if not feat.empty else {}
+        reports_dir = base / settings.project.reports_dir
+        paths = generate_visual_reports(store, registry, reports_dir, wf_result=wf, ablation_result=ab)
+        for scope, p in paths.items():
+            console.print(f"Generated visual report [{scope}]: {p}")
+    finally:
+        store.close()
+
+
+@app.command("run-pipeline")
+def run_pipeline(
+    backend: str = typer.Option("auto", help="Sentiment backend: auto (hf_hybrid) | llm | lexicon"),
+    allow_fallback: bool = typer.Option(False, help="Allow lexicon fallback if HF/LLM unavailable."),
+) -> None:
+    """Run full post-ingestion Day 2-4 pipeline: score -> levels -> features -> train-eval -> predict -> report."""
+    score_sentiment(backend=backend, allow_fallback=allow_fallback, compare_llm=True, max_items=None)
+    build_levels()
+    build_features(sr_tail_rows=30)
+    train_eval(sr_tail_rows=30)
+    predict(allow_mock=False)
+    score()
+    build_report()
+
+
+@app.command("dashboard")
+def dashboard() -> None:
+    """Launch local read-only Streamlit dashboard reading DuckDB & Parquet."""
+    import subprocess
+    import sys
+
+    app_path = Path(__file__).resolve().parent / "dashboard" / "app.py"
+    subprocess.run([sys.executable, "-m", "streamlit", "run", str(app_path)], check=False)
 
 
 if __name__ == "__main__":

@@ -1,52 +1,71 @@
-"""Optional local HuggingFace domain cross-check adapters (ProsusAI/finbert, snunlp/KR-FinBert-SC)."""
+"""Option 2 default local HuggingFace transformer sentiment router + disk cache (CUDA/CPU)."""
 
 from __future__ import annotations
 
+import hashlib
+import json
+import re
 from datetime import datetime
+from pathlib import Path
 from typing import Any, Literal
 
 from hsp.sentiment.models import SentimentResult
 
 _FINBERT_ID = "ProsusAI/finbert"
 _KR_FINBERT_ID = "snunlp/KR-FinBert-SC"
-_XLM_ID = "cardiffnlp/twitter-xlm-roberta-base-sentiment-multilingual"
+_ZH_FINBERT_ID = "hw2942/bert-base-chinese-finetuning-financial-news-sentiment-v2"
+
+_HANGUL_RE = re.compile(r"[\uac00-\ud7af\u1100-\u11ff\u3130-\u318f]")
+_CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+
+
+def detect_script_route(text: str) -> Literal["kr", "zh", "en"]:
+    """Route text to specialized Korean, Chinese/Multilingual, or English financial model."""
+    if _HANGUL_RE.search(text or ""):
+        return "kr"
+    if _CJK_RE.search(text or ""):
+        return "zh"
+    return "en"
 
 
 class LocalFinBertClassifier:
-    """Lazy-loaded HuggingFace sentiment classifier selecting CUDA when available."""
+    """Lazy-loaded single HuggingFace financial/multilingual classifier (CUDA if available)."""
 
-    def __init__(self, backend_kind: Literal["finbert", "kr_finbert", "xlm_roberta"] = "finbert") -> None:
+    def __init__(self, backend_kind: Literal["finbert", "kr_finbert", "zh_finbert"] = "finbert") -> None:
         self.backend_kind = backend_kind
         self.model_id = {
             "finbert": _FINBERT_ID,
             "kr_finbert": _KR_FINBERT_ID,
-            "xlm_roberta": _XLM_ID,
+            "zh_finbert": _ZH_FINBERT_ID,
         }[backend_kind]
-        self._pipe: Any = None
+        self._tokenizer: Any = None
+        self._model: Any = None
+        self._device: str = "cpu"
 
-    def _ensure_loaded(self) -> Any:
-        if self._pipe is not None:
-            return self._pipe
+    def _ensure_loaded(self) -> tuple[Any, Any]:
+        if self._tokenizer is not None and self._model is not None:
+            return self._tokenizer, self._model
         try:
             import torch
-            from transformers import pipeline
+            from transformers import AutoModelForSequenceClassification, AutoTokenizer
         except ImportError as exc:
             raise ImportError(
-                f"Optional dependency missing for '{self.backend_kind}' ({self.model_id}). "
-                f"Install via `.venv\\Scripts\\pip.exe install -e \".[ml]\"`."
+                f"Transformer dependency missing for '{self.backend_kind}' ({self.model_id}). "
+                f"Install via `.venv\\Scripts\\pip.exe install torch transformers sentencepiece`."
             ) from exc
 
-        device = 0 if torch.cuda.is_available() else -1
-        self._pipe = pipeline(
-            "text-classification",
-            model=self.model_id,
-            tokenizer=self.model_id,
-            device=device,
-            top_k=None,
-            truncation=True,
-            max_length=512,
-        )
-        return self._pipe
+        self._device = "cuda" if torch.cuda.is_available() else "cpu"
+        try:
+            tok = AutoTokenizer.from_pretrained(self.model_id, local_files_only=True)
+            mdl = AutoModelForSequenceClassification.from_pretrained(self.model_id, local_files_only=True)
+        except OSError:
+            tok = AutoTokenizer.from_pretrained(self.model_id)
+            mdl = AutoModelForSequenceClassification.from_pretrained(self.model_id)
+        mdl.to(self._device)
+        mdl.eval()
+        self._tokenizer = tok
+        self._model = mdl
+        return tok, mdl
 
     @staticmethod
     def _scores_to_result(
@@ -61,7 +80,7 @@ class LocalFinBertClassifier:
     ) -> SentimentResult:
         probs: dict[str, float] = {"positive": 0.0, "neutral": 0.0, "negative": 0.0}
         for item in scores:
-            lbl = str(item.get("label") or "").lower()
+            lbl = str(item.get("label") or "").strip().lower()
             p = float(item.get("score") or 0.0)
             if lbl in ("positive", "pos", "label_2"):
                 probs["positive"] = p
@@ -99,26 +118,170 @@ class LocalFinBertClassifier:
     def classify_batch(
         self,
         items: list[tuple[str, str, str, datetime, float]],
+        *,
+        backend_label: str | None = None,
+        max_length: int = 256,
+        batch_size: int = 32,
     ) -> list[SentimentResult]:
         """Classify a batch of `(post_id, ticker, text, created_at_utc, relevance)` items."""
         if not items:
             return []
-        pipe = self._ensure_loaded()
-        texts = [it[2][:1500] for it in items]
-        raw_outputs = pipe(texts, batch_size=16)
-        results: list[SentimentResult] = []
-        for (pid, ticker, _, ts, rel), sc_list in zip(items, raw_outputs):
-            if isinstance(sc_list, dict):
-                sc_list = [sc_list]
-            results.append(
-                self._scores_to_result(
-                    sc_list,
+        import torch
+
+        tok, mdl = self._ensure_loaded()
+        id2label = getattr(mdl.config, "id2label", None) or {}
+        # Length-sort minimizes CPU padding inside each micro-batch, then restores original order.
+        ordered_idx = sorted(range(len(items)), key=lambda i: len(items[i][2]))
+        out: list[SentimentResult | None] = [None] * len(items)
+
+        with torch.inference_mode():
+            for start in range(0, len(ordered_idx), batch_size):
+                chunk_indices = ordered_idx[start : start + batch_size]
+                texts = [items[i][2][:1500] for i in chunk_indices]
+                enc = tok(
+                    texts,
+                    padding=True,
+                    truncation=True,
+                    max_length=max_length,
+                    return_tensors="pt",
+                )
+                enc = {k: v.to(self._device) for k, v in enc.items()}
+                logits = mdl(**enc).logits
+                probs = torch.softmax(logits, dim=-1).detach().cpu().tolist()
+                for orig_idx, prob_vec in zip(chunk_indices, probs):
+                    pid, ticker, _, ts, rel = items[orig_idx]
+                    sc_list = [
+                        {"label": str(id2label.get(cls_idx, f"LABEL_{cls_idx}")), "score": float(p)}
+                        for cls_idx, p in enumerate(prob_vec)
+                    ]
+                    out[orig_idx] = self._scores_to_result(
+                        sc_list,
+                        post_id=pid,
+                        ticker=ticker,
+                        backend=backend_label or self.backend_kind,
+                        model_id=self.model_id,
+                        created_at_utc=ts,
+                        relevance=rel,
+                    )
+
+        return [r for r in out if r is not None]
+
+
+class HybridLocalTransformerClassifier:
+    """Default zero-API-key multilingual sentiment router with deterministic SHA-256 disk cache.
+
+    Routes English -> `ProsusAI/finbert`, Korean -> `snunlp/KR-FinBert-SC`,
+    and Chinese/Cantonese/mixed -> `hw2942/bert-base-chinese-finetuning-financial-news-sentiment-v2`.
+    """
+
+    def __init__(self, cache_path: Path = Path("data/cache/sentiment_hf_cache.jsonl")) -> None:
+        self.cache_path = cache_path
+        self._models: dict[str, LocalFinBertClassifier] = {}
+        self._cache: dict[str, dict[str, Any]] = {}
+        self._load_cache()
+
+    @staticmethod
+    def cache_key(ticker: str, route: str, text: str) -> str:
+        raw = f"{ticker}|{route}|hf_hybrid-v1|{text}".encode("utf-8")
+        return hashlib.sha256(raw).hexdigest()
+
+    def _load_cache(self) -> None:
+        if not self.cache_path.exists():
+            return
+        for line in self.cache_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip():
+                continue
+            try:
+                rec = json.loads(line)
+                if "cache_key" in rec and "payload" in rec:
+                    self._cache[str(rec["cache_key"])] = rec["payload"]
+            except Exception:
+                continue
+
+    def _append_cache(self, entries: list[tuple[str, dict[str, Any]]]) -> None:
+        if not entries:
+            return
+        self.cache_path.parent.mkdir(parents=True, exist_ok=True)
+        with self.cache_path.open("a", encoding="utf-8") as f:
+            for c_key, payload in entries:
+                f.write(json.dumps({"cache_key": c_key, "payload": payload}, ensure_ascii=False) + "\n")
+                self._cache[c_key] = payload
+
+    def _get_model(self, route: Literal["kr", "zh", "en"]) -> LocalFinBertClassifier:
+        if route not in self._models:
+            kind: Literal["finbert", "kr_finbert", "zh_finbert"] = {
+                "en": "finbert",
+                "kr": "kr_finbert",
+                "zh": "zh_finbert",
+            }[route]
+            self._models[route] = LocalFinBertClassifier(kind)
+        return self._models[route]
+
+    def classify_batch(
+        self,
+        items: list[tuple[str, str, str, datetime, float]],
+    ) -> list[SentimentResult]:
+        """Classify mixed-language batches cleanly using cache first, then GPU/CPU route batches."""
+        results_by_idx: dict[int, SentimentResult] = {}
+        uncached_by_route: dict[Literal["kr", "zh", "en"], list[tuple[int, str, str, str, str, datetime, float]]] = {
+            "kr": [],
+            "zh": [],
+            "en": [],
+        }
+
+        for idx, (pid, ticker, text, ts, rel) in enumerate(items):
+            route = detect_script_route(text)
+            c_key = self.cache_key(ticker, route, text)
+            if c_key in self._cache:
+                p = self._cache[c_key]
+                results_by_idx[idx] = SentimentResult(
                     post_id=pid,
                     ticker=ticker,
-                    backend=self.backend_kind,
-                    model_id=self.model_id,
+                    backend="hf_hybrid",
+                    model_version=str(p["model_version"]),
+                    prompt_version="hf-v1",
+                    stance=p["stance"],
+                    score=float(p["score"]),
+                    confidence=float(p["confidence"]),
+                    relevance=round(rel, 3),
+                    is_opinion=True,
+                    is_rumor=False,
+                    is_promo=False,
+                    sarcasm_suspected=False,
+                    text_en="",
                     created_at_utc=ts,
-                    relevance=rel,
                 )
-            )
-        return results
+            else:
+                uncached_by_route[route].append((idx, c_key, pid, ticker, text, ts, rel))
+
+        chunk_size = 64
+        for route, batch in uncached_by_route.items():
+            if not batch:
+                continue
+            clf = self._get_model(route)
+            # Sort by text length before slicing so CPU chunks pad evenly and flush incrementally.
+            sorted_batch = sorted(batch, key=lambda rec: len(rec[4]))
+            total_route = len(sorted_batch)
+            for start in range(0, total_route, chunk_size):
+                chunk = sorted_batch[start : start + chunk_size]
+                clf_inputs = [(pid, tk, txt, ts, rel) for (_, _, pid, tk, txt, ts, rel) in chunk]
+                preds = clf.classify_batch(clf_inputs, backend_label="hf_hybrid")
+                chunk_cache: list[tuple[str, dict[str, Any]]] = []
+                for (idx, c_key, _, _, _, _, _), res in zip(chunk, preds):
+                    results_by_idx[idx] = res
+                    chunk_cache.append(
+                        (
+                            c_key,
+                            {
+                                "model_version": res.model_version,
+                                "stance": res.stance,
+                                "score": res.score,
+                                "confidence": res.confidence,
+                            },
+                        )
+                    )
+                self._append_cache(chunk_cache)
+                if total_route > chunk_size:
+                    print(f"[hf_hybrid:{route}] {min(start + len(chunk), total_route)}/{total_route} scored & cached", flush=True)
+
+        return [results_by_idx[i] for i in range(len(items))]
