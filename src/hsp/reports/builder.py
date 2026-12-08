@@ -420,7 +420,16 @@ def _load_realized_check_rows(store: DuckDBStore, exchange: Literal["HKEX", "KRX
     cur = store.conn.cursor()
     try:
         try:
-            chk = cur.execute("SELECT * FROM realized_checks ORDER BY target_session DESC, exchange, ticker").df()
+            chk = cur.execute(
+                """
+                SELECT * FROM realized_checks
+                QUALIFY ROW_NUMBER() OVER (
+                    PARTITION BY pred_id
+                    ORDER BY CASE WHEN check_status = 'FINAL_SCORED' THEN 0 ELSE 1 END, checked_at_utc DESC
+                ) = 1
+                ORDER BY target_session DESC, exchange, ticker
+                """
+            ).df()
         except Exception:
             chk = pd.DataFrame()
         if chk.empty:

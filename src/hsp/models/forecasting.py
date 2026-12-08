@@ -844,6 +844,8 @@ def score_realized_predictions(
 
         if check_records:
             chk_df = pd.DataFrame([c.model_dump(mode="python") for c in check_records])
+            pids = [(c.pred_id,) for c in check_records]
+            cur.executemany("DELETE FROM realized_checks WHERE pred_id = ?", pids)
             cur.register("_tmp_checks", chk_df)
             cur.execute("INSERT OR REPLACE INTO realized_checks SELECT * FROM _tmp_checks")
             cur.unregister("_tmp_checks")
@@ -854,7 +856,14 @@ def score_realized_predictions(
                 _append_hash_chained_ledger(checks_path, to_append)
 
         return cur.execute(
-            "SELECT * FROM realized_checks ORDER BY target_session DESC, exchange, ticker"
+            """
+            SELECT * FROM realized_checks
+            QUALIFY ROW_NUMBER() OVER (
+                PARTITION BY pred_id
+                ORDER BY CASE WHEN check_status = 'FINAL_SCORED' THEN 0 ELSE 1 END, checked_at_utc DESC
+            ) = 1
+            ORDER BY target_session DESC, exchange, ticker
+            """
         ).df()
     finally:
         cur.close()

@@ -66,11 +66,25 @@ Evaluated across `46` purged expanding folds (`embargo = 1`, `9,176` OOS observa
 
 ---
 
-## Live `n+1` Verification Status (`2026-12-08`)
-- Append-only forecast ledger: [`reports/generated/prediction_ledger.jsonl`](reports/generated/prediction_ledger.jsonl) (`10` records, SHA-256 chain `OK=True`, never mutated post-generation).
-- Finalized-close audit ledger: [`reports/generated/realized_checks.jsonl`](reports/generated/realized_checks.jsonl) enforces exact session settlement buffers (`XKRX` close `06:30 UTC + 20m`, `XHKG` close `08:00 UTC + 20m`) and blocks intraday/partial bars as `PENDING`.
+## Live `n+1` Verification Results (`target_session = 2026-12-08`, Finalized Post-Close Check)
 
-*(Live `2026-12-08` close check results appended automatically once finalized bars are scored via `hsp score`.)*
+- **Append-only forecast ledger:** [`reports/generated/prediction_ledger.jsonl`](reports/generated/prediction_ledger.jsonl) (`10` records written pre-close from `2026-12-07` bars, SHA-256 chain `OK=True`, never modified).
+- **Append-only realized verification ledger:** [`reports/generated/realized_checks.jsonl`](reports/generated/realized_checks.jsonl) (`20` entries: initial `PENDING` + settled `FINAL_SCORED` referencing exact `pred_entry_hash`; `2026-12-08` bars fetched `13:46–13:47 UTC`, well past `XKRX 06:50 UTC` and `XHKG 08:20 UTC` settlement cutoffs).
+
+| Exchange | Ticker | Last Close (`12-07`) | Predicted Close (`12-08`) | Actual Close (`12-08`) | Price Error | Abs Err% | Direction | 80% Conformal Band | 90% Conformal Band |
+|---|---|---:|---:|---:|---:|---:|---|---|---|
+| HKEX | `0700.HK` | 339.20 | 338.89 (-0.09%) | 349.40 (+2.96%) | +10.51 | 3.01% | **MISS** | **IN** `[328.62 .. 349.49]` | **IN** |
+| HKEX | `1211.HK` | 56.45 | 56.30 (-0.26%) | 55.00 (-2.60%) | -1.30 | 2.37% | **HIT** | **IN** `[54.19 .. 58.49]` | **IN** |
+| HKEX | `1810.HK` | 24.20 | 24.24 (+0.15%) | 24.96 (+3.09%) | +0.72 | 2.90% | **HIT** | **IN** `[23.15 .. 25.38]` | **IN** |
+| HKEX | `3690.HK` | 66.05 | 66.02 (-0.05%) | 67.80 (+2.62%) | +1.78 | 2.63% | **MISS** | **IN** `[63.23 .. 68.93]` | **IN** |
+| HKEX | `9988.HK` | 84.55 | 84.45 (-0.12%) | 85.80 (+1.47%) | +1.35 | 1.57% | **MISS** | **IN** `[81.25 .. 87.77]` | **IN** |
+| KRX | `000660.KS` | 1,234,000 | 1,227,684 (-0.51%) | 1,270,000 (+2.88%) | +42,316 | 3.33% | **MISS** | **IN** `[1,135,552 .. 1,327,292]` | **IN** |
+| KRX | `005380.KS` | 268,000 | 267,586 (-0.15%) | 270,500 (+0.93%) | +2,914 | 1.08% | **MISS** | **IN** `[255,865 .. 279,845]` | **IN** |
+| KRX | `005930.KS` | 185,500 | 184,714 (-0.42%) | 187,000 (+0.81%) | +2,286 | 1.22% | **MISS** | **IN** `[175,641 .. 194,257]` | **IN** |
+| KRX | `035420.KS` | 161,300 | 159,572 (-1.08%) | 162,900 (+0.99%) | +3,328 | 2.04% | **MISS** | **IN** `[153,177 .. 166,234]` | **IN** |
+| KRX | `035720.KS` | 30,850 | 30,896 (+0.15%) | 31,250 (+1.29%) | +354 | 1.13% | **HIT** | **IN** `[29,830 .. 32,001]` | **IN** |
+
+- **Live Summary (`10/10` settled):** **Direction Hit Rate = `3 / 10` (`30.0%`)**, **Mean Abs Error = `2.13%`**, **80% Band Coverage = `10 / 10` (`100%`)**, **90% Band Coverage = `10 / 10` (`100%`)**. Markets rallied broadly across both HKEX and KRX on `2026-12-08` while the mild negative-drift model predicted small pullbacks (missing 7/10 upside moves; capturing `1211.HK` down-move and `1810.HK`/`035720.KS` rallies). *Caveat: 10 tickers in a single session is an operational check only, not statistical evidence of forecasting skill.*
 
 ---
 
