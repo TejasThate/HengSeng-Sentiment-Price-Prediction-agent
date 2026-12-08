@@ -512,5 +512,251 @@ def coverage() -> None:
         store.close()
 
 
+@app.command("build-levels")
+def build_levels() -> None:
+    """Compute causal Support/Resistance zones & PositionSignals across all 10 assets (R-15, R-16)."""
+    import pandas as pd
+    from hsp.levels import compute_level_set, compute_position_signal
+
+    _, _, _, _, registry, store, _ = _bootstrap()
+    try:
+        cur = store.conn.cursor()
+        try:
+            bars_df = cur.execute(
+                "SELECT * FROM price_bars WHERE bar_interval = '1d' ORDER BY ticker, session_date"
+            ).df()
+            sb_df = cur.execute(
+                "SELECT ticker, session_date, s_shrunk, n_posts FROM sentiment_buckets WHERE source='ALL_RETAIL' ORDER BY session_date DESC"
+            ).df()
+        finally:
+            cur.close()
+
+        if bars_df.empty:
+            console.print("[red]No price bars found. Run `hsp ingest-market` first.[/red]")
+            raise typer.Exit(code=1)
+
+        latest_sent = {}
+        if not sb_df.empty:
+            for tk, grp in sb_df.groupby("ticker"):
+                r0 = grp.iloc[0]
+                latest_sent[str(tk)] = (float(r0["s_shrunk"]), int(r0["n_posts"]) == 0)
+
+        levels_out = []
+        signals_out = []
+        table = Table(title="Causal Support/Resistance Zones & Stance (Latest Session)")
+        table.add_column("Exchange")
+        table.add_column("Ticker")
+        table.add_column("Close")
+        table.add_column("ATR(14)")
+        table.add_column("Support (dist%)")
+        table.add_column("Resistance (dist%)")
+        table.add_column("Regime")
+        table.add_column("Stance")
+
+        for asset in registry.all_assets():
+            t_bars = bars_df[bars_df["ticker"] == asset.ticker]
+            if t_bars.empty:
+                continue
+            prio = t_bars["source"].apply(lambda s: 0 if s == "apify_historical_prices" else 1)
+            t_bars = (
+                t_bars.assign(_p=prio)
+                .sort_values(["session_date", "_p"])
+                .drop_duplicates(subset=["session_date"], keep="first")
+                .drop(columns=["_p"])
+            )
+            lv = compute_level_set(t_bars, asset.ticker, asset.exchange)
+            s_val, s_miss = latest_sent.get(asset.ticker, (None, True))
+            sig = compute_position_signal(lv, sentiment_score=s_val, sentiment_missing=s_miss)
+            levels_out.append(lv)
+            signals_out.append(sig)
+            sup_str = f"{lv.nearest_support:,.2f} (-{lv.support_distance_pct:.1f}%)" if lv.nearest_support else "N/A"
+            res_str = f"{lv.nearest_resistance:,.2f} (+{lv.resistance_distance_pct:.1f}%)" if lv.nearest_resistance else "N/A"
+            table.add_row(
+                lv.exchange,
+                lv.ticker,
+                f"{lv.last_close:,.2f}",
+                f"{lv.atr_14:,.2f}",
+                sup_str,
+                res_str,
+                lv.trend_regime,
+                sig.stance,
+            )
+
+        store.upsert_levels(levels_out)
+        store.upsert_position_signals(signals_out)
+        console.print(table)
+    finally:
+        store.close()
+
+
+@app.command("build-features")
+def build_features(
+    sr_tail_rows: int = typer.Option(30, help="Number of recent session rows per ticker for S/R distance features."),
+) -> None:
+    """Build leakage-safe as-of feature Parquet matrix across all 10 assets."""
+    from hsp.features import build_asof_feature_matrix
+
+    _, _, _, _, registry, store, _ = _bootstrap()
+    try:
+        df = build_asof_feature_matrix(store, registry, sr_tail_rows=sr_tail_rows, export_parquet=True)
+        console.print(
+            f"Built as-of feature matrix: {len(df)} rows × {len(df.columns)} columns -> "
+            f"{store.processed_dir / 'features'}"
+        )
+    finally:
+        store.close()
+
+
+@app.command("gold-sample")
+def gold_sample(seed: int = typer.Option(42, help="Random seed for stratified 150-post gold sampling.")) -> None:
+    """Export stratified 150-post evaluation sample to data/gold/gold_sample_150.csv (git-ignored)."""
+    from hsp.sentiment import sample_gold_evaluation_set
+
+    _, _, _, base, _, store, _ = _bootstrap()
+    try:
+        out_path = base / "data" / "gold" / "gold_sample_150.csv"
+        df = sample_gold_evaluation_set(store, out_path, seed=seed)
+        if df.empty:
+            console.print("[yellow]No valid social posts found.[/yellow]")
+            return
+        counts = df.groupby(["exchange", "source"]).size().to_dict()
+        console.print(f"Exported {len(df)} stratified gold-set rows to {out_path} | breakdown={counts}")
+    finally:
+        store.close()
+
+
+@app.command("score-sentiment")
+def score_sentiment(
+    backend: str = typer.Option("auto", help="auto | llm | finbert | kr_finbert | lexicon"),
+    allow_fallback: bool = typer.Option(False, help="Allow lexicon fallback if no LLM API key is configured."),
+    max_items: Optional[int] = typer.Option(None, help="Optional cap on items per stream."),
+) -> None:
+    """Run hybrid sentiment scoring & aggregate Bayesian-shrunk session buckets."""
+    from hsp.core.errors import ConfigError
+    from hsp.sentiment import (
+        CachedLLMClassifier,
+        LocalFinBertClassifier,
+        aggregate_sentiment_buckets,
+        classify_lexicon,
+        score_news_relevance,
+    )
+
+    _, _, secrets, base, registry, store, _ = _bootstrap()
+    try:
+        gem_key = secrets.gemini_api_key.get_secret_value() if secrets.gemini_api_key else None
+        oai_key = secrets.openai_api_key.get_secret_value() if secrets.openai_api_key else None
+        chosen = backend.lower()
+        if chosen == "auto":
+            if gem_key or oai_key:
+                chosen = "llm"
+            elif allow_fallback:
+                chosen = "lexicon"
+            else:
+                raise ConfigError(
+                    "LLM Key (GEMINI_API_KEY or OPENAI_API_KEY) is not set in .env. "
+                    "Add a key or explicitly select --backend finbert / kr_finbert / --allow-fallback."
+                )
+
+        cur = store.conn.cursor()
+        try:
+            s_df = cur.execute(
+                "SELECT post_id, matched_ticker, title, text_clean, created_at_utc, source, exchange FROM social_posts WHERE NOT is_spam AND is_cluster_rep"
+            ).df()
+            n_df = cur.execute(
+                "SELECT news_id, matched_ticker, title, text_excerpt, highlights, available_at_utc FROM news_items"
+            ).df()
+        finally:
+            cur.close()
+
+        if max_items is not None:
+            s_df = s_df.head(max_items)
+            n_df = n_df.head(max_items)
+
+        results = []
+        if chosen == "llm":
+            clf = CachedLLMClassifier(
+                gemini_api_key=gem_key,
+                openai_api_key=oai_key,
+                cache_path=base / "data" / "cache" / "sentiment_llm_cache.jsonl",
+                known_secrets=secrets.secret_values(),
+            )
+            for _, r in s_df.iterrows():
+                results.append(
+                    clf.classify(
+                        post_id=str(r["post_id"]),
+                        ticker=str(r["matched_ticker"]),
+                        text=f"{r.get('title') or ''} {r.get('text_clean') or ''}".strip(),
+                        created_at_utc=r["created_at_utc"].to_pydatetime(),
+                    )
+                )
+            for _, r in n_df.iterrows():
+                results.append(
+                    clf.classify(
+                        post_id=str(r["news_id"]),
+                        ticker=str(r["matched_ticker"]),
+                        text=f"{r.get('title') or ''} {r.get('highlights') or r.get('text_excerpt') or ''}".strip(),
+                        created_at_utc=r["available_at_utc"].to_pydatetime(),
+                    )
+                )
+            bucket_backend = f"llm_{clf.provider}"
+        elif chosen in ("finbert", "kr_finbert"):
+            hf = LocalFinBertClassifier(chosen)  # type: ignore[arg-type]
+            batch = []
+            for _, r in s_df.iterrows():
+                batch.append((str(r["post_id"]), str(r["matched_ticker"]), str(r["text_clean"] or ""), r["created_at_utc"].to_pydatetime(), 0.85))
+            for _, r in n_df.iterrows():
+                asset = registry.get_asset(str(r["matched_ticker"]))
+                txt = f"{r.get('title') or ''} {r.get('text_excerpt') or ''}".strip()
+                rel = score_news_relevance(str(r.get("title") or ""), txt, asset)
+                batch.append((str(r["news_id"]), str(r["matched_ticker"]), txt, r["available_at_utc"].to_pydatetime(), rel))
+            results = hf.classify_batch(batch)
+            bucket_backend = chosen
+        elif chosen == "lexicon":
+            if not allow_fallback:
+                raise ConfigError("Pass --allow-fallback to run lexicon offline fallback.")
+            for _, r in s_df.iterrows():
+                asset = registry.get_asset(str(r["matched_ticker"]))
+                results.append(
+                    classify_lexicon(
+                        post_id=str(r["post_id"]),
+                        ticker=str(r["matched_ticker"]),
+                        title=str(r.get("title") or ""),
+                        text=str(r.get("text_clean") or ""),
+                        created_at_utc=r["created_at_utc"].to_pydatetime(),
+                        asset=asset,
+                    )
+                )
+            for _, r in n_df.iterrows():
+                asset = registry.get_asset(str(r["matched_ticker"]))
+                results.append(
+                    classify_lexicon(
+                        post_id=str(r["news_id"]),
+                        ticker=str(r["matched_ticker"]),
+                        title=str(r.get("title") or ""),
+                        text=str(r.get("highlights") or r.get("text_excerpt") or ""),
+                        created_at_utc=r["available_at_utc"].to_pydatetime(),
+                        asset=asset,
+                    )
+                )
+            bucket_backend = "lexicon"
+        else:
+            raise ConfigError(f"Unknown backend: {backend}")
+
+        n_posts_saved = store.upsert_sentiment_posts(results)
+        buckets = aggregate_sentiment_buckets(
+            store,
+            registry,
+            backend=bucket_backend,
+            channels_config_path=base / "config" / "telegram_channels.yaml",
+        )
+        n_buckets_saved = store.upsert_sentiment_buckets(buckets)
+        console.print(
+            f"Sentiment scoring ({bucket_backend}) complete: {n_posts_saved} posts/articles scored, "
+            f"{n_buckets_saved} session buckets persisted."
+        )
+    finally:
+        store.close()
+
+
 if __name__ == "__main__":
     app()

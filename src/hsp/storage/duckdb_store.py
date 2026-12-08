@@ -189,6 +189,35 @@ DDL_STATEMENTS = [
         data_origin TEXT
     );
     """,
+    """
+    CREATE TABLE IF NOT EXISTS levels (
+        ticker TEXT,
+        exchange TEXT,
+        session_date DATE,
+        asof_utc TIMESTAMPTZ,
+        last_close DOUBLE,
+        atr_14 DOUBLE,
+        trend_regime TEXT,
+        nearest_support DOUBLE,
+        nearest_resistance DOUBLE,
+        support_distance_pct DOUBLE,
+        resistance_distance_pct DOUBLE,
+        zones_json TEXT,
+        PRIMARY KEY (ticker, session_date)
+    );
+    """,
+    """
+    CREATE TABLE IF NOT EXISTS position_signals (
+        ticker TEXT,
+        exchange TEXT,
+        session_date DATE,
+        asof_utc TIMESTAMPTZ,
+        stance TEXT,
+        trend_regime TEXT,
+        rationale TEXT,
+        PRIMARY KEY (ticker, session_date)
+    );
+    """,
 ]
 
 SOCIAL_PA_SCHEMA = DataFrameSchema(
@@ -324,6 +353,42 @@ class DuckDBStore:
 
         self._upsert_df("price_bars", df)
         self._export_parquet_by_exchange("price_bars", df)
+        return len(df)
+
+    def upsert_sentiment_posts(self, results: Sequence) -> int:
+        if not results:
+            return 0
+        df = pd.DataFrame([r.model_dump(mode="python") for r in results])
+        self._upsert_df("sentiment_posts", df)
+        return len(df)
+
+    def upsert_sentiment_buckets(self, buckets: Sequence) -> int:
+        if not buckets:
+            return 0
+        df = pd.DataFrame([b.model_dump(mode="python") for b in buckets])
+        self._upsert_df("sentiment_buckets", df)
+        self._export_parquet_by_exchange("sentiment_buckets", df)
+        return len(df)
+
+    def upsert_levels(self, level_sets: Sequence) -> int:
+        if not level_sets:
+            return 0
+        rows = []
+        for lv in level_sets:
+            d = lv.model_dump(mode="python")
+            zones = d.pop("zones", [])
+            d["zones_json"] = json.dumps(zones, default=str)
+            rows.append(d)
+        df = pd.DataFrame(rows)
+        self._upsert_df("levels", df)
+        self._export_parquet_by_exchange("levels", df)
+        return len(df)
+
+    def upsert_position_signals(self, signals: Sequence) -> int:
+        if not signals:
+            return 0
+        df = pd.DataFrame([s.model_dump(mode="python") for s in signals])
+        self._upsert_df("position_signals", df)
         return len(df)
 
     def _export_parquet_by_exchange(self, table: str, df: pd.DataFrame) -> None:

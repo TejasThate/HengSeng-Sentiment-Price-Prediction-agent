@@ -14,6 +14,7 @@ data/processed/
 data/*.duckdb
 data/*.duckdb.wal
 data/cache/
+data/gold/
 reports/generated/
 
 # Python caches & builds
