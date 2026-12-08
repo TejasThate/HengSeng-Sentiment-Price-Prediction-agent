@@ -1,0 +1,9 @@
+exchange,handle,name,category,accessible,sample_posts,recent_10d_posts,ticker_matches,distinct_tickers,matched_tickers,opinion_posts,forward_ratio,timestamps_ok,views_ok,subscribers,score_ticker_relevance,score_investor_discussion,score_posting_frequency,score_original_content,score_sentiment_potential,score_accessibility,total_score_100,verdict
+HKEX,china300trade,HK & US Stock Discussion Group (港美股票交流群),investor_discussion,False,0,0,0,0,,0,0.0,False,False,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,INCOMPATIBLE
+HKEX,RkMO7Fg9LPZeBAeFdB2wfA,港股交流GP (Invite Link Candidate),investor_discussion,False,0,0,0,0,,0,0.0,False,False,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,INCOMPATIBLE
+KRX,FastStockNews,FastStockNews (주식 급등일보),market_news,True,15,15,7,2,005930.KS|035420.KS,1,0.067,True,True,,19.0,4.6,15.0,14.0,10.0,10.0,72.6,VETTED
+KRX,yeouido_lab,Yeouido Lab,market_analysis,True,15,15,1,1,035420.KS,5,0.867,True,True,,4.5,15.0,15.0,2.0,8.0,10.0,54.5,LOW_SIGNAL
+KRX,ym_research,YM Research (YM리서치),investment_research,True,15,15,6,3,005380.KS|005930.KS|035420.KS,4,0.133,True,True,,21.0,14.4,15.0,13.0,9.6,10.0,83.0,VETTED
+KRX,corevalue,Value Investment Club (가치투자클럽),investment_research,True,15,15,9,2,005930.KS|035420.KS,1,0.2,True,True,,19.0,9.6,15.0,12.0,8.4,10.0,74.0,VETTED
+KRX,yeouidostory2,Yeouido Story Ver2.0 (여의도스토리),market_analysis,True,14,14,5,2,005930.KS|035420.KS,1,0.0,True,True,,17.4,8.7,15.0,15.0,10.0,10.0,76.1,VETTED
+KRX,growthresearch,Growth Research (그로쓰리서치),investment_research,True,14,14,10,2,005930.KS|035420.KS,10,0.143,True,True,,19.0,23.0,15.0,12.9,10.0,10.0,89.9,VETTED

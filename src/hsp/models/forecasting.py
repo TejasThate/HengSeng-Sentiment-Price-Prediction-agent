@@ -5,7 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any, Literal
 
@@ -87,6 +87,41 @@ class PredictionRecord(BaseModel):
     @field_validator("asof_utc", "scored_at_utc")
     @classmethod
     def check_utc(cls, v: datetime | None, info) -> datetime | None:
+        return _require_tz_aware(v, info.field_name)
+
+
+class RealizedCheckRecord(BaseModel):
+    """Append-only live n+1 forecast check referencing prediction_ledger entry_hash (never mutates forecast)."""
+
+    check_id: str
+    pred_id: str
+    pred_entry_hash: str
+    exchange: Literal["HKEX", "KRX"]
+    ticker: str
+    target_session: date
+    last_close: float
+    pred_price: float
+    pred_logret: float
+    lo_80: float
+    hi_80: float
+    lo_90: float
+    hi_90: float
+    realised_close: float | None = None
+    realised_logret: float | None = None
+    price_error: float | None = None
+    abs_pct_error: float | None = None
+    logret_error: float | None = None
+    direction_hit: bool | None = None
+    in_80_band: bool | None = None
+    in_90_band: bool | None = None
+    check_status: Literal["FINAL_SCORED", "PENDING"]
+    pending_reason: str | None = None
+    bar_fetched_at_utc: datetime | None = None
+    checked_at_utc: datetime
+
+    @field_validator("bar_fetched_at_utc", "checked_at_utc")
+    @classmethod
+    def check_utc_ts(cls, v: datetime | None, info) -> datetime | None:
         return _require_tz_aware(v, info.field_name)
 
 
@@ -442,7 +477,7 @@ def _next_session_date(cal_code: str, sess_date: date) -> date:
     return nxt.date()
 
 
-def _append_hash_chained_ledger(ledger_path: Path, records: list[PredictionRecord]) -> None:
+def _append_hash_chained_ledger(ledger_path: Path, records: list[Any]) -> None:
     ledger_path.parent.mkdir(parents=True, exist_ok=True)
     prev_hash = "0" * 64
     if ledger_path.exists():
@@ -619,33 +654,207 @@ def predict_next_session(
     return records
 
 
-def score_realized_predictions(store: DuckDBStore) -> pd.DataFrame:
-    """Fill realised_close and realised_logret on stored predictions once target_session closes."""
+def is_bar_finalized(
+    exchange: str,
+    session_date: date,
+    bar_fetched_at_utc: datetime | None,
+    *,
+    data_origin: str = "real",
+    now_dt: datetime | None = None,
+    settle_buffer_minutes: int = 20,
+) -> tuple[bool, str]:
+    """Return `(True, 'FINAL')` only when exchange session & closing auction have settled."""
+    ref_now = now_dt.astimezone(UTC) if now_dt is not None else now_utc()
+    cal_code = "XHKG" if exchange == "HKEX" else "XKRX"
+    try:
+        close_utc = get_session_close_utc(session_date, cal_code)
+    except ValueError:
+        # Synthetic weekend-adjacent fixtures or non-calendar dates fall back to 08:00 UTC
+        close_utc = datetime(session_date.year, session_date.month, session_date.day, 8, 0, tzinfo=UTC)
+
+    buffer = timedelta(minutes=settle_buffer_minutes) if str(data_origin) == "real" else timedelta(0)
+    cutoff = close_utc + buffer
+
+    if ref_now < cutoff:
+        return False, f"SESSION_NOT_FINALIZED_YET (close_cutoff={cutoff.strftime('%Y-%m-%d %H:%MZ')})"
+
+    if str(data_origin) == "real":
+        if bar_fetched_at_utc is None:
+            return False, "MISSING_FETCH_TIMESTAMP"
+        fetched_utc = bar_fetched_at_utc.replace(tzinfo=UTC) if bar_fetched_at_utc.tzinfo is None else bar_fetched_at_utc.astimezone(UTC)
+        if fetched_utc < cutoff:
+            return False, f"INTRADAY_PARTIAL_BAR (fetched={fetched_utc.strftime('%H:%MZ')} < cutoff={cutoff.strftime('%H:%MZ')})"
+
+    return True, "FINAL"
+
+
+def _load_prediction_hash_map(ledger_path: Path | None) -> dict[str, str]:
+    if ledger_path is None or not ledger_path.exists():
+        return {}
+    out: dict[str, str] = {}
+    for line in ledger_path.read_text(encoding="utf-8").splitlines():
+        if not line.strip():
+            continue
+        try:
+            obj = json.loads(line)
+            if obj.get("pred_id") and obj.get("entry_hash"):
+                out[str(obj["pred_id"])] = str(obj["entry_hash"])
+        except Exception:
+            continue
+    return out
+
+
+def score_realized_predictions(
+    store: DuckDBStore,
+    *,
+    ledger_path: Path | None = None,
+    checks_path: Path | None = None,
+    now_dt: datetime | None = None,
+) -> pd.DataFrame:
+    """Score finalized target_session closes into DuckDB & append-only `realized_checks.jsonl`.
+
+    Original `prediction_ledger.jsonl` rows are NEVER mutated. Any ticker whose session bar
+    has not closed + settled (or was fetched intraday before settlement) is marked PENDING.
+    """
     cur = store.conn.cursor()
     try:
         preds = cur.execute("SELECT * FROM predictions ORDER BY target_session DESC, exchange, ticker").df()
         if preds.empty:
             return preds
         bars = cur.execute(
-            "SELECT ticker, session_date, close FROM price_bars WHERE bar_interval='1d' ORDER BY ticker, session_date"
+            """
+            SELECT ticker, session_date, close, fetched_at_utc, data_origin, source
+            FROM price_bars
+            WHERE bar_interval='1d'
+            ORDER BY ticker, session_date, CASE WHEN source='apify_historical_prices' THEN 0 ELSE 1 END
+            """
         ).df()
-        close_map = {
-            (str(r["ticker"]), pd.Timestamp(r["session_date"]).date()): float(r["close"])
-            for _, r in bars.iterrows()
-        }
-        now_ts = now_utc()
+        bar_map: dict[tuple[str, date], tuple[float, datetime | None, str]] = {}
+        for _, br in bars.iterrows():
+            key = (str(br["ticker"]), pd.Timestamp(br["session_date"]).date())
+            if key not in bar_map:
+                ft = pd.Timestamp(br["fetched_at_utc"]).to_pydatetime() if pd.notna(br["fetched_at_utc"]) else None
+                if ft is not None and ft.tzinfo is None:
+                    ft = ft.replace(tzinfo=UTC)
+                bar_map[key] = (float(br["close"]), ft, str(br.get("data_origin") or "real"))
+
+        pred_hashes = _load_prediction_hash_map(ledger_path)
+        existing_checks: set[tuple[str, str]] = set()
+        if checks_path is not None and checks_path.exists():
+            for line in checks_path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    cobj = json.loads(line)
+                    existing_checks.add((str(cobj.get("pred_id")), str(cobj.get("check_status"))))
+                except Exception:
+                    continue
+
+        now_ts = now_dt.astimezone(UTC) if now_dt is not None else now_utc()
         updates = []
-        for idx, r in preds.iterrows():
-            key = (str(r["ticker"]), pd.Timestamp(r["target_session"]).date())
-            if key in close_map and float(r["last_close"]) > 0:
-                real_c = close_map[key]
-                real_lr = math.log(real_c / float(r["last_close"]))
-                updates.append((real_c, round(real_lr, 6), now_ts, str(r["pred_id"])))
+        check_records: list[RealizedCheckRecord] = []
+
+        for _, r in preds.iterrows():
+            pid = str(r["pred_id"])
+            tk = str(r["ticker"])
+            ex = str(r["exchange"])
+            target_d = pd.Timestamp(r["target_session"]).date()
+            last_c = float(r["last_close"])
+            pred_c = float(r["pred_price"])
+            pred_lr = float(r["pred_logret"])
+            lo_80 = float(r["lo_80"])
+            hi_80 = float(r["hi_80"])
+            lo_90 = float(r["lo_90"])
+            hi_90 = float(r["hi_90"])
+            pred_origin = str(r.get("data_origin") or "real")
+            pred_hash = pred_hashes.get(pid, "UNRECORDED")
+
+            key = (tk, target_d)
+            if key not in bar_map or last_c <= 0:
+                reason = "NO_BAR_YET"
+                fin_ok = False
+                bar_ft = None
+                real_c = None
+            else:
+                real_c, bar_ft, bar_origin = bar_map[key]
+                eff_origin = "real" if pred_origin == "real" and bar_origin == "real" else bar_origin
+                fin_ok, reason = is_bar_finalized(
+                    ex, target_d, bar_ft, data_origin=eff_origin, now_dt=now_ts
+                )
+
+            if fin_ok and real_c is not None:
+                real_lr = round(math.log(real_c / last_c), 6)
+                px_err = round(real_c - pred_c, 4)
+                abs_pct_err = round(abs(real_c - pred_c) / real_c * 100.0, 4) if real_c > 0 else None
+                lr_err = round(real_lr - pred_lr, 6)
+                dir_hit = bool((pred_lr >= 0 and real_lr >= 0) or (pred_lr < 0 and real_lr < 0))
+                in80 = bool(lo_80 <= real_c <= hi_80)
+                in90 = bool(lo_90 <= real_c <= hi_90)
+                status: Literal["FINAL_SCORED", "PENDING"] = "FINAL_SCORED"
+                pending_rsn = None
+                updates.append((real_c, real_lr, now_ts, pid))
+            else:
+                real_c = None
+                real_lr = None
+                px_err = None
+                abs_pct_err = None
+                lr_err = None
+                dir_hit = None
+                in80 = None
+                in90 = None
+                status = "PENDING"
+                pending_rsn = reason
+
+            chk_id = hashlib.sha1(f"{pid}|{status}|{target_d}".encode("utf-8")).hexdigest()[:20]
+            check_records.append(
+                RealizedCheckRecord(
+                    check_id=chk_id,
+                    pred_id=pid,
+                    pred_entry_hash=pred_hash,
+                    exchange=ex,  # type: ignore[arg-type]
+                    ticker=tk,
+                    target_session=target_d,
+                    last_close=round(last_c, 4),
+                    pred_price=round(pred_c, 4),
+                    pred_logret=round(pred_lr, 6),
+                    lo_80=round(lo_80, 4),
+                    hi_80=round(hi_80, 4),
+                    lo_90=round(lo_90, 4),
+                    hi_90=round(hi_90, 4),
+                    realised_close=round(real_c, 4) if real_c is not None else None,
+                    realised_logret=real_lr,
+                    price_error=px_err,
+                    abs_pct_error=abs_pct_err,
+                    logret_error=lr_err,
+                    direction_hit=dir_hit,
+                    in_80_band=in80,
+                    in_90_band=in90,
+                    check_status=status,
+                    pending_reason=pending_rsn,
+                    bar_fetched_at_utc=bar_ft,
+                    checked_at_utc=now_ts,
+                )
+            )
+
         if updates:
             cur.executemany(
                 "UPDATE predictions SET realised_close = ?, realised_logret = ?, scored_at_utc = ? WHERE pred_id = ?",
                 updates,
             )
-        return cur.execute("SELECT * FROM predictions ORDER BY target_session DESC, exchange, ticker").df()
+
+        if check_records:
+            chk_df = pd.DataFrame([c.model_dump(mode="python") for c in check_records])
+            cur.register("_tmp_checks", chk_df)
+            cur.execute("INSERT OR REPLACE INTO realized_checks SELECT * FROM _tmp_checks")
+            cur.unregister("_tmp_checks")
+
+        if checks_path is not None and check_records:
+            to_append = [c for c in check_records if (c.pred_id, c.check_status) not in existing_checks]
+            if to_append:
+                _append_hash_chained_ledger(checks_path, to_append)
+
+        return cur.execute(
+            "SELECT * FROM realized_checks ORDER BY target_session DESC, exchange, ticker"
+        ).df()
     finally:
         cur.close()

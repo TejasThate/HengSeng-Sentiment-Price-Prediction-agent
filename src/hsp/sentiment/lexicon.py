@@ -4,10 +4,101 @@ from __future__ import annotations
 
 import re
 from datetime import datetime
-from typing import Literal
+from typing import Any, Iterable, Literal
 
 from hsp.sentiment.models import SentimentResult
 from hsp.universe.registry import AssetSpec
+
+_NEGATED_LONG_RE = re.compile(
+    r"(?:\b(?:not|never|don't|dont|avoid|stop|no)\s+(?:buying|buy|going\s+long|long|adding|holding)\b|"
+    r"(?:不會|唔會|沒有|不要|別)\s*(?:買入|加倉|買進|做多|入貨|揸貨)|"
+    r"(?:안\s*삼|안\s*사|사지\s*마|매수\s*(?:안|금지|보류)|홀딩\s*안))",
+    flags=re.IGNORECASE,
+)
+_NEGATED_SHORT_RE = re.compile(
+    r"(?:\b(?:not|never|don't|dont|avoid|no)\s+(?:shorting|short|selling|sell)\b|"
+    r"(?:不會|唔會|沒有|不要|別)\s*(?:沽空|做空|賣出|清倉)|"
+    r"(?:매도\s*(?:안|금지)|공매도\s*(?:안|금지)))",
+    flags=re.IGNORECASE,
+)
+_POS_LONG_RE = re.compile(
+    r"(?:\b(?:i'm\s+long|i\s+am\s+long|going\s+long|staying\s+long|long\s+position|bought|buying|added\s+shares|accumulating|holding\s+shares|bought\s+calls?)\b|"
+    r"(?:매수|추매|물타기|매집|분할매수|보유\s*중|홀딩|롱\s*포지션|콜\s*매수)|"
+    r"(?:買入|買進|加倉|建倉|掃貨|揸貨|揸緊|入貨|做多|重倉|持有|买入|建仓))",
+    flags=re.IGNORECASE,
+)
+_POS_SHORT_RE = re.compile(
+    r"(?:\b(?:i'm\s+short|i\s+am\s+short|going\s+short|short\s+position|shorting|short\s+sell|sold\s+all|selling|trimmed|bought\s+puts?)\b|"
+    r"(?:공매도|인버스|숏\s*포지션|전량\s*매도|매도\s*중|손절|익절\s*완료|풋\s*매수)|"
+    r"(?:沽空|做空|空倉|賣出|清倉|止蝕|斬倉|減倉|卖出|减仓|清仓))",
+    flags=re.IGNORECASE,
+)
+
+
+def extract_post_position(text: str) -> Literal["long", "short", "mixed", "none"]:
+    """Extract explicit position-taking stance (`long`/`short`/`mixed`/`none`) from post text."""
+    if not text or not text.strip():
+        return "none"
+    cleaned = _NEGATED_LONG_RE.sub(" ", text)
+    cleaned = _NEGATED_SHORT_RE.sub(" ", cleaned)
+    has_long = bool(_POS_LONG_RE.search(cleaned))
+    has_short = bool(_POS_SHORT_RE.search(cleaned))
+    if has_long and has_short:
+        return "mixed"
+    if has_long:
+        return "long"
+    if has_short:
+        return "short"
+    return "none"
+
+
+def summarize_ticker_positions(texts: Iterable[str]) -> dict[str, Any]:
+    """Aggregate post-mined explicit position cues per ticker (`long`/`short`/`mixed`/`none`)."""
+    n_posts = 0
+    n_long = 0
+    n_short = 0
+    n_mixed = 0
+    for txt in texts:
+        n_posts += 1
+        pos = extract_post_position(txt)
+        if pos == "long":
+            n_long += 1
+        elif pos == "short":
+            n_short += 1
+        elif pos == "mixed":
+            n_mixed += 1
+
+    if n_long > 0 and n_short == 0 and n_mixed == 0:
+        dominant: Literal["long", "short", "mixed", "none"] = "long"
+    elif n_short > 0 and n_long == 0 and n_mixed == 0:
+        dominant = "short"
+    elif n_long > n_short and n_long >= 2:
+        dominant = "long"
+    elif n_short > n_long and n_short >= 2:
+        dominant = "short"
+    elif n_long > 0 or n_short > 0 or n_mixed > 0:
+        dominant = "mixed"
+    else:
+        dominant = "none"
+
+    return {
+        "position": dominant,
+        "n_posts": n_posts,
+        "n_long": n_long,
+        "n_short": n_short,
+        "n_mixed": n_mixed,
+        "n_position_posts": n_long + n_short + n_mixed,
+    }
+
+
+def stance_to_position(stance: str) -> Literal["long", "short", "none"]:
+    """Map model PositionSignal (`LONG_BIAS`/`SHORT_BIAS`/`FLAT`) to normalized `long`/`short`/`none`."""
+    up = str(stance or "").strip().upper()
+    if up in ("LONG_BIAS", "LONG"):
+        return "long"
+    if up in ("SHORT_BIAS", "SHORT"):
+        return "short"
+    return "none"
 
 _POS_TERMS = re.compile(
     r"(상승|급등|폭등|떡상|반등|돌파|호재|매수|흑자|어닝서프라이즈|목표가\s*상향|저평가|수주|신고가|"

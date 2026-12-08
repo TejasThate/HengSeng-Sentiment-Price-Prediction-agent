@@ -630,6 +630,119 @@ def gold_sample(seed: int = typer.Option(42, help="Random seed for stratified 15
         store.close()
 
 
+@app.command("gold-blind")
+def gold_blind(
+    n_per_lang: int = typer.Option(25, help="Items per language (EN/KR/ZH), total ~75 rows across streams."),
+    seed: int = typer.Option(42, help="Random seed for stratified blinded sampling."),
+) -> None:
+    """Export blinded EN/KR/ZH human labeling sheet (hides all model predictions) to data/gold/gold_blind_75.csv."""
+    from hsp.sentiment import sample_blind_gold_set
+
+    _, _, _, base, _, store, _ = _bootstrap()
+    try:
+        out_path = base / "data" / "gold" / "gold_blind_75.csv"
+        df = sample_blind_gold_set(store, out_path, n_per_lang=n_per_lang, seed=seed)
+        if df.empty:
+            console.print("[yellow]No valid social/news rows found.[/yellow]")
+            return
+        counts = df.groupby(["lang_bucket", "source_stream"]).size().to_dict()
+        console.print(f"Exported {len(df)} blinded labeling rows (NO model predictions) to {out_path}")
+        console.print(f"Breakdown by (lang, stream): {counts}")
+        console.print("Rule: Label `gold_stance` toward the stock's price move (`bullish` / `neutral` / `bearish`).")
+    finally:
+        store.close()
+
+
+@app.command("eval-gold")
+def eval_gold(
+    csv_path: Path = typer.Option(Path("data/gold/gold_blind_75.csv"), help="Labeled gold CSV path."),
+    backend: str = typer.Option("hf_hybrid", help="Scored backend in DuckDB sentiment_posts to evaluate."),
+) -> None:
+    """Evaluate stored model sentiment against labeled gold_stance (per-language Accuracy, Macro-F1 w/ 95% CIs)."""
+    import json
+    import pandas as pd
+    from hsp.sentiment import evaluate_sentiment_predictions
+
+    settings, _, _, base, _, store, _ = _bootstrap()
+    try:
+        full_csv = csv_path if csv_path.is_absolute() else base / csv_path
+        if not full_csv.exists():
+            console.print(f"[red]Gold CSV not found: {full_csv}[/red]")
+            raise typer.Exit(code=1)
+        gdf = pd.read_csv(full_csv)
+        cur = store.conn.cursor()
+        try:
+            pred_df = cur.execute(
+                "SELECT post_id, ticker, backend, stance FROM sentiment_posts WHERE backend = ?",
+                [backend],
+            ).df()
+        finally:
+            cur.close()
+        metrics = evaluate_sentiment_predictions(gdf, pred_df)
+        out_json = base / settings.project.reports_dir / "gold_evaluation.json"
+        out_json.parent.mkdir(parents=True, exist_ok=True)
+        out_json.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+
+        t = Table(title=f"Gold-Set Sentiment Evaluation ({backend}, n={metrics['n_evaluated']})")
+        for col in ("Slice", "n", "Accuracy (95% Wilson CI)", "Macro-F1 (95% Boot CI)", "Kappa"):
+            t.add_column(col)
+        t.add_row(
+            "OVERALL",
+            str(metrics["n_evaluated"]),
+            f"{metrics['accuracy']*100:.1f}% [{metrics['accuracy_ci95_lo']*100:.1f}%, {metrics['accuracy_ci95_hi']*100:.1f}%]",
+            f"{metrics['macro_f1']:.3f} [{metrics['macro_f1_ci95_lo']:.3f}, {metrics['macro_f1_ci95_hi']:.3f}]",
+            f"{metrics['cohens_kappa']:.3f}",
+        )
+        for lang, d in sorted(metrics.get("by_language", {}).items()):
+            t.add_row(
+                f"lang={lang}",
+                str(d["n"]),
+                f"{d['accuracy']*100:.1f}% [{d['accuracy_ci95_lo']*100:.1f}%, {d['accuracy_ci95_hi']*100:.1f}%]",
+                f"{d['macro_f1']:.3f} [{d['macro_f1_ci95_lo']:.3f}, {d['macro_f1_ci95_hi']:.3f}]",
+                f"{d['cohens_kappa']:.3f}",
+            )
+        console.print(t)
+        console.print(f"Saved metrics to {out_json}")
+    finally:
+        store.close()
+
+
+@app.command("export-sample")
+def export_sample(
+    tail_bars: int = typer.Option(60, help="Number of trailing price bar sessions per ticker for offline sample."),
+) -> None:
+    """Export sanitized, non-PII aggregated/price sample CSVs into data/sample/ for offline review."""
+    _, _, _, base, _, store, _ = _bootstrap()
+    out_dir = base / "data" / "sample"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    cur = store.conn.cursor()
+    try:
+        sb = cur.execute("SELECT * FROM sentiment_buckets ORDER BY exchange, ticker, source, session_date").df()
+        lv = cur.execute("SELECT * FROM levels ORDER BY exchange, ticker, session_date").df()
+        pr = cur.execute("SELECT * FROM predictions ORDER BY target_session DESC, exchange, ticker").df()
+        bars = cur.execute(
+            """
+            SELECT exchange, ticker, asset_name, bar_interval, ts_utc, session_date,
+                   open, high, low, close, adj_close, volume, currency, source, data_origin
+            FROM price_bars
+            QUALIFY ROW_NUMBER() OVER (PARTITION BY ticker ORDER BY session_date DESC) <= ?
+            ORDER BY exchange, ticker, session_date
+            """,
+            [tail_bars],
+        ).df()
+        sb.to_csv(out_dir / "sentiment_buckets_sample.csv", index=False)
+        lv.to_csv(out_dir / "levels_sample.csv", index=False)
+        pr.to_csv(out_dir / "predictions_sample.csv", index=False)
+        bars.to_csv(out_dir / "price_bars_tail_sample.csv", index=False)
+        console.print(
+            f"Exported sanitized non-PII sample datasets to {out_dir} "
+            f"(buckets={len(sb)}, levels={len(lv)}, preds={len(pr)}, bars={len(bars)})"
+        )
+    finally:
+        cur.close()
+        store.close()
+
+
 @app.command("score-sentiment")
 def score_sentiment(
     backend: str = typer.Option("auto", help="auto | hf_hybrid | llm | finbert | kr_finbert | zh_finbert | lexicon"),
@@ -926,22 +1039,54 @@ def predict(
 
 @app.command("score")
 def score() -> None:
-    """Score stored n+1 predictions against realized target_session closing prices (R-19)."""
-    from hsp.models import score_realized_predictions
+    """Verify finalized n+1 closes against prediction_ledger.jsonl without mutating original predictions."""
+    from hsp.models import score_realized_predictions, verify_ledger_chain
 
-    _, _, _, _, _, store, _ = _bootstrap()
+    settings, _, _, base, _, store, _ = _bootstrap()
     try:
-        df = score_realized_predictions(store)
+        reports_dir = base / settings.project.reports_dir
+        ledger_path = reports_dir / "prediction_ledger.jsonl"
+        checks_path = reports_dir / "realized_checks.jsonl"
+        df = score_realized_predictions(store, ledger_path=ledger_path, checks_path=checks_path)
         if df.empty:
             console.print("[yellow]No stored predictions found. Run `hsp predict` first.[/yellow]")
             return
-        scored = df[df["realised_close"].notna()]
-        console.print(f"Scored {len(scored)} / {len(df)} prediction records with realized target closes.")
-        for _, r in scored.head(20).iterrows():
-            console.print(
-                f"  {r['ticker']} target={r['target_session']} pred={r['pred_price']:,.2f} real={r['realised_close']:,.2f} "
-                f"(pred_lr={r['pred_logret']:+.4f} vs real_lr={r['realised_logret']:+.4f})"
+
+        pred_ok, pred_n = verify_ledger_chain(ledger_path)
+        chk_ok, chk_n = verify_ledger_chain(checks_path)
+        scored = df[df["check_status"] == "FINAL_SCORED"]
+        pending = df[df["check_status"] == "PENDING"]
+
+        t = Table(
+            title=(
+                f"n+1 Finalized Close Audit: FINAL_SCORED={len(scored)}/{len(df)}, PENDING={len(pending)} "
+                f"| LedgerChain OK={pred_ok}({pred_n}) ChecksChain OK={chk_ok}({chk_n})"
             )
+        )
+        for col in ("Ticker", "Target", "Status", "Last", "Pred", "Actual", "Err%", "Dir", "80%Band", "90%Band", "PredHash"):
+            t.add_column(col)
+        for _, r in df.iterrows():
+            st = str(r["check_status"])
+            act_str = f"{r['realised_close']:,.2f}" if st == "FINAL_SCORED" and r["realised_close"] is not None else f"PENDING"
+            err_str = f"{r['abs_pct_error']:.2f}%" if st == "FINAL_SCORED" and r["abs_pct_error"] is not None else str(r.get("pending_reason") or "-")
+            dir_str = ("HIT" if r["direction_hit"] else "MISS") if st == "FINAL_SCORED" else "-"
+            b80 = ("IN" if r["in_80_band"] else "OUT") if st == "FINAL_SCORED" else "-"
+            b90 = ("IN" if r["in_90_band"] else "OUT") if st == "FINAL_SCORED" else "-"
+            t.add_row(
+                str(r["ticker"]),
+                str(r["target_session"])[:10],
+                st,
+                f"{r['last_close']:,.2f}",
+                f"{r['pred_price']:,.2f}",
+                act_str,
+                err_str,
+                dir_str,
+                b80,
+                b90,
+                str(r.get("pred_entry_hash") or "")[:10],
+            )
+        console.print(t)
+        console.print(f"Append-only realized checks ledger: {checks_path}")
     finally:
         store.close()
 

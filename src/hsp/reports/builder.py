@@ -12,6 +12,7 @@ import plotly.graph_objects as go
 from jinja2 import Template
 
 from hsp.core.time_utils import now_utc
+from hsp.sentiment.lexicon import stance_to_position, summarize_ticker_positions
 from hsp.storage.duckdb_store import DuckDBStore
 from hsp.universe.registry import UniverseRegistry
 
@@ -70,7 +71,8 @@ _HTML_TEMPLATE = Template(
         <tr>
           <th>Exchange</th><th>Ticker</th><th>Company</th><th>Close</th>
           <th>Social (10d)</th><th>Retail Sentiment</th><th>Direction</th>
-          <th>Inst / News</th><th>S/R Levels</th><th>Stance</th>
+          <th>Post Position</th><th>Signal Position</th>
+          <th>Inst / News</th><th>S/R Levels</th>
           <th>n+1 Forecast (80% Band)</th><th>P(Up)</th>
         </tr>
       </thead>
@@ -84,9 +86,13 @@ _HTML_TEMPLATE = Template(
           <td>{{ r.n_social_mentions }}</td>
           <td>{{ "{:+.3f}".format(r.sentiment_score) if r.sentiment_score is not none else "MISSING" }}</td>
           <td><span class="pill {{ r.dir_css }}">{{ r.direction }}</span></td>
+          <td>
+            <span class="pill {{ r.post_pos_css }}">{{ r.post_position }}</span>
+            {% if r.n_position_posts > 0 %}<br/><span class="note">{{ r.n_long_posts }}L / {{ r.n_short_posts }}S</span>{% endif %}
+          </td>
+          <td><span class="pill {{ r.stance_css }}">{{ r.signal_position }}</span><br/><span class="note">{{ r.position_stance }}</span></td>
           <td>{{ "{:+.3f}".format(r.news_sentiment) if r.news_sentiment is not none else "MISSING" }}</td>
           <td>S: {{ "{:,.2f}".format(r.nearest_support) if r.nearest_support else "N/A" }}<br/>R: {{ "{:,.2f}".format(r.nearest_resistance) if r.nearest_resistance else "N/A" }}</td>
-          <td><span class="pill {{ r.stance_css }}">{{ r.position_stance }}</span></td>
           <td>
             {% if r.pred_price %}
               <b>{{ "{:,.2f}".format(r.pred_price) }}</b> ({{ "{:+.2f}%".format(r.pred_logret_pct) }})<br/>
@@ -99,6 +105,54 @@ _HTML_TEMPLATE = Template(
       </tbody>
     </table>
   </div>
+
+  {% if realized_rows %}
+  <div class="card" style="margin-bottom: 22px;">
+    <h2>n+1 Live Forecast Verification (Append-Only Ledger Check)</h2>
+    <p class="note" style="margin-top: 0;">
+      Strict finalized-close check (requires closing-auction settlement buffer + post-close bar fetch). Original forecasts in <code>prediction_ledger.jsonl</code> are never modified. <b>Caveat:</b> With &le;10 tickers in a single target session, this is an operational audit, not statistical evidence of forecasting skill.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Exchange</th><th>Ticker</th><th>Target Session</th><th>Status</th>
+          <th>Last Close</th><th>Pred Price</th><th>Actual Close</th>
+          <th>Err (%)</th><th>Direction</th><th>80% Band</th><th>90% Band</th><th>Ledger Hash</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in realized_rows %}
+        <tr>
+          <td>{{ c.exchange }}</td>
+          <td><b>{{ c.ticker }}</b></td>
+          <td>{{ c.target_session }}</td>
+          <td><span class="pill {{ 'bull' if c.check_status == 'FINAL_SCORED' else 'neut' }}">{{ c.check_status }}</span>{% if c.pending_reason %}<br/><span class="note">{{ c.pending_reason }}</span>{% endif %}</td>
+          <td>{{ "{:,.2f}".format(c.last_close) }}</td>
+          <td>{{ "{:,.2f}".format(c.pred_price) }}</td>
+          <td>{{ "{:,.2f}".format(c.realised_close) if c.realised_close is not none else "PENDING" }}</td>
+          <td>{{ "{:+.2f} ({:.2f}%)".format(c.price_error, c.abs_pct_error) if c.price_error is not none else "-" }}</td>
+          <td>
+            {% if c.direction_hit is not none %}
+              <span class="pill {{ 'bull' if c.direction_hit else 'bear' }}">{{ "HIT" if c.direction_hit else "MISS" }}</span>
+            {% else %}-{% endif %}
+          </td>
+          <td>
+            {% if c.in_80_band is not none %}
+              <span class="pill {{ 'bull' if c.in_80_band else 'bear' }}">{{ "IN" if c.in_80_band else "OUT" }}</span>
+            {% else %}-{% endif %}
+          </td>
+          <td>
+            {% if c.in_90_band is not none %}
+              <span class="pill {{ 'bull' if c.in_90_band else 'bear' }}">{{ "IN" if c.in_90_band else "OUT" }}</span>
+            {% else %}-{% endif %}
+          </td>
+          <td><code>{{ c.pred_hash_short }}</code></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
 
   <div class="grid">
     <div class="card">
@@ -187,6 +241,9 @@ def build_exchange_rows(
         social_tot = cur.execute(
             "SELECT matched_ticker, COUNT(*) FROM social_posts WHERE NOT is_spam AND is_cluster_rep GROUP BY matched_ticker"
         ).df()
+        social_texts = cur.execute(
+            "SELECT matched_ticker, trim(coalesce(title, '') || ' ' || coalesce(text_clean, '')) AS txt FROM social_posts WHERE NOT is_spam AND is_cluster_rep"
+        ).df()
         sb_df = cur.execute("SELECT * FROM sentiment_buckets ORDER BY session_date DESC").df()
         lv_df = cur.execute("SELECT * FROM levels ORDER BY session_date DESC").df()
         sig_df = cur.execute("SELECT * FROM position_signals ORDER BY session_date DESC").df()
@@ -195,6 +252,10 @@ def build_exchange_rows(
         cur.close()
 
     soc_map = {str(r["matched_ticker"]): int(r.iloc[1]) for _, r in social_tot.iterrows()} if not social_tot.empty else {}
+    pos_map: dict[str, dict[str, Any]] = {}
+    if not social_texts.empty:
+        for tk_key, grp in social_texts.groupby("matched_ticker"):
+            pos_map[str(tk_key)] = summarize_ticker_positions(grp["txt"].astype(str).tolist())
 
     rows: list[dict[str, Any]] = []
     assets = registry.all_assets(exchange)
@@ -224,7 +285,12 @@ def build_exchange_rows(
 
         sig_sub = sig_df[sig_df["ticker"] == tk] if not sig_df.empty else pd.DataFrame()
         stance = str(sig_sub.iloc[0]["stance"]) if not sig_sub.empty else "FLAT"
+        signal_pos = stance_to_position(stance)
         stance_css = "bull" if stance == "LONG_BIAS" else ("bear" if stance == "SHORT_BIAS" else "neut")
+
+        p_info = pos_map.get(tk, {"position": "none", "n_long": 0, "n_short": 0, "n_position_posts": 0})
+        post_pos = str(p_info["position"])
+        post_pos_css = "bull" if post_pos == "long" else ("bear" if post_pos == "short" else ("neut" if post_pos == "mixed" else "miss"))
 
         pr_sub = pred_df[pred_df["ticker"] == tk] if not pred_df.empty else pd.DataFrame()
         pr_row = pr_sub.iloc[0] if not pr_sub.empty and str(pr_sub.iloc[0]["status"]) == "OK" else None
@@ -244,9 +310,15 @@ def build_exchange_rows(
                 "mention_z": mention_z,
                 "direction": direction,
                 "dir_css": dir_css,
+                "post_position": post_pos,
+                "post_pos_css": post_pos_css,
+                "n_long_posts": int(p_info["n_long"]),
+                "n_short_posts": int(p_info["n_short"]),
+                "n_position_posts": int(p_info["n_position_posts"]),
                 "nearest_support": sup,
                 "nearest_resistance": res,
                 "position_stance": stance,
+                "signal_position": signal_pos,
                 "stance_css": stance_css,
                 "pred_price": float(pr_row["pred_price"]) if pr_row is not None else None,
                 "pred_logret_pct": float(pr_row["pred_logret"]) * 100.0 if pr_row is not None else None,
@@ -344,6 +416,74 @@ def _make_charts(rows: list[dict[str, Any]]) -> tuple[str, str, str]:
     )
 
 
+def _load_realized_check_rows(store: DuckDBStore, exchange: Literal["HKEX", "KRX"] | None) -> list[dict[str, Any]]:
+    cur = store.conn.cursor()
+    try:
+        try:
+            chk = cur.execute("SELECT * FROM realized_checks ORDER BY target_session DESC, exchange, ticker").df()
+        except Exception:
+            chk = pd.DataFrame()
+        if chk.empty:
+            preds = cur.execute("SELECT * FROM predictions ORDER BY target_session DESC, exchange, ticker").df()
+            if preds.empty:
+                return []
+            out_pending: list[dict[str, Any]] = []
+            for _, r in preds.iterrows():
+                if exchange is not None and str(r["exchange"]) != exchange:
+                    continue
+                rc = float(r["realised_close"]) if pd.notna(r.get("realised_close")) else None
+                px = float(r["pred_price"])
+                lc = float(r["last_close"])
+                lr = float(r["pred_logret"])
+                rlr = float(r["realised_logret"]) if pd.notna(r.get("realised_logret")) else None
+                out_pending.append(
+                    {
+                        "exchange": str(r["exchange"]),
+                        "ticker": str(r["ticker"]),
+                        "target_session": str(pd.Timestamp(r["target_session"]).date()),
+                        "check_status": "FINAL_SCORED" if rc is not None else "PENDING",
+                        "pending_reason": None if rc is not None else "RUN_HSP_SCORE",
+                        "last_close": lc,
+                        "pred_price": px,
+                        "realised_close": rc,
+                        "price_error": (rc - px) if rc is not None else None,
+                        "abs_pct_error": (abs(rc - px) / rc * 100.0) if (rc is not None and rc > 0) else None,
+                        "direction_hit": bool((lr >= 0 and rlr >= 0) or (lr < 0 and rlr < 0)) if rlr is not None else None,
+                        "in_80_band": bool(float(r["lo_80"]) <= rc <= float(r["hi_80"])) if rc is not None else None,
+                        "in_90_band": bool(float(r["lo_90"]) <= rc <= float(r["hi_90"])) if rc is not None else None,
+                        "pred_hash_short": str(r["pred_id"])[:10],
+                    }
+                )
+            return out_pending
+    finally:
+        cur.close()
+
+    rows: list[dict[str, Any]] = []
+    for _, r in chk.iterrows():
+        if exchange is not None and str(r["exchange"]) != exchange:
+            continue
+        rc = float(r["realised_close"]) if pd.notna(r.get("realised_close")) else None
+        rows.append(
+            {
+                "exchange": str(r["exchange"]),
+                "ticker": str(r["ticker"]),
+                "target_session": str(pd.Timestamp(r["target_session"]).date()),
+                "check_status": str(r["check_status"]),
+                "pending_reason": str(r["pending_reason"]) if pd.notna(r.get("pending_reason")) else None,
+                "last_close": float(r["last_close"]),
+                "pred_price": float(r["pred_price"]),
+                "realised_close": rc,
+                "price_error": float(r["price_error"]) if pd.notna(r.get("price_error")) else None,
+                "abs_pct_error": float(r["abs_pct_error"]) if pd.notna(r.get("abs_pct_error")) else None,
+                "direction_hit": bool(r["direction_hit"]) if pd.notna(r.get("direction_hit")) else None,
+                "in_80_band": bool(r["in_80_band"]) if pd.notna(r.get("in_80_band")) else None,
+                "in_90_band": bool(r["in_90_band"]) if pd.notna(r.get("in_90_band")) else None,
+                "pred_hash_short": str(r.get("pred_entry_hash") or r["pred_id"])[:12],
+            }
+        )
+    return rows
+
+
 def generate_visual_reports(
     store: DuckDBStore,
     registry: UniverseRegistry,
@@ -372,11 +512,13 @@ def generate_visual_reports(
     for scope in ("HKEX", "KRX", "ALL"):
         ex_filter: Literal["HKEX", "KRX"] | None = None if scope == "ALL" else scope  # type: ignore[assignment]
         rows = build_exchange_rows(store, registry, exchange=ex_filter)
+        realized_rows = _load_realized_check_rows(store, ex_filter)
         c1, c2, c3 = _make_charts(rows)
         html = _HTML_TEMPLATE.render(
             title=f"HengSeng Sentiment Agent — {scope} Visual Report",
             scope_label=scope,
             rows=rows,
+            realized_rows=realized_rows,
             chart_mentions_html=c1,
             chart_divergence_html=c2,
             chart_forecast_html=c3,

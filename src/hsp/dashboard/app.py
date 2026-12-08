@@ -41,6 +41,16 @@ def main() -> None:
         st.subheader("Ticker Snapshot, Support/Resistance & n+1 Conformal Forecasts")
         st.dataframe(summary_df, use_container_width=True)
 
+        try:
+            rc_df = conn.execute("SELECT * FROM realized_checks ORDER BY target_session DESC, exchange, ticker").df()
+        except Exception:
+            rc_df = pd.DataFrame()
+        if not rc_df.empty:
+            st.subheader("n+1 Live Verification (Finalized Close Audit)")
+            if exchange != "ALL":
+                rc_df = rc_df[rc_df["exchange"] == exchange]
+            st.dataframe(rc_df, use_container_width=True)
+
         sb_df = conn.execute("SELECT * FROM sentiment_buckets ORDER BY session_date DESC, ticker").df()
         st.subheader("Bayesian-Shrunk Sentiment Buckets (Retail vs Institutional/News)")
         if not sb_df.empty:

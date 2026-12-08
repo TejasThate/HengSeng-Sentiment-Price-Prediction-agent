@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HengSeng Sentiment Agent — ALL Visual Report</title>
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <style>
+    :root {
+      --bg: #0f172a; --card: #1e293b; --border: #334155;
+      --text: #f1f5f9; --muted: #94a3b8;
+      --bull: #10b981; --bear: #ef4444; --flat: #f59e0b; --accent: #38bdf8;
+    }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    .wrap { max-width: 1280px; margin: 0 auto; padding: 24px; }
+    .banner-real { background: #064e3b; border: 1px solid #10b981; color: #d1fae5; padding: 10px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 13px; }
+    .banner-mock { background: #7f1d1d; border: 2px solid #ef4444; color: #fee2e2; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-weight: 600; }
+    header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 22px; }
+    h1 { margin: 0; font-size: 24px; color: #fff; }
+    .meta { color: var(--muted); font-size: 13px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+    .card h2 { margin: 0 0 12px 0; font-size: 16px; color: var(--accent); }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 600; font-size: 11px; }
+    .bull { background: rgba(16,185,129,0.18); color: #34d399; }
+    .bear { background: rgba(239,68,68,0.18); color: #f87171; }
+    .neut { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .miss { background: rgba(148,163,184,0.18); color: #cbd5e1; }
+    .note { color: var(--muted); font-size: 12px; line-height: 1.5; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  
+  <div class="banner-real">Verified Provenance: All prices, social discussions, and news sourced via official Apify + Exa actors (real, historical). Backend: <b>hf_hybrid</b> | Generated: 2026-12-08 13:44 UTC</div>
+  
+
+  <header>
+    <h1>HengSeng Sentiment Agent — ALL Visual Report</h1>
+    <div class="meta">Sorted by Social Mentions &rarr; Shrunk Sentiment Score &rarr; Direction</div>
+  </header>
+
+  <div class="card" style="margin-bottom: 22px;">
+    <h2>Ranked Ticker Summary (ALL)</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Exchange</th><th>Ticker</th><th>Company</th><th>Close</th>
+          <th>Social (10d)</th><th>Retail Sentiment</th><th>Direction</th>
+          <th>Post Position</th><th>Signal Position</th>
+          <th>Inst / News</th><th>S/R Levels</th>
+          <th>n+1 Forecast (80% Band)</th><th>P(Up)</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td>KRX</td>
+          <td><b>005380.KS</b></td>
+          <td>Hyundai Motor</td>
+          <td>268,000.00 KRW</td>
+          <td>198</td>
+          <td>+0.012</td>
+          <td><span class="pill neut">NEUTRAL</span></td>
+          <td>
+            <span class="pill bull">long</span>
+            <br/><span class="note">27L / 13S</span>
+          </td>
+          <td><span class="pill neut">none</span><br/><span class="note">FLAT</span></td>
+          <td>+0.108</td>
+          <td>S: 267,500.00<br/>R: 308,750.00</td>
+          <td>
+            
+              <b>267,586.50</b> (-0.15%)<br/>
+              <span class="note">[255,864.52 .. 279,845.50]</span>
+            
+          </td>
+          <td>48.2%</td>
+        </tr>
+        
+        <tr>
+          <td>KRX</td>
+          <td><b>035420.KS</b></td>
+          <td>NAVER Corporation</td>
+          <td>161,300.00 KRW</td>
+          <td>194</td>
+          <td>-0.060</td>
+          <td><span class="pill neut">NEUTRAL</span></td>
+          <td>
+            <span class="pill bull">long</span>
+            <br/><span class="note">12L / 3S</span>
+          </td>
+          <td><span class="pill bear">short</span><br/><span class="note">SHORT_BIAS</span></td>
+          <td>+0.081</td>
+          <td>S: 151,700.00<br/>R: 185,950.00</td>
+          <td>
+            
+              <b>159,572.15</b> (-1.08%)<br/>
+              <span class="note">[153,177.41 .. 166,233.85]</span>
+            
+          </td>
+          <td>37.6%</td>
+        </tr>
+        
+        <tr>
+          <td>KRX</td>
+          <td><b>035720.KS</b></td>
+          <td>Kakao Corporation</td>
+          <td>30,850.00 KRW</td>
+          <td>189</td>
+          <td>+0.099</td>
+          <td><span class="pill bull">BULLISH</span></td>
+          <td>
+            <span class="pill bull">long</span>
+            <br/><span class="note">8L / 7S</span>
+          </td>
+          <td><span class="pill neut">none</span><br/><span class="note">FLAT</span></td>
+          <td>+0.055</td>
+          <td>S: 30,250.00<br/>R: 32,400.00</td>
+          <td>
+            
+              <b>30,896.47</b> (+0.15%)<br/>
+              <span class="note">[29,829.83 .. 32,001.26]</span>
+            
+          </td>
+          <td>52.0%</td>
+        </tr>
+        
+        <tr>
+          <td>KRX</td>
+          <td><b>005930.KS</b></td>
+          <td>Samsung Electronics</td>
+          <td>185,500.00 KRW</td>
+          <td>144</td>
+          <td>-0.084</td>
+          <td><span class="pill bear">BEARISH</span></td>
+          <td>
+            <span class="pill bull">long</span>
+            <br/><span class="note">11L / 0S</span>
+          </td>
+          <td><span class="pill bear">short</span><br/><span class="note">SHORT_BIAS</span></td>
+          <td>+0.075</td>
+          <td>S: 179,200.00<br/>R: 213,166.67</td>
+          <td>
+            
+              <b>184,714.40</b> (-0.42%)<br/>
+              <span class="note">[175,640.85 .. 194,256.69]</span>
+            
+          </td>
+          <td>46.0%</td>
+        </tr>
+        
+        <tr>
+          <td>KRX</td>
+          <td><b>000660.KS</b></td>
+          <td>SK Hynix</td>
+          <td>1,234,000.00 KRW</td>
+          <td>116</td>
+          <td>-0.080</td>
+          <td><span class="pill bear">BEARISH</span></td>
+          <td>
+            <span class="pill bull">long</span>
+            <br/><span class="note">9L / 4S</span>
+          </td>
+          <td><span class="pill neut">none</span><br/><span class="note">FLAT</span></td>
+          <td>+0.079</td>
+          <td>S: 1,171,000.00<br/>R: 1,323,000.00</td>
+          <td>
+            
+              <b>1,227,684.07</b> (-0.51%)<br/>
+              <span class="note">[1,135,551.71 .. 1,327,291.53]</span>
+            
+          </td>
+          <td>46.9%</td>
+        </tr>
+        
+        <tr>
+          <td>HKEX</td>
+          <td><b>9988.HK</b></td>
+          <td>Alibaba Group</td>
+          <td>84.55 HKD</td>
+          <td>33</td>
+          <td>+0.014</td>
+          <td><span class="pill neut">NEUTRAL</span></td>
+          <td>
+            <span class="pill bull">long</span>
+            <br/><span class="note">2L / 1S</span>
+          </td>
+          <td><span class="pill bear">short</span><br/><span class="note">SHORT_BIAS</span></td>
+          <td>-0.052</td>
+          <td>S: 80.20<br/>R: 89.30</td>
+          <td>
+            
+              <b>84.45</b> (-0.12%)<br/>
+              <span class="note">[81.25 .. 87.77]</span>
+            
+          </td>
+          <td>48.5%</td>
+        </tr>
+        
+        <tr>
+          <td>HKEX</td>
+          <td><b>1211.HK</b></td>
+          <td>BYD Company</td>
+          <td>56.45 HKD</td>
+          <td>26</td>
+          <td>-0.002</td>
+          <td><span class="pill neut">NEUTRAL</span></td>
+          <td>
+            <span class="pill miss">none</span>
+            
+          </td>
+          <td><span class="pill bear">short</span><br/><span class="note">SHORT_BIAS</span></td>
+          <td>-0.122</td>
+          <td>S: N/A<br/>R: 60.00</td>
+          <td>
+            
+              <b>56.30</b> (-0.26%)<br/>
+              <span class="note">[54.19 .. 58.49]</span>
+            
+          </td>
+          <td>46.4%</td>
+        </tr>
+        
+        <tr>
+          <td>HKEX</td>
+          <td><b>0700.HK</b></td>
+          <td>Tencent Holdings</td>
+          <td>339.20 HKD</td>
+          <td>5</td>
+          <td>+0.124</td>
+          <td><span class="pill bull">BULLISH</span></td>
+          <td>
+            <span class="pill miss">none</span>
+            
+          </td>
+          <td><span class="pill neut">none</span><br/><span class="note">FLAT</span></td>
+          <td>-0.018</td>
+          <td>S: 336.00<br/>R: 359.80</td>
+          <td>
+            
+              <b>338.89</b> (-0.09%)<br/>
+              <span class="note">[328.62 .. 349.49]</span>
+            
+          </td>
+          <td>48.5%</td>
+        </tr>
+        
+        <tr>
+          <td>HKEX</td>
+          <td><b>3690.HK</b></td>
+          <td>Meituan</td>
+          <td>66.05 HKD</td>
+          <td>4</td>
+          <td>+0.167</td>
+          <td><span class="pill bull">BULLISH</span></td>
+          <td>
+            <span class="pill miss">none</span>
+            
+          </td>
+          <td><span class="pill neut">none</span><br/><span class="note">FLAT</span></td>
+          <td>+0.127</td>
+          <td>S: 63.65<br/>R: 69.90</td>
+          <td>
+            
+              <b>66.02</b> (-0.05%)<br/>
+              <span class="note">[63.23 .. 68.93]</span>
+            
+          </td>
+          <td>49.5%</td>
+        </tr>
+        
+        <tr>
+          <td>HKEX</td>
+          <td><b>1810.HK</b></td>
+          <td>Xiaomi Corporation</td>
+          <td>24.20 HKD</td>
+          <td>1</td>
+          <td>MISSING</td>
+          <td><span class="pill miss">INSUFFICIENT_SOCIAL</span></td>
+          <td>
+            <span class="pill miss">none</span>
+            
+          </td>
+          <td><span class="pill neut">none</span><br/><span class="note">FLAT</span></td>
+          <td>-0.175</td>
+          <td>S: 23.58<br/>R: 28.07</td>
+          <td>
+            
+              <b>24.24</b> (+0.15%)<br/>
+              <span class="note">[23.15 .. 25.38]</span>
+            
+          </td>
+          <td>51.7%</td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+
+  
+  <div class="card" style="margin-bottom: 22px;">
+    <h2>n+1 Live Forecast Verification (Append-Only Ledger Check)</h2>
+    <p class="note" style="margin-top: 0;">
+      Strict finalized-close check (requires closing-auction settlement buffer + post-close bar fetch). Original forecasts in <code>prediction_ledger.jsonl</code> are never modified. <b>Caveat:</b> With &le;10 tickers in a single target session, this is an operational audit, not statistical evidence of forecasting skill.
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Exchange</th><th>Ticker</th><th>Target Session</th><th>Status</th>
+          <th>Last Close</th><th>Pred Price</th><th>Actual Close</th>
+          <th>Err (%)</th><th>Direction</th><th>80% Band</th><th>90% Band</th><th>Ledger Hash</th>
+        </tr>
+      </thead>
+      <tbody>
+        
+        <tr>
+          <td>HKEX</td>
+          <td><b>0700.HK</b></td>
+          <td>2026-12-08</td>
+          <td><span class="pill neut">PENDING</span><br/><span class="note">NO_BAR_YET</span></td>
+          <td>339.20</td>
+          <td>338.89</td>
+          <td>PENDING</td>
+          <td>-</td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td><code>aa9fbd003d0b</code></td>
+        </tr>
+        
+        <tr>
+          <td>HKEX</td>
+          <td><b>1211.HK</b></td>
+          <td>2026-12-08</td>
+          <td><span class="pill neut">PENDING</span><br/><span class="note">NO_BAR_YET</span></td>
+          <td>56.45</td>
+          <td>56.30</td>
+          <td>PENDING</td>
+          <td>-</td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td><code>77e75c5cd96d</code></td>
+        </tr>
+        
+        <tr>
+          <td>HKEX</td>
+          <td><b>1810.HK</b></td>
+          <td>2026-12-08</td>
+          <td><span class="pill neut">PENDING</span><br/><span class="note">NO_BAR_YET</span></td>
+          <td>24.20</td>
+          <td>24.24</td>
+          <td>PENDING</td>
+          <td>-</td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td><code>7e7b3bb21dc6</code></td>
+        </tr>
+        
+        <tr>
+          <td>HKEX</td>
+          <td><b>3690.HK</b></td>
+          <td>2026-12-08</td>
+          <td><span class="pill neut">PENDING</span><br/><span class="note">NO_BAR_YET</span></td>
+          <td>66.05</td>
+          <td>66.02</td>
+          <td>PENDING</td>
+          <td>-</td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td><code>a65f3e032e66</code></td>
+        </tr>
+        
+        <tr>
+          <td>HKEX</td>
+          <td><b>9988.HK</b></td>
+          <td>2026-12-08</td>
+          <td><span class="pill neut">PENDING</span><br/><span class="note">NO_BAR_YET</span></td>
+          <td>84.55</td>
+          <td>84.45</td>
+          <td>PENDING</td>
+          <td>-</td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td><code>47a6c643d0f7</code></td>
+        </tr>
+        
+        <tr>
+          <td>KRX</td>
+          <td><b>000660.KS</b></td>
+          <td>2026-12-08</td>
+          <td><span class="pill neut">PENDING</span><br/><span class="note">NO_BAR_YET</span></td>
+          <td>1,234,000.00</td>
+          <td>1,227,684.07</td>
+          <td>PENDING</td>
+          <td>-</td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td><code>dfe1dd0abc23</code></td>
+        </tr>
+        
+        <tr>
+          <td>KRX</td>
+          <td><b>005380.KS</b></td>
+          <td>2026-12-08</td>
+          <td><span class="pill neut">PENDING</span><br/><span class="note">NO_BAR_YET</span></td>
+          <td>268,000.00</td>
+          <td>267,586.50</td>
+          <td>PENDING</td>
+          <td>-</td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td><code>525fa7bdbb21</code></td>
+        </tr>
+        
+        <tr>
+          <td>KRX</td>
+          <td><b>005930.KS</b></td>
+          <td>2026-12-08</td>
+          <td><span class="pill neut">PENDING</span><br/><span class="note">NO_BAR_YET</span></td>
+          <td>185,500.00</td>
+          <td>184,714.40</td>
+          <td>PENDING</td>
+          <td>-</td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td><code>96f8d9fb0db8</code></td>
+        </tr>
+        
+        <tr>
+          <td>KRX</td>
+          <td><b>035420.KS</b></td>
+          <td>2026-12-08</td>
+          <td><span class="pill neut">PENDING</span><br/><span class="note">NO_BAR_YET</span></td>
+          <td>161,300.00</td>
+          <td>159,572.15</td>
+          <td>PENDING</td>
+          <td>-</td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td><code>e2201c54c659</code></td>
+        </tr>
+        
+        <tr>
+          <td>KRX</td>
+          <td><b>035720.KS</b></td>
+          <td>2026-12-08</td>
+          <td><span class="pill neut">PENDING</span><br/><span class="note">NO_BAR_YET</span></td>
+          <td>30,850.00</td>
+          <td>30,896.47</td>
+          <td>PENDING</td>
+          <td>-</td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td>
+            -
+          </td>
+          <td><code>669d2aa3879b</code></td>
+        </tr>
+        
+      </tbody>
+    </table>
+  </div>
+  
+
+  <div class="grid">
+    <div class="card">
+      <h2>Social Mentions & Shrunk Sentiment</h2>
+      <div id="chart-mentions"><div style="height:300px; width:100%;">                            <div id="dbd61e17-bb47-4ccc-ad5b-a06aef2159a7" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("dbd61e17-bb47-4ccc-ad5b-a06aef2159a7")) {                    Plotly.newPlot(                        "dbd61e17-bb47-4ccc-ad5b-a06aef2159a7",                        [{"marker":{"color":["#94a3b8","#ef4444","#10b981","#ef4444","#ef4444","#94a3b8","#94a3b8","#10b981","#10b981","#94a3b8"]},"orientation":"h","text":["198 posts | s=+0.012","194 posts | s=-0.060","189 posts | s=+0.099","144 posts | s=-0.084","116 posts | s=-0.080","33 posts | s=+0.014","26 posts | s=-0.002","5 posts | s=+0.124","4 posts | s=+0.167","1 posts | MISSING"],"textposition":"auto","x":[198,194,189,144,116,33,26,5,4,1],"y":["005380.KS","035420.KS","035720.KS","005930.KS","000660.KS","9988.HK","1211.HK","0700.HK","3690.HK","1810.HK"],"type":"bar"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"margin":{"l":80,"r":20,"t":20,"b":40},"yaxis":{"autorange":"reversed"},"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","height":300,"xaxis":{"title":{"text":"Valid Social Mentions (10d)"}}},                        {"responsive": true}                    )                };            </script>        </div></div>
+    </div>
+    <div class="card">
+      <h2>Retail Sentiment vs Institutional / Exa News</h2>
+      <div id="chart-div"><div style="height:300px; width:100%;">                            <div id="e58cdde6-063f-418e-a5f2-38712e3667c1" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("e58cdde6-063f-418e-a5f2-38712e3667c1")) {                    Plotly.newPlot(                        "e58cdde6-063f-418e-a5f2-38712e3667c1",                        [{"marker":{"color":"#38bdf8"},"name":"Retail Social","x":["005380.KS","035420.KS","035720.KS","005930.KS","000660.KS","9988.HK","1211.HK","0700.HK","3690.HK","1810.HK"],"y":[0.0123,-0.0603,0.099,-0.0838,-0.0804,0.0141,-0.0017,0.1244,0.1666,0.0],"type":"bar"},{"marker":{"color":"#f59e0b"},"name":"Inst Telegram \u002f Exa News","x":["005380.KS","035420.KS","035720.KS","005930.KS","000660.KS","9988.HK","1211.HK","0700.HK","3690.HK","1810.HK"],"y":[0.10801000000000001,0.08071249999999999,0.054914285714285714,0.07547,0.07857499999999999,-0.0518,-0.12173999999999999,-0.017842857142857157,0.12696000000000002,-0.17548333333333332],"type":"bar"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"margin":{"l":40,"r":20,"t":20,"b":40},"barmode":"group","paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","height":300,"yaxis":{"title":{"text":"Shrunk Sentiment [-1, +1]"}}},                        {"responsive": true}                    )                };            </script>        </div></div>
+    </div>
+    <div class="card">
+      <h2>n+1 Price Return Forecast & Conformal 80% Intervals</h2>
+      <div id="chart-fc"><div style="height:300px; width:100%;">                            <div id="d2fbc12c-91ee-42a7-bb32-51b7c2145565" class="plotly-graph-div" style="height:100%; width:100%;"></div>            <script>                window.PLOTLYENV=window.PLOTLYENV || {};                                if (document.getElementById("d2fbc12c-91ee-42a7-bb32-51b7c2145565")) {                    Plotly.newPlot(                        "d2fbc12c-91ee-42a7-bb32-51b7c2145565",                        [{"marker":{"color":["#ef4444","#ef4444","#10b981","#ef4444","#ef4444","#ef4444","#ef4444","#ef4444","#ef4444","#10b981"]},"text":["-0.15%","-1.08%","+0.15%","-0.42%","-0.51%","-0.12%","-0.26%","-0.09%","-0.05%","+0.15%"],"textposition":"outside","x":["005380.KS","035420.KS","035720.KS","005930.KS","000660.KS","9988.HK","1211.HK","0700.HK","3690.HK","1810.HK"],"y":[-0.1544,-1.077,0.1505,-0.42440000000000005,-0.5131,-0.11720000000000001,-0.2643,-0.0902,-0.0475,0.1531],"type":"bar"}],                        {"template":{"data":{"barpolar":[{"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"barpolar"}],"bar":[{"error_x":{"color":"#f2f5fa"},"error_y":{"color":"#f2f5fa"},"marker":{"line":{"color":"rgb(17,17,17)","width":0.5},"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"bar"}],"carpet":[{"aaxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"baxis":{"endlinecolor":"#A2B1C6","gridcolor":"#506784","linecolor":"#506784","minorgridcolor":"#506784","startlinecolor":"#A2B1C6"},"type":"carpet"}],"choropleth":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"choropleth"}],"contourcarpet":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"contourcarpet"}],"contour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"contour"}],"heatmap":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"heatmap"}],"histogram2dcontour":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2dcontour"}],"histogram2d":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"histogram2d"}],"histogram":[{"marker":{"pattern":{"fillmode":"overlay","size":10,"solidity":0.2}},"type":"histogram"}],"mesh3d":[{"colorbar":{"outlinewidth":0,"ticks":""},"type":"mesh3d"}],"parcoords":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"parcoords"}],"pie":[{"automargin":true,"type":"pie"}],"scatter3d":[{"line":{"colorbar":{"outlinewidth":0,"ticks":""}},"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatter3d"}],"scattercarpet":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattercarpet"}],"scattergeo":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattergeo"}],"scattergl":[{"marker":{"line":{"color":"#283442"}},"type":"scattergl"}],"scattermap":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scattermap"}],"scatterpolargl":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolargl"}],"scatterpolar":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterpolar"}],"scatter":[{"marker":{"line":{"color":"#283442"}},"type":"scatter"}],"scatterternary":[{"marker":{"colorbar":{"outlinewidth":0,"ticks":""}},"type":"scatterternary"}],"surface":[{"colorbar":{"outlinewidth":0,"ticks":""},"colorscale":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"type":"surface"}],"table":[{"cells":{"fill":{"color":"#506784"},"line":{"color":"rgb(17,17,17)"}},"header":{"fill":{"color":"#2a3f5f"},"line":{"color":"rgb(17,17,17)"}},"type":"table"}]},"layout":{"annotationdefaults":{"arrowcolor":"#f2f5fa","arrowhead":0,"arrowwidth":1},"autotypenumbers":"strict","coloraxis":{"colorbar":{"outlinewidth":0,"ticks":""}},"colorscale":{"diverging":[[0,"#8e0152"],[0.1,"#c51b7d"],[0.2,"#de77ae"],[0.3,"#f1b6da"],[0.4,"#fde0ef"],[0.5,"#f7f7f7"],[0.6,"#e6f5d0"],[0.7,"#b8e186"],[0.8,"#7fbc41"],[0.9,"#4d9221"],[1,"#276419"]],"sequential":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]],"sequentialminus":[[0.0,"#0d0887"],[0.1111111111111111,"#46039f"],[0.2222222222222222,"#7201a8"],[0.3333333333333333,"#9c179e"],[0.4444444444444444,"#bd3786"],[0.5555555555555556,"#d8576b"],[0.6666666666666666,"#ed7953"],[0.7777777777777778,"#fb9f3a"],[0.8888888888888888,"#fdca26"],[1.0,"#f0f921"]]},"colorway":["#636efa","#EF553B","#00cc96","#ab63fa","#FFA15A","#19d3f3","#FF6692","#B6E880","#FF97FF","#FECB52"],"font":{"color":"#f2f5fa"},"geo":{"bgcolor":"rgb(17,17,17)","lakecolor":"rgb(17,17,17)","landcolor":"rgb(17,17,17)","showlakes":true,"showland":true,"subunitcolor":"#506784"},"hoverlabel":{"align":"left"},"hovermode":"closest","paper_bgcolor":"rgb(17,17,17)","plot_bgcolor":"rgb(17,17,17)","polar":{"angularaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","radialaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"scene":{"xaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"yaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"},"zaxis":{"backgroundcolor":"rgb(17,17,17)","gridcolor":"#506784","gridwidth":2,"linecolor":"#506784","showbackground":true,"ticks":"","zerolinecolor":"#C8D4E3"}},"shapedefaults":{"line":{"color":"#f2f5fa"}},"sliderdefaults":{"bgcolor":"#C8D4E3","bordercolor":"rgb(17,17,17)","borderwidth":1,"tickwidth":0},"ternary":{"aaxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"baxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""},"bgcolor":"rgb(17,17,17)","caxis":{"gridcolor":"#506784","linecolor":"#506784","ticks":""}},"title":{"x":0.05},"updatemenudefaults":{"bgcolor":"#506784","borderwidth":0},"xaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2},"yaxis":{"automargin":true,"gridcolor":"#283442","linecolor":"#506784","ticks":"","title":{"standoff":15},"zerolinecolor":"#283442","zerolinewidth":2}}},"margin":{"l":40,"r":20,"t":20,"b":40},"paper_bgcolor":"rgba(0,0,0,0)","plot_bgcolor":"rgba(0,0,0,0)","height":300,"yaxis":{"title":{"text":"Predicted Next-Session Return (%)"}}},                        {"responsive": true}                    )                };            </script>        </div></div>
+    </div>
+    <div class="card">
+      <h2>Model Out-of-Sample Walk-Forward & Ablation</h2>
+      
+      <table>
+        <thead><tr><th>Model</th><th>RMSE</th><th>R2_OS</th><th>Dir Acc</th><th>DM vs Zero (p)</th></tr></thead>
+        <tbody>
+          
+          <tr>
+            <td><b>ZeroReturn</b></td>
+            <td>0.02866</td>
+            <td>+0.0000</td>
+            <td>0.0%</td>
+            <td>+0.00 (1.000)</td>
+          </tr>
+          
+          <tr>
+            <td><b>HistoricalMean</b></td>
+            <td>0.02868</td>
+            <td>-0.0015</td>
+            <td>50.3%</td>
+            <td>-1.84 (0.066)</td>
+          </tr>
+          
+          <tr>
+            <td><b>AR1</b></td>
+            <td>0.02870</td>
+            <td>-0.0031</td>
+            <td>50.9%</td>
+            <td>-2.02 (0.044)</td>
+          </tr>
+          
+          <tr>
+            <td><b>PriceCore_RandomForest</b></td>
+            <td>0.02873</td>
+            <td>-0.0048</td>
+            <td>50.8%</td>
+            <td>-1.04 (0.299)</td>
+          </tr>
+          
+          <tr>
+            <td><b>PriceCore_Ridge</b></td>
+            <td>0.02877</td>
+            <td>-0.0078</td>
+            <td>50.7%</td>
+            <td>-2.48 (0.013)</td>
+          </tr>
+          
+          <tr>
+            <td><b>PriceCore_ElasticNet</b></td>
+            <td>0.02878</td>
+            <td>-0.0086</td>
+            <td>50.1%</td>
+            <td>-3.23 (0.001)</td>
+          </tr>
+          
+          <tr>
+            <td><b>PriceCore_HistGB</b></td>
+            <td>0.02888</td>
+            <td>-0.0156</td>
+            <td>50.4%</td>
+            <td>-2.79 (0.005)</td>
+          </tr>
+          
+          <tr>
+            <td><b>EWMADrift</b></td>
+            <td>0.02912</td>
+            <td>-0.0324</td>
+            <td>51.1%</td>
+            <td>-5.20 (0.000)</td>
+          </tr>
+          
+        </tbody>
+      </table>
+      
+      
+      <h2 style="margin-top: 16px;">10d Sentiment Overlay Ablation (n=44)</h2>
+      <table>
+        <thead><tr><th>Variant</th><th>RMSE</th><th>R2_OS</th><th>Dir Acc</th><th>DM vs PriceOnly</th></tr></thead>
+        <tbody>
+          
+          <tr>
+            <td><b>PriceOnly</b></td>
+            <td>0.02426</td>
+            <td>-0.0290</td>
+            <td>45.5%</td>
+            <td>+0.00 (p=1.000)</td>
+          </tr>
+          
+          <tr>
+            <td><b>PlusSocial</b></td>
+            <td>0.02416</td>
+            <td>-0.0205</td>
+            <td>50.0%</td>
+            <td>+0.36 (p=0.721)</td>
+          </tr>
+          
+          <tr>
+            <td><b>PlusNews</b></td>
+            <td>0.02478</td>
+            <td>-0.0734</td>
+            <td>47.7%</td>
+            <td>-0.94 (p=0.351)</td>
+          </tr>
+          
+          <tr>
+            <td><b>PlusBoth</b></td>
+            <td>0.02435</td>
+            <td>-0.0360</td>
+            <td>47.7%</td>
+            <td>-0.25 (p=0.806)</td>
+          </tr>
+          
+        </tbody>
+      </table>
+      
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Methodology, Creativity & Known Data Caveats</h2>
+    <p class="note">
+      1. <b>Strict Retail vs Institutional Separation:</b> HKEX Telegram channels (<code>@clsvip</code>, <code>@bloombergzh</code>) are institutional research/news feeds and are shown under <i>Inst / News</i>, never mislabeled as retail sentiment.<br/>
+      2. <b>No Neutral Imputation:</b> Tickers with zero valid retail posts in recent sessions report <code>MISSING / INSUFFICIENT_SOCIAL</code> rather than fabricating <code>0.0</code>.<br/>
+      3. <b>Data Limits:</b> Naver Stock Discussion actor supports newest-first caps without cursor pagination; LIHKG activity favors HKEX megathreads over standalone tickers; engagement counts lack historical scrape snapshots.<br/>
+      4. <b>Conformal & Empirical Bayes:</b> Single-post HKEX sentiment is shrunk toward neutral prior (tau=5.0) via Kish effective sample size, and return forecasts carry rolling split-conformal 80%/90% uncertainty bands.
+    </p>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,12 @@
+exchange,handle,name,category,accessible,sample_posts,recent_10d_posts,ticker_matches,distinct_tickers,matched_tickers,discussion_posts,news_posts,spam_posts,news_to_discussion_ratio,forward_ratio,timestamps_ok,views_ok,subscribers,score_ticker_relevance,score_investor_discussion,score_posting_frequency,score_original_content,score_engagement_quality,score_historical_availability,total_score_100,verdict
+HKEX,clsvip,Cailian Press VIP Research (财联社VIP文章分享),research_news,True,154,154,4,3,0700.HK|1810.HK|9988.HK,91,58,5,0.64,0.045,True,True,41213,8.4,19.1,15.0,13.8,8.5,5.0,69.8,VETTED
+HKEX,bloombergzh,Bloomberg Chinese Stocks (彭博中文 股票财经新闻),news,True,125,114,2,2,1211.HK|3690.HK,34,89,2,2.62,0.008,True,True,12796,5.5,8.5,15.0,14.6,6.2,4.8,54.6,VETTED
+HKEX,jin10news,Jin10 Flash News (金十数据 闪电资讯),low_signal,True,15,0,0,0,,9,6,0,0.67,0.0,True,True,5256,0.0,16.3,0.0,15.0,6.0,2.5,39.8,LOW_SIGNAL
+HKEX,china300trade,HK & US Stock Discussion Group (港美股票交流群),incompatible,False,0,0,0,0,,0,0,0,0.0,0.0,False,False,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,INCOMPATIBLE
+HKEX,RkMO7Fg9LPZeBAeFdB2wfA,港股交流GP (Invite Link),incompatible,False,0,0,0,0,,0,0,0,0.0,0.0,False,False,,0.0,0.0,0.0,0.0,0.0,0.0,0.0,INCOMPATIBLE
+KRX,growthresearch,Growth Research (그로쓰리서치),discussion_research,True,75,75,43,4,000660.KS|005380.KS|005930.KS|035420.KS,59,2,14,0.03,0.293,True,True,40010,27.6,24.0,15.0,7.8,10.0,5.0,89.4,VETTED
+KRX,ym_research,YM Research (YM리서치),discussion_research,True,22,21,6,3,005380.KS|005930.KS|035420.KS,17,3,2,0.18,0.136,True,True,39705,19.5,24.0,15.0,11.6,10.0,4.9,85.0,VETTED
+KRX,FastStockNews,FastStockNews (주식 급등일보),news,True,79,79,16,4,000660.KS|005380.KS|005930.KS|035420.KS,55,24,0,0.44,0.215,True,True,128952,18.7,18.6,15.0,11.8,10.0,5.0,79.1,VETTED
+KRX,yeouidostory2,Yeouido Story Ver2.0 (여의도스토리),mixed_analysis_news,True,76,76,9,4,000660.KS|005380.KS|005930.KS|035420.KS,35,41,0,1.17,0.0,True,True,57712,14.9,17.0,15.0,15.0,8.5,5.0,75.4,VETTED
+KRX,corevalue,Value Investment Club (가치투자클럽),mixed_analysis_news,True,80,80,21,4,000660.KS|005380.KS|005930.KS|035420.KS,34,40,6,1.18,0.325,True,True,66981,21.4,16.1,15.0,9.0,10.0,5.0,76.5,LOW_SIGNAL
+KRX,yeouido_lab,Yeouido Lab,low_signal,True,15,15,0,0,,5,6,4,1.2,0.867,True,True,43425,0.0,9.9,15.0,0.0,6.0,5.0,35.9,LOW_SIGNAL

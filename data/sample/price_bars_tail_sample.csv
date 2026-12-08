@@ -1,0 +1,601 @@
+exchange,ticker,asset_name,bar_interval,ts_utc,session_date,open,high,low,close,adj_close,volume,currency,source,data_origin
+HKEX,0700.HK,Tencent Holdings,1d,2026-09-09 13:30:00+05:30,2026-09-09,436.2,438.4,432.8,434.0,434.0,17643957,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-09-10 13:30:00+05:30,2026-09-10,430.0,430.8,425.0,425.6,425.6,22333165,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-09-11 13:30:00+05:30,2026-09-11,419.4,430.8,419.4,428.4,428.4,15628379,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-09-14 13:30:00+05:30,2026-09-14,423.8,435.4,423.8,430.6,430.6,11363985,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-09-15 13:30:00+05:30,2026-09-15,428.0,446.0,428.0,438.8,438.8,21791117,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-09-16 13:30:00+05:30,2026-09-16,438.8,438.8,432.6,433.4,433.4,12686315,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-09-17 13:30:00+05:30,2026-09-17,426.2,431.0,425.0,426.0,426.0,16185147,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-09-18 13:30:00+05:30,2026-09-18,428.0,430.4,419.0,419.0,419.0,28796138,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-09-21 13:30:00+05:30,2026-09-21,424.6,434.8,423.0,430.0,430.0,19669333,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-09-22 13:30:00+05:30,2026-09-22,442.8,463.4,442.0,451.6,451.6,70723438,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-09-23 13:30:00+05:30,2026-09-23,453.4,454.4,438.6,441.0,441.0,22309793,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-09-24 13:30:00+05:30,2026-09-24,435.0,439.8,433.4,438.4,438.4,14277944,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-09-25 13:30:00+05:30,2026-09-25,433.8,437.2,431.2,436.6,436.6,9113746,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-09-28 13:30:00+05:30,2026-09-28,441.4,447.0,438.6,439.8,439.8,15335550,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-09-29 13:30:00+05:30,2026-09-29,439.4,439.4,431.6,432.0,432.0,18015236,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-09-30 13:30:00+05:30,2026-09-30,430.0,432.2,424.4,431.0,431.0,22634903,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-02 13:30:00+05:30,2026-10-02,422.0,425.0,419.8,421.2,421.2,19108045,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-05 13:30:00+05:30,2026-10-05,420.0,423.6,416.4,423.0,423.0,8709438,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-06 13:30:00+05:30,2026-10-06,426.4,429.2,425.6,428.2,428.2,10030081,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-07 13:30:00+05:30,2026-10-07,425.6,426.0,419.2,420.6,420.6,12436640,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-08 13:30:00+05:30,2026-10-08,422.0,424.6,411.2,411.4,411.4,30202875,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-09 13:30:00+05:30,2026-10-09,415.0,425.8,414.8,424.8,424.8,20422500,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-12 13:30:00+05:30,2026-10-12,428.4,430.4,423.4,425.8,425.8,14011738,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-13 13:30:00+05:30,2026-10-13,421.0,425.6,419.8,425.2,425.2,12724935,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-14 13:30:00+05:30,2026-10-14,421.4,430.4,416.4,423.4,423.4,19933548,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-15 13:30:00+05:30,2026-10-15,415.0,422.6,414.0,417.8,417.8,20676017,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-16 13:30:00+05:30,2026-10-16,424.0,428.8,415.8,417.8,417.8,18752869,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-20 13:30:00+05:30,2026-10-20,413.2,415.6,406.4,410.4,410.4,22840013,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-21 13:30:00+05:30,2026-10-21,412.0,413.4,393.8,393.8,393.8,37783835,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-22 13:30:00+05:30,2026-10-22,387.0,391.2,378.4,382.4,382.4,60791747,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-23 13:30:00+05:30,2026-10-23,381.8,388.8,378.0,386.0,386.0,33161473,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-26 13:30:00+05:30,2026-10-26,389.0,390.2,384.4,386.4,386.4,16952709,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-27 13:30:00+05:30,2026-10-27,387.0,390.6,383.6,385.2,385.2,16230914,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-28 13:30:00+05:30,2026-10-28,384.0,390.8,384.0,387.6,387.6,13703506,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-29 13:30:00+05:30,2026-10-29,386.0,386.4,376.8,377.6,377.6,20983265,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-10-30 13:30:00+05:30,2026-10-30,376.4,387.6,375.2,383.6,383.6,22269954,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-02 13:30:00+05:30,2026-11-02,387.6,397.6,384.6,392.2,392.2,22621767,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-03 13:30:00+05:30,2026-11-03,393.2,402.6,391.8,397.2,397.2,20140184,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-04 13:30:00+05:30,2026-11-04,397.8,402.2,391.6,401.6,401.6,18500105,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-05 13:30:00+05:30,2026-11-05,413.8,431.2,410.2,430.4,430.4,56903938,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-06 13:30:00+05:30,2026-11-06,421.0,428.6,416.2,419.8,419.8,29605485,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-09 13:30:00+05:30,2026-11-09,425.2,428.4,416.0,418.4,418.4,16369186,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-10 13:30:00+05:30,2026-11-10,423.0,424.4,415.4,417.8,417.8,15109760,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-11 13:30:00+05:30,2026-11-11,414.2,415.0,406.2,409.6,409.6,21153177,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-12 13:30:00+05:30,2026-11-12,404.0,405.8,395.8,398.8,398.8,25844607,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-13 13:30:00+05:30,2026-11-13,393.0,395.2,385.6,386.6,386.6,31493353,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-16 13:30:00+05:30,2026-11-16,386.6,394.6,384.2,390.4,390.4,19267570,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-17 13:30:00+05:30,2026-11-17,386.6,386.6,376.0,376.0,376.0,31401095,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-18 13:30:00+05:30,2026-11-18,374.0,378.0,370.0,372.8,372.8,21333340,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-19 13:30:00+05:30,2026-11-19,361.8,365.0,345.0,348.4,348.4,76426269,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-20 13:30:00+05:30,2026-11-20,341.0,349.6,339.6,344.0,344.0,41094469,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-25 13:30:00+05:30,2026-11-25,339.8,348.0,336.0,337.4,337.4,23590022,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-26 13:30:00+05:30,2026-11-26,344.8,348.8,337.8,341.0,341.0,22756284,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-27 13:30:00+05:30,2026-11-27,340.0,353.4,339.6,352.0,352.0,35593034,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-11-30 13:30:00+05:30,2026-11-30,356.0,359.8,351.6,359.2,359.2,37167039,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-12-01 13:30:00+05:30,2026-12-01,353.0,353.6,346.2,350.0,350.0,20595458,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-12-02 13:30:00+05:30,2026-12-02,347.2,351.4,339.0,345.0,345.0,24026461,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-12-03 13:30:00+05:30,2026-12-03,347.8,347.8,339.6,341.8,341.8,13525378,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-12-04 13:30:00+05:30,2026-12-04,339.0,346.0,334.2,334.4,334.4,24833868,HKD,apify_historical_prices,historical
+HKEX,0700.HK,Tencent Holdings,1d,2026-12-07 13:30:00+05:30,2026-12-07,336.0,347.0,335.0,339.2,339.2,21731544,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-09-09 13:30:00+05:30,2026-09-09,83.35,83.5,81.45,81.8,81.8,27604650,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-09-10 13:30:00+05:30,2026-09-10,80.5,80.85,79.05,79.55,79.55,26256339,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-09-11 13:30:00+05:30,2026-09-11,78.4,80.5,78.0,79.85,79.85,21297640,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-09-14 13:30:00+05:30,2026-09-14,79.0,81.05,78.6,80.2,80.2,19787726,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-09-15 13:30:00+05:30,2026-09-15,80.85,81.0,78.85,79.05,79.05,12856800,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-09-16 13:30:00+05:30,2026-09-16,79.45,79.75,78.3,79.2,79.2,9957180,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-09-17 13:30:00+05:30,2026-09-17,79.2,81.25,77.8,81.15,81.15,16968843,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-09-18 13:30:00+05:30,2026-09-18,79.6,81.6,79.4,81.5,81.5,22056501,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-09-21 13:30:00+05:30,2026-09-21,81.5,81.75,80.45,81.2,81.2,17649357,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-09-22 13:30:00+05:30,2026-09-22,80.75,82.0,79.65,81.35,81.35,16294365,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-09-23 13:30:00+05:30,2026-09-23,80.9,81.35,80.15,80.35,80.35,10600554,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-09-24 13:30:00+05:30,2026-09-24,79.9,80.7,78.9,79.5,79.5,13389769,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-09-25 13:30:00+05:30,2026-09-25,78.0,79.0,76.4,78.1,78.1,15449813,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-09-28 13:30:00+05:30,2026-09-28,77.95,78.9,77.35,77.7,77.7,14740862,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-09-29 13:30:00+05:30,2026-09-29,77.7,77.7,74.5,75.75,75.75,28706871,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-09-30 13:30:00+05:30,2026-09-30,74.7,75.65,73.7,75.6,75.6,18982584,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-02 13:30:00+05:30,2026-10-02,74.6,74.9,73.3,73.9,73.9,15537318,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-05 13:30:00+05:30,2026-10-05,73.75,74.2,72.75,74.1,74.1,9860715,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-06 13:30:00+05:30,2026-10-06,75.15,75.45,74.25,75.0,75.0,10043707,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-07 13:30:00+05:30,2026-10-07,75.0,75.3,74.15,74.55,74.55,6125352,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-08 13:30:00+05:30,2026-10-08,74.3,75.45,72.75,72.9,72.9,18847625,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-09 13:30:00+05:30,2026-10-09,73.95,76.2,73.65,75.6,75.6,20054046,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-12 13:30:00+05:30,2026-10-12,76.3,77.6,73.65,74.35,74.35,24467551,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-13 13:30:00+05:30,2026-10-13,73.15,74.7,71.7,73.25,73.25,21335036,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-14 13:30:00+05:30,2026-10-14,73.5,73.9,72.4,72.85,72.85,15097121,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-15 13:30:00+05:30,2026-10-15,72.85,73.7,71.8,72.95,72.95,16015725,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-16 13:30:00+05:30,2026-10-16,73.5,74.65,73.0,73.75,73.75,12817758,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-20 13:30:00+05:30,2026-10-20,73.75,74.4,73.25,73.65,73.65,13690566,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-21 13:30:00+05:30,2026-10-21,74.05,74.6,71.15,71.15,71.15,19478240,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-22 13:30:00+05:30,2026-10-22,71.15,71.15,67.1,67.4,67.4,35125366,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-23 13:30:00+05:30,2026-10-23,67.4,72.0,67.25,71.6,71.6,51810625,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-26 13:30:00+05:30,2026-10-26,71.15,71.45,69.6,70.8,70.8,18442941,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-27 13:30:00+05:30,2026-10-27,70.8,72.1,69.7,70.05,70.05,15905727,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-28 13:30:00+05:30,2026-10-28,69.65,71.15,69.15,70.45,70.45,13725086,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-29 13:30:00+05:30,2026-10-29,70.25,70.8,68.25,68.65,68.65,21484879,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-10-30 13:30:00+05:30,2026-10-30,67.95,68.75,67.0,68.25,68.25,36668423,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-02 13:30:00+05:30,2026-11-02,69.85,71.3,67.7,70.45,70.45,25104954,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-03 13:30:00+05:30,2026-11-03,71.3,73.2,70.45,72.35,72.35,32477133,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-04 13:30:00+05:30,2026-11-04,72.3,73.0,69.8,72.3,72.3,20953829,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-05 13:30:00+05:30,2026-11-05,73.4,76.85,72.9,75.7,75.7,42897289,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-06 13:30:00+05:30,2026-11-06,74.8,75.05,73.6,74.15,74.15,21979883,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-09 13:30:00+05:30,2026-11-09,74.15,75.45,72.4,72.45,72.45,16012847,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-10 13:30:00+05:30,2026-11-10,71.5,73.3,71.5,71.95,71.95,14210702,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-11 13:30:00+05:30,2026-11-11,71.2,71.3,69.05,69.2,69.2,26519006,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-12 13:30:00+05:30,2026-11-12,68.8,69.15,67.35,67.55,67.55,17634116,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-13 13:30:00+05:30,2026-11-13,68.0,68.5,64.8,65.0,65.0,27002673,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-16 13:30:00+05:30,2026-11-16,65.2,66.25,64.6,65.1,65.1,23288357,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-17 13:30:00+05:30,2026-11-17,64.5,64.8,62.85,64.15,64.15,20426201,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-18 13:30:00+05:30,2026-11-18,63.65,64.75,63.15,64.05,64.05,14377694,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-19 13:30:00+05:30,2026-11-19,63.2,63.9,62.35,63.2,63.2,19359545,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-20 13:30:00+05:30,2026-11-20,62.5,63.7,61.9,62.35,62.35,21111179,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-25 13:30:00+05:30,2026-11-25,60.0,61.3,57.75,57.95,57.95,34577312,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-26 13:30:00+05:30,2026-11-26,57.95,59.15,56.65,56.9,56.9,36835148,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-27 13:30:00+05:30,2026-11-27,57.15,59.25,56.95,59.0,59.0,49663906,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-11-30 13:30:00+05:30,2026-11-30,59.0,59.6,57.15,59.6,59.6,41553366,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-12-01 13:30:00+05:30,2026-12-01,58.15,60.0,57.25,59.9,59.9,22659184,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-12-02 13:30:00+05:30,2026-12-02,59.0,59.3,55.25,55.75,55.75,55611857,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-12-03 13:30:00+05:30,2026-12-03,55.7,56.3,54.65,55.8,55.8,35496864,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-12-04 13:30:00+05:30,2026-12-04,55.65,56.75,53.8,54.75,54.75,43654306,HKD,apify_historical_prices,historical
+HKEX,1211.HK,BYD Company,1d,2026-12-07 13:30:00+05:30,2026-12-07,54.9,57.55,54.5,56.45,56.45,30412426,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-09-08 13:30:00+05:30,2026-09-08,27.26,27.36,26.56,26.92,26.92,169791507,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-09-09 13:30:00+05:30,2026-09-09,26.7,26.8,26.1,26.38,26.38,120334499,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-09-10 13:30:00+05:30,2026-09-10,26.04,26.4,25.68,25.92,25.92,148663013,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-09-11 13:30:00+05:30,2026-09-11,25.66,26.66,25.44,26.36,26.36,113533443,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-09-14 13:30:00+05:30,2026-09-14,26.42,27.34,26.42,27.16,27.16,110183277,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-09-15 13:30:00+05:30,2026-09-15,27.12,27.4,26.5,26.5,26.5,77282311,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-09-16 13:30:00+05:30,2026-09-16,26.5,26.66,25.92,26.18,26.18,74216945,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-09-17 13:30:00+05:30,2026-09-17,25.7,26.44,25.56,26.14,26.14,89304650,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-09-18 13:30:00+05:30,2026-09-18,26.16,26.66,25.98,26.4,26.4,109848697,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-09-21 13:30:00+05:30,2026-09-21,26.4,27.58,26.34,27.58,27.58,137700004,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-09-22 13:30:00+05:30,2026-09-22,27.98,28.22,27.06,27.2,27.2,127872906,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-09-23 13:30:00+05:30,2026-09-23,27.28,27.28,26.16,26.18,26.18,126019027,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-09-24 13:30:00+05:30,2026-09-24,26.14,26.68,26.12,26.58,26.58,82395440,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-09-25 13:30:00+05:30,2026-09-25,26.18,26.2,25.36,25.9,25.9,78353485,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-09-28 13:30:00+05:30,2026-09-28,25.98,26.3,25.54,25.86,25.86,110319222,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-09-29 13:30:00+05:30,2026-09-29,25.9,25.9,25.04,25.2,25.2,146204949,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-09-30 13:30:00+05:30,2026-09-30,25.2,25.42,24.82,25.24,25.24,120214000,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-02 13:30:00+05:30,2026-10-02,24.62,24.7,23.74,24.24,24.24,129403051,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-05 13:30:00+05:30,2026-10-05,23.88,24.08,23.7,23.88,23.88,88394509,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-06 13:30:00+05:30,2026-10-06,23.92,24.4,23.8,24.26,24.26,81202605,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-07 13:30:00+05:30,2026-10-07,24.2,24.24,23.7,23.94,23.94,46114080,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-08 13:30:00+05:30,2026-10-08,24.08,24.56,23.58,23.66,23.66,97457649,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-09 13:30:00+05:30,2026-10-09,23.84,25.96,23.78,25.96,25.96,255608451,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-12 13:30:00+05:30,2026-10-12,25.8,25.84,24.3,24.52,24.52,182805610,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-13 13:30:00+05:30,2026-10-13,24.72,25.14,24.0,25.04,25.04,154845600,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-14 13:30:00+05:30,2026-10-14,24.88,26.84,24.66,26.38,26.38,277522009,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-15 13:30:00+05:30,2026-10-15,26.0,27.26,25.98,27.08,27.08,266494588,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-16 13:30:00+05:30,2026-10-16,27.02,27.62,26.56,26.66,26.66,154063268,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-20 13:30:00+05:30,2026-10-20,26.84,27.46,26.56,27.06,27.06,106176019,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-21 13:30:00+05:30,2026-10-21,27.28,27.76,26.54,26.8,26.8,144463851,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-22 13:30:00+05:30,2026-10-22,26.6,26.62,25.66,25.8,25.8,149385160,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-23 13:30:00+05:30,2026-10-23,26.0,27.4,25.88,26.8,26.8,216285102,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-26 13:30:00+05:30,2026-10-26,26.94,27.0,26.32,26.9,26.9,93020945,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-27 13:30:00+05:30,2026-10-27,26.7,27.04,25.48,25.66,25.66,138526488,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-28 13:30:00+05:30,2026-10-28,25.8,25.98,25.4,25.62,25.62,76918974,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-29 13:30:00+05:30,2026-10-29,25.7,26.08,25.46,25.68,25.68,88051477,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-10-30 13:30:00+05:30,2026-10-30,26.08,27.28,26.02,26.48,26.48,207858964,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-11-02 13:30:00+05:30,2026-11-02,26.9,28.44,26.82,28.1,28.1,270210653,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-11-03 13:30:00+05:30,2026-11-03,28.64,28.92,28.12,28.6,28.6,202982521,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-11-04 13:30:00+05:30,2026-11-04,28.1,28.84,27.62,28.76,28.76,179954271,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-11-05 13:30:00+05:30,2026-11-05,30.0,31.4,29.62,31.3,31.3,490522111,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-11-06 13:30:00+05:30,2026-11-06,31.0,31.74,30.22,30.38,30.38,303884871,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-11-09 13:30:00+05:30,2026-11-09,30.98,31.06,29.94,30.1,30.1,129809779,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-11-10 13:30:00+05:30,2026-11-10,29.96,31.04,29.68,30.6,30.6,103359489,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-11-11 13:30:00+05:30,2026-11-11,30.44,31.02,29.84,30.1,30.1,110336033,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-11-12 13:30:00+05:30,2026-11-12,29.88,30.36,29.54,29.98,29.98,109558509,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-11-13 13:30:00+05:30,2026-11-13,29.74,29.8,28.8,28.86,28.86,109152387,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-11-16 13:30:00+05:30,2026-11-16,29.0,29.46,28.7,29.08,29.08,93525833,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-11-17 13:30:00+05:30,2026-11-17,29.08,30.52,28.46,29.7,29.7,166780913,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-11-18 13:30:00+05:30,2026-11-18,29.92,30.1,29.42,29.66,29.66,100207665,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-11-19 13:30:00+05:30,2026-11-19,29.0,29.14,28.26,28.52,28.52,134914060,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-11-25 13:30:00+05:30,2026-11-25,26.86,28.66,26.46,26.56,26.56,247095958,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-11-26 13:30:00+05:30,2026-11-26,27.2,27.72,26.58,26.6,26.6,127000381,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-11-27 13:30:00+05:30,2026-11-27,26.3,27.84,26.24,27.8,27.8,181971325,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-11-30 13:30:00+05:30,2026-11-30,27.68,27.7,25.96,26.72,26.72,287109512,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-12-01 13:30:00+05:30,2026-12-01,26.0,26.16,25.38,25.66,25.66,181098766,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-12-02 13:30:00+05:30,2026-12-02,25.34,25.74,24.78,24.92,24.92,181749918,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-12-03 13:30:00+05:30,2026-12-03,25.0,25.24,24.18,24.44,24.44,164718155,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-12-04 13:30:00+05:30,2026-12-04,24.22,24.88,23.72,24.02,24.02,258593674,HKD,apify_historical_prices,historical
+HKEX,1810.HK,Xiaomi Corporation,1d,2026-12-07 13:30:00+05:30,2026-12-07,24.02,24.68,23.56,24.2,24.2,202131570,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-09-09 13:30:00+05:30,2026-09-09,80.2,80.2,77.1,77.8,77.8,31841713,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-09-10 13:30:00+05:30,2026-09-10,76.25,76.7,74.4,74.75,74.75,47472674,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-09-11 13:30:00+05:30,2026-09-11,74.0,75.6,73.4,75.1,75.1,25980880,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-09-14 13:30:00+05:30,2026-09-14,74.15,75.3,73.75,75.05,75.05,17247251,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-09-15 13:30:00+05:30,2026-09-15,76.0,76.3,74.7,74.75,74.75,14849739,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-09-16 13:30:00+05:30,2026-09-16,74.75,75.6,73.55,74.45,74.45,16747522,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-09-17 13:30:00+05:30,2026-09-17,73.05,73.7,72.15,72.9,72.9,27345155,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-09-18 13:30:00+05:30,2026-09-18,72.9,74.05,72.65,73.2,73.2,34129761,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-09-21 13:30:00+05:30,2026-09-21,72.8,74.25,72.5,74.0,74.0,18568630,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-09-22 13:30:00+05:30,2026-09-22,74.0,74.8,72.9,73.2,73.2,22983661,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-09-23 13:30:00+05:30,2026-09-23,72.95,74.3,72.5,72.85,72.85,15823418,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-09-24 13:30:00+05:30,2026-09-24,72.4,72.85,71.8,72.25,72.25,17525584,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-09-25 13:30:00+05:30,2026-09-25,71.55,71.75,70.1,71.65,71.65,17491240,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-09-28 13:30:00+05:30,2026-09-28,71.65,72.95,71.2,71.9,71.9,16879450,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-09-29 13:30:00+05:30,2026-09-29,71.9,72.05,70.0,70.45,70.45,33621755,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-09-30 13:30:00+05:30,2026-09-30,70.0,72.25,69.9,71.7,71.7,31983827,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-02 13:30:00+05:30,2026-10-02,70.3,70.8,68.85,70.2,70.2,22485255,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-05 13:30:00+05:30,2026-10-05,69.1,70.65,68.8,70.65,70.65,16338919,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-06 13:30:00+05:30,2026-10-06,72.0,72.15,70.1,70.8,70.8,9889089,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-07 13:30:00+05:30,2026-10-07,70.1,70.8,69.8,70.15,70.15,11282430,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-08 13:30:00+05:30,2026-10-08,70.15,71.2,69.1,69.4,69.4,22673514,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-09 13:30:00+05:30,2026-10-09,69.6,71.65,69.6,71.5,71.5,23926883,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-12 13:30:00+05:30,2026-10-12,72.3,72.3,71.25,71.8,71.8,13800662,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-13 13:30:00+05:30,2026-10-13,71.9,72.35,69.9,72.3,72.3,18240662,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-14 13:30:00+05:30,2026-10-14,71.7,77.45,70.8,77.1,77.1,65472606,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-15 13:30:00+05:30,2026-10-15,75.95,77.5,74.85,75.45,75.45,33710890,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-16 13:30:00+05:30,2026-10-16,76.1,77.9,75.55,75.7,75.7,22655665,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-20 13:30:00+05:30,2026-10-20,75.05,76.2,73.6,76.1,76.1,23678852,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-21 13:30:00+05:30,2026-10-21,77.0,77.3,74.4,74.7,74.7,20549785,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-22 13:30:00+05:30,2026-10-22,73.9,73.95,70.95,71.3,71.3,37832088,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-23 13:30:00+05:30,2026-10-23,72.65,72.65,70.45,71.65,71.65,30564900,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-26 13:30:00+05:30,2026-10-26,72.0,75.2,70.1,74.05,74.05,37322056,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-27 13:30:00+05:30,2026-10-27,74.0,74.35,71.55,71.85,71.85,21799197,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-28 13:30:00+05:30,2026-10-28,71.85,72.75,70.65,71.2,71.2,23396545,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-29 13:30:00+05:30,2026-10-29,70.6,70.8,69.05,69.2,69.2,27477018,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-10-30 13:30:00+05:30,2026-10-30,69.0,73.3,68.85,71.6,71.6,36201742,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-02 13:30:00+05:30,2026-11-02,71.2,74.15,70.8,73.05,73.05,34295830,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-03 13:30:00+05:30,2026-11-03,73.35,74.95,73.1,74.35,74.35,23940420,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-04 13:30:00+05:30,2026-11-04,73.6,75.2,72.95,75.2,75.2,21362860,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-05 13:30:00+05:30,2026-11-05,77.5,82.4,77.0,80.3,80.3,90039092,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-06 13:30:00+05:30,2026-11-06,78.1,83.0,78.0,80.4,80.4,51431875,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-09 13:30:00+05:30,2026-11-09,80.65,81.9,74.75,75.15,75.15,65516899,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-10 13:30:00+05:30,2026-11-10,75.6,77.4,75.4,75.5,75.5,26375796,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-11 13:30:00+05:30,2026-11-11,74.7,74.7,72.3,72.85,72.85,30427317,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-12 13:30:00+05:30,2026-11-12,72.2,73.4,71.0,72.1,72.1,36362862,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-13 13:30:00+05:30,2026-11-13,71.2,72.65,69.65,69.8,69.8,24952585,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-16 13:30:00+05:30,2026-11-16,70.95,72.85,70.8,71.55,71.55,29790973,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-17 13:30:00+05:30,2026-11-17,71.0,71.85,69.25,70.5,70.5,29653449,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-18 13:30:00+05:30,2026-11-18,70.5,72.95,69.85,70.15,70.15,31806940,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-19 13:30:00+05:30,2026-11-19,69.55,69.55,66.9,67.55,67.55,43469374,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-20 13:30:00+05:30,2026-11-20,66.6,67.8,66.1,66.5,66.5,42500195,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-25 13:30:00+05:30,2026-11-25,63.8,66.25,61.05,61.45,61.45,80397323,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-26 13:30:00+05:30,2026-11-26,63.15,64.9,62.65,62.7,62.7,57115727,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-27 13:30:00+05:30,2026-11-27,63.0,68.55,62.85,67.85,67.85,59995795,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-11-30 13:30:00+05:30,2026-11-30,69.5,69.9,67.45,69.05,69.05,101067085,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-12-01 13:30:00+05:30,2026-12-01,67.1,67.1,65.2,66.15,66.15,51439538,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-12-02 13:30:00+05:30,2026-12-02,65.3,67.25,64.1,66.5,66.5,41324830,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-12-03 13:30:00+05:30,2026-12-03,66.5,66.95,64.25,64.95,64.95,28214233,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-12-04 13:30:00+05:30,2026-12-04,64.2,65.1,63.0,63.95,63.95,52187273,HKD,apify_historical_prices,historical
+HKEX,3690.HK,Meituan,1d,2026-12-07 13:30:00+05:30,2026-12-07,63.95,67.4,63.25,66.05,66.05,43337256,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-09-09 13:30:00+05:30,2026-09-09,110.5,110.9,108.6,109.8,109.8,46572012,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-09-10 13:30:00+05:30,2026-09-10,107.2,107.2,105.2,106.9,106.9,65902181,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-09-11 13:30:00+05:30,2026-09-11,105.0,107.7,104.7,107.5,107.5,56226973,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-09-14 13:30:00+05:30,2026-09-14,105.5,106.6,104.7,105.9,105.9,48442049,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-09-15 13:30:00+05:30,2026-09-15,107.0,108.8,105.8,107.2,107.2,47161376,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-09-16 13:30:00+05:30,2026-09-16,107.7,107.7,106.1,106.2,106.2,34061594,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-09-17 13:30:00+05:30,2026-09-17,105.0,106.0,104.2,105.1,105.1,50647519,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-09-18 13:30:00+05:30,2026-09-18,106.4,110.7,106.1,109.3,109.3,90084892,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-09-21 13:30:00+05:30,2026-09-21,110.7,112.7,110.1,112.6,112.6,54733772,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-09-22 13:30:00+05:30,2026-09-22,114.8,118.3,114.0,114.8,114.8,123942194,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-09-23 13:30:00+05:30,2026-09-23,113.8,114.2,109.1,109.8,109.8,86835983,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-09-24 13:30:00+05:30,2026-09-24,108.3,111.1,108.1,110.0,110.0,37259984,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-09-25 13:30:00+05:30,2026-09-25,107.5,108.6,106.3,108.4,108.4,28037888,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-09-28 13:30:00+05:30,2026-09-28,107.8,109.5,106.5,107.7,107.7,45286580,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-09-29 13:30:00+05:30,2026-09-29,106.6,107.2,105.2,106.2,106.2,57027476,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-09-30 13:30:00+05:30,2026-09-30,105.3,107.4,105.2,106.6,106.6,47287932,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-02 13:30:00+05:30,2026-10-02,104.1,104.7,102.7,104.4,104.4,39772509,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-05 13:30:00+05:30,2026-10-05,104.1,105.9,103.6,105.4,105.4,24811599,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-06 13:30:00+05:30,2026-10-06,108.5,109.2,107.7,108.2,108.2,31496596,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-07 13:30:00+05:30,2026-10-07,106.7,107.1,102.6,105.4,105.4,59110253,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-08 13:30:00+05:30,2026-10-08,104.4,106.7,103.3,104.3,104.3,66440072,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-09 13:30:00+05:30,2026-10-09,104.5,107.3,104.3,107.0,107.0,72349748,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-12 13:30:00+05:30,2026-10-12,110.3,110.4,107.8,108.2,108.2,46617409,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-13 13:30:00+05:30,2026-10-13,107.7,108.0,104.9,107.2,107.2,49272346,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-14 13:30:00+05:30,2026-10-14,108.2,113.2,107.0,110.5,110.5,101342353,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-15 13:30:00+05:30,2026-10-15,108.2,109.3,105.1,106.4,106.4,79762680,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-16 13:30:00+05:30,2026-10-16,108.8,110.9,108.3,108.8,108.8,51610590,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-20 13:30:00+05:30,2026-10-20,106.8,107.1,104.5,104.9,104.9,59859490,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-21 13:30:00+05:30,2026-10-21,107.1,107.5,103.3,103.7,103.7,51695515,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-22 13:30:00+05:30,2026-10-22,101.6,101.8,96.8,97.35,97.35,131777384,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-23 13:30:00+05:30,2026-10-23,98.5,98.65,95.3,97.8,97.8,92267571,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-26 13:30:00+05:30,2026-10-26,97.4,98.5,96.05,97.95,97.95,39194859,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-27 13:30:00+05:30,2026-10-27,99.4,99.55,96.6,97.0,97.0,36071183,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-28 13:30:00+05:30,2026-10-28,97.8,99.6,97.1,98.9,98.9,44221702,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-29 13:30:00+05:30,2026-10-29,98.3,98.35,96.0,96.1,96.1,63350107,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-10-30 13:30:00+05:30,2026-10-30,95.45,98.5,95.1,97.05,97.05,60402093,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-02 13:30:00+05:30,2026-11-02,97.05,100.2,97.05,99.45,99.45,63384125,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-03 13:30:00+05:30,2026-11-03,99.9,101.6,98.85,99.55,99.55,56486186,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-04 13:30:00+05:30,2026-11-04,98.65,100.8,96.9,100.6,100.6,62887947,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-05 13:30:00+05:30,2026-11-05,103.2,109.4,103.0,109.1,109.1,159805732,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-06 13:30:00+05:30,2026-11-06,105.0,107.0,103.9,104.9,104.9,95566833,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-09 13:30:00+05:30,2026-11-09,107.2,108.1,104.5,104.6,104.6,53428023,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-10 13:30:00+05:30,2026-11-10,104.1,104.7,100.5,101.6,101.6,105417627,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-11 13:30:00+05:30,2026-11-11,100.6,101.5,100.1,100.6,100.6,70231468,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-12 13:30:00+05:30,2026-11-12,98.4,99.05,93.25,93.8,93.8,196469903,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-13 13:30:00+05:30,2026-11-13,93.35,94.45,89.6,90.55,90.55,158411438,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-16 13:30:00+05:30,2026-11-16,90.8,92.1,89.8,90.15,90.15,84373552,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-17 13:30:00+05:30,2026-11-17,87.2,88.2,85.1,85.45,85.45,173850688,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-18 13:30:00+05:30,2026-11-18,85.5,86.0,84.25,85.25,85.25,91692021,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-19 13:30:00+05:30,2026-11-19,82.25,82.5,80.2,80.55,80.55,150956784,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-20 13:30:00+05:30,2026-11-20,81.3,84.2,80.95,83.35,83.35,146982180,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-25 13:30:00+05:30,2026-11-25,82.65,84.85,80.95,81.2,81.2,89309568,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-26 13:30:00+05:30,2026-11-26,83.65,85.1,82.5,82.5,82.5,82927901,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-27 13:30:00+05:30,2026-11-27,82.7,88.75,82.7,88.3,88.3,120316826,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-11-30 13:30:00+05:30,2026-11-30,88.8,89.3,85.7,89.0,89.0,161796692,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-12-01 13:30:00+05:30,2026-12-01,86.35,87.4,85.4,87.35,87.35,69480918,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-12-02 13:30:00+05:30,2026-12-02,86.25,87.9,85.7,86.7,86.7,47023808,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-12-03 13:30:00+05:30,2026-12-03,87.05,87.1,85.25,86.2,86.2,44001389,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-12-04 13:30:00+05:30,2026-12-04,85.3,87.2,83.25,83.75,83.75,87304518,HKD,apify_historical_prices,historical
+HKEX,9988.HK,Alibaba Group,1d,2026-12-07 13:30:00+05:30,2026-12-07,83.1,86.7,83.05,84.55,84.55,53446819,HKD,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-09-04 12:00:00+05:30,2026-09-04,1620000.0,1683000.0,1620000.0,1647000.0,1647000.0,2827892,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-09-07 12:00:00+05:30,2026-09-07,1737000.0,1783000.0,1733000.0,1783000.0,1783000.0,3480094,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-09-08 12:00:00+05:30,2026-09-08,1799000.0,1889000.0,1777000.0,1793000.0,1793000.0,4164618,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-09-09 12:00:00+05:30,2026-09-09,1795000.0,1883000.0,1795000.0,1856000.0,1856000.0,3526484,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-09-10 12:00:00+05:30,2026-09-10,1879000.0,1890000.0,1811000.0,1853000.0,1853000.0,4483585,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-09-11 12:00:00+05:30,2026-09-11,1773000.0,1827000.0,1768000.0,1812000.0,1812000.0,2625165,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-09-14 12:00:00+05:30,2026-09-14,1707000.0,1740000.0,1686000.0,1697000.0,1697000.0,4001549,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-09-15 12:00:00+05:30,2026-09-15,1690000.0,1729000.0,1671000.0,1690000.0,1690000.0,2732031,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-09-16 12:00:00+05:30,2026-09-16,1686000.0,1760000.0,1686000.0,1759000.0,1759000.0,2857754,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-09-17 12:00:00+05:30,2026-09-17,1770000.0,1785000.0,1735000.0,1745000.0,1745000.0,2803398,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-09-18 12:00:00+05:30,2026-09-18,1810000.0,1857000.0,1805000.0,1857000.0,1857000.0,4764077,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-09-21 12:00:00+05:30,2026-09-21,1872000.0,1888000.0,1847000.0,1868000.0,1868000.0,2755380,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-09-22 12:00:00+05:30,2026-09-22,1909000.0,1935000.0,1832000.0,1840000.0,1840000.0,3271767,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-09-23 12:00:00+05:30,2026-09-23,1899000.0,1900000.0,1836000.0,1862000.0,1862000.0,2947714,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-09-28 12:00:00+05:30,2026-09-28,1825000.0,1840000.0,1768000.0,1768000.0,1768000.0,3302748,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-09-29 12:00:00+05:30,2026-09-29,1755000.0,1788000.0,1736000.0,1765000.0,1765000.0,2939411,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-09-30 12:00:00+05:30,2026-09-30,1789000.0,1824000.0,1773000.0,1776000.0,1776000.0,3280459,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-01 12:00:00+05:30,2026-10-01,1762000.0,1833000.0,1749000.0,1833000.0,1833000.0,2205296,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-02 12:00:00+05:30,2026-10-02,1830000.0,1855000.0,1825000.0,1841000.0,1841000.0,2032332,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-06 12:00:00+05:30,2026-10-06,1835000.0,1837000.0,1771000.0,1773000.0,1773000.0,2811364,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-07 12:00:00+05:30,2026-10-07,1728000.0,1779000.0,1723000.0,1723000.0,1723000.0,2618253,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-08 12:00:00+05:30,2026-10-08,1722000.0,1759000.0,1681000.0,1681000.0,1681000.0,3203231,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-12 12:00:00+05:30,2026-10-12,1640000.0,1653000.0,1605000.0,1605000.0,1605000.0,3113644,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-13 12:00:00+05:30,2026-10-13,1538000.0,1554000.0,1425000.0,1443000.0,1443000.0,5455791,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-14 12:00:00+05:30,2026-10-14,1458000.0,1497000.0,1402000.0,1419000.0,1419000.0,3739813,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-15 12:00:00+05:30,2026-10-15,1304000.0,1332000.0,1238000.0,1262000.0,1262000.0,5898372,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-16 12:00:00+05:30,2026-10-16,1290000.0,1325000.0,1247000.0,1272000.0,1272000.0,4561066,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-19 12:00:00+05:30,2026-10-19,1212000.0,1277000.0,1208000.0,1277000.0,1277000.0,3737172,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-20 12:00:00+05:30,2026-10-20,1265000.0,1267000.0,1183000.0,1223000.0,1223000.0,3464412,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-21 12:00:00+05:30,2026-10-21,1260000.0,1329000.0,1254000.0,1294000.0,1294000.0,4228927,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-22 12:00:00+05:30,2026-10-22,1273000.0,1297000.0,1204000.0,1223000.0,1223000.0,2841149,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-23 12:00:00+05:30,2026-10-23,1200000.0,1284000.0,1171000.0,1277000.0,1277000.0,3941446,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-26 12:00:00+05:30,2026-10-26,1279000.0,1315000.0,1267000.0,1275000.0,1275000.0,2681007,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-27 12:00:00+05:30,2026-10-27,1346000.0,1381000.0,1336000.0,1341000.0,1341000.0,3136495,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-28 12:00:00+05:30,2026-10-28,1390000.0,1495000.0,1358000.0,1487000.0,1487000.0,4244800,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-29 12:00:00+05:30,2026-10-29,1511000.0,1587000.0,1479000.0,1526000.0,1526000.0,4549384,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-10-30 12:00:00+05:30,2026-10-30,1444000.0,1449000.0,1381000.0,1418000.0,1418000.0,3859903,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-11-02 12:00:00+05:30,2026-11-02,1402000.0,1498000.0,1389000.0,1472000.0,1472000.0,2594536,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-11-03 12:00:00+05:30,2026-11-03,1410000.0,1433000.0,1379000.0,1398000.0,1398000.0,2304051,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-11-04 12:00:00+05:30,2026-11-04,1458000.0,1476000.0,1303000.0,1396000.0,1396000.0,4591188,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-11-05 12:00:00+05:30,2026-11-05,1320000.0,1320000.0,1250000.0,1264000.0,1264000.0,4281006,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-11-06 12:00:00+05:30,2026-11-06,1089000.0,1217000.0,1089000.0,1132000.0,1132000.0,7907029,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-11-09 12:00:00+05:30,2026-11-09,1130000.0,1193000.0,1116000.0,1136000.0,1136000.0,4380339,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-11-10 12:00:00+05:30,2026-11-10,1214000.0,1242000.0,1190000.0,1212000.0,1212000.0,3419722,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-11-11 12:00:00+05:30,2026-11-11,1206000.0,1290000.0,1193000.0,1277000.0,1277000.0,3440919,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-11-12 12:00:00+05:30,2026-11-12,1280000.0,1310000.0,1245000.0,1254000.0,1254000.0,4238276,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-11-13 12:00:00+05:30,2026-11-13,1292000.0,1317000.0,1201000.0,1216000.0,1216000.0,3215511,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-11-16 12:00:00+05:30,2026-11-16,1216000.0,1222000.0,1113000.0,1120000.0,1120000.0,4189272,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-11-17 12:00:00+05:30,2026-11-17,1098000.0,1150000.0,1092000.0,1098000.0,1098000.0,3736935,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-11-18 12:00:00+05:30,2026-11-18,1154000.0,1173000.0,1108000.0,1144000.0,1144000.0,3547671,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-11-19 12:00:00+05:30,2026-11-19,1154000.0,1186000.0,1115000.0,1183000.0,1183000.0,2730075,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-11-25 12:00:00+05:30,2026-11-25,1094000.0,1097000.0,1027000.0,1030000.0,1010436.81,3862104,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-11-26 12:00:00+05:30,2026-11-26,1053000.0,1098000.0,1041000.0,1053000.0,1033000.0,3529393,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-11-27 12:00:00+05:30,2026-11-27,1040000.0,1110000.0,1022000.0,1110000.0,1110000.0,3034278,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-11-30 12:00:00+05:30,2026-11-30,1165000.0,1237000.0,1153000.0,1237000.0,1237000.0,7200230,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-12-01 12:00:00+05:30,2026-12-01,1275000.0,1329000.0,1236000.0,1260000.0,1260000.0,5099314,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-12-02 12:00:00+05:30,2026-12-02,1304000.0,1332000.0,1275000.0,1291000.0,1291000.0,3753826,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-12-03 12:00:00+05:30,2026-12-03,1286000.0,1364000.0,1279000.0,1337000.0,1337000.0,3551085,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-12-04 12:00:00+05:30,2026-12-04,1387000.0,1431000.0,1245000.0,1253000.0,1253000.0,5719607,KRW,apify_historical_prices,historical
+KRX,000660.KS,SK Hynix,1d,2026-12-07 12:00:00+05:30,2026-12-07,1280000.0,1285000.0,1207000.0,1234000.0,1234000.0,3193074,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-09-07 12:00:00+05:30,2026-09-07,389500.0,395000.0,386500.0,393000.0,393000.0,431118,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-09-08 12:00:00+05:30,2026-09-08,393500.0,394000.0,384000.0,385000.0,385000.0,482373,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-09-09 12:00:00+05:30,2026-09-09,385000.0,390000.0,383000.0,388000.0,388000.0,334083,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-09-10 12:00:00+05:30,2026-09-10,384500.0,392000.0,381500.0,389000.0,389000.0,600281,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-09-11 12:00:00+05:30,2026-09-11,381000.0,384000.0,378000.0,382500.0,382500.0,524899,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-09-14 12:00:00+05:30,2026-09-14,375000.0,375000.0,365500.0,371500.0,371500.0,511452,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-09-15 12:00:00+05:30,2026-09-15,366500.0,374500.0,366000.0,367000.0,367000.0,287552,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-09-16 12:00:00+05:30,2026-09-16,365000.0,367000.0,359000.0,362000.0,362000.0,482107,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-09-17 12:00:00+05:30,2026-09-17,364500.0,365000.0,358000.0,363000.0,363000.0,374225,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-09-18 12:00:00+05:30,2026-09-18,369000.0,372000.0,365000.0,365000.0,365000.0,527407,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-09-21 12:00:00+05:30,2026-09-21,365500.0,365500.0,358500.0,359000.0,359000.0,459420,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-09-22 12:00:00+05:30,2026-09-22,364000.0,370000.0,360000.0,360500.0,360500.0,457837,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-09-23 12:00:00+05:30,2026-09-23,364000.0,365500.0,352000.0,353500.0,353500.0,550575,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-09-28 12:00:00+05:30,2026-09-28,357000.0,358000.0,353500.0,354500.0,354500.0,443320,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-09-29 12:00:00+05:30,2026-09-29,351500.0,352000.0,344500.0,350000.0,350000.0,549641,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-09-30 12:00:00+05:30,2026-09-30,350000.0,353500.0,344500.0,345000.0,345000.0,458002,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-01 12:00:00+05:30,2026-10-01,348500.0,349000.0,343500.0,349000.0,349000.0,347462,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-02 12:00:00+05:30,2026-10-02,346500.0,348000.0,343500.0,346500.0,346500.0,453256,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-06 12:00:00+05:30,2026-10-06,349500.0,353000.0,345000.0,348000.0,348000.0,408978,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-07 12:00:00+05:30,2026-10-07,346500.0,346500.0,335000.0,336000.0,336000.0,565481,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-08 12:00:00+05:30,2026-10-08,335000.0,335500.0,324500.0,324500.0,324500.0,685775,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-12 12:00:00+05:30,2026-10-12,320000.0,334000.0,318500.0,320000.0,320000.0,676183,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-13 12:00:00+05:30,2026-10-13,307500.0,315500.0,299000.0,315000.0,315000.0,889861,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-14 12:00:00+05:30,2026-10-14,310000.0,321500.0,307500.0,313500.0,313500.0,479303,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-15 12:00:00+05:30,2026-10-15,300000.0,302500.0,289000.0,295500.0,295500.0,755619,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-16 12:00:00+05:30,2026-10-16,297000.0,320500.0,295500.0,312000.0,312000.0,814662,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-19 12:00:00+05:30,2026-10-19,304500.0,326000.0,302500.0,326000.0,326000.0,554076,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-20 12:00:00+05:30,2026-10-20,317500.0,326000.0,305500.0,310000.0,310000.0,477899,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-21 12:00:00+05:30,2026-10-21,314000.0,315000.0,303000.0,309500.0,309500.0,380018,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-22 12:00:00+05:30,2026-10-22,305500.0,307500.0,298500.0,301500.0,301500.0,349114,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-23 12:00:00+05:30,2026-10-23,294000.0,295500.0,287500.0,295500.0,295500.0,531721,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-26 12:00:00+05:30,2026-10-26,285000.0,294000.0,284000.0,288000.0,288000.0,478114,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-27 12:00:00+05:30,2026-10-27,294000.0,295500.0,289000.0,290500.0,290500.0,706604,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-28 12:00:00+05:30,2026-10-28,292500.0,301500.0,291000.0,296000.0,296000.0,420188,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-29 12:00:00+05:30,2026-10-29,293000.0,309500.0,286500.0,292500.0,292500.0,884595,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-10-30 12:00:00+05:30,2026-10-30,284000.0,290000.0,276000.0,282000.0,282000.0,609371,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-02 12:00:00+05:30,2026-11-02,275000.0,289000.0,270500.0,287000.0,287000.0,375725,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-03 12:00:00+05:30,2026-11-03,283000.0,288500.0,274500.0,277500.0,277500.0,461930,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-04 12:00:00+05:30,2026-11-04,279000.0,283500.0,268500.0,283500.0,283500.0,663328,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-05 12:00:00+05:30,2026-11-05,296500.0,308000.0,289250.0,293500.0,293500.0,1054807,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-06 12:00:00+05:30,2026-11-06,271000.0,286000.0,267500.0,279500.0,279500.0,651478,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-09 12:00:00+05:30,2026-11-09,275000.0,279500.0,270000.0,271500.0,271500.0,490847,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-10 12:00:00+05:30,2026-11-10,280000.0,286000.0,272000.0,275000.0,275000.0,376264,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-11 12:00:00+05:30,2026-11-11,273000.0,278000.0,269500.0,272500.0,272500.0,398840,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-12 12:00:00+05:30,2026-11-12,272000.0,273000.0,264000.0,266500.0,266500.0,658751,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-13 12:00:00+05:30,2026-11-13,269000.0,279000.0,268000.0,269500.0,269500.0,505173,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-16 12:00:00+05:30,2026-11-16,270000.0,274000.0,264000.0,265500.0,265500.0,321955,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-17 12:00:00+05:30,2026-11-17,262000.0,262500.0,257500.0,259000.0,259000.0,306536,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-18 12:00:00+05:30,2026-11-18,260000.0,271500.0,252000.0,267000.0,267000.0,442345,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-19 12:00:00+05:30,2026-11-19,268500.0,271500.0,258500.0,267500.0,267500.0,363033,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-20 12:00:00+05:30,2026-11-20,258500.0,263000.0,252500.0,255000.0,255000.0,329978,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-25 12:00:00+05:30,2026-11-25,266000.0,274500.0,265500.0,269500.0,266898.66,412722,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-26 12:00:00+05:30,2026-11-26,270500.0,275500.0,258000.0,259000.0,256500.0,369341,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-27 12:00:00+05:30,2026-11-27,260000.0,271000.0,259500.0,269000.0,269000.0,387943,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-11-30 12:00:00+05:30,2026-11-30,273500.0,282500.0,273500.0,282000.0,282000.0,731904,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-12-01 12:00:00+05:30,2026-12-01,279500.0,283500.0,277000.0,280000.0,280000.0,492724,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-12-02 12:00:00+05:30,2026-12-02,281000.0,284000.0,269000.0,273500.0,273500.0,577083,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-12-03 12:00:00+05:30,2026-12-03,273000.0,282500.0,271500.0,280000.0,280000.0,463994,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-12-04 12:00:00+05:30,2026-12-04,292500.0,296000.0,267000.0,269500.0,269500.0,853814,KRW,apify_historical_prices,historical
+KRX,005380.KS,Hyundai Motor,1d,2026-12-07 12:00:00+05:30,2026-12-07,270000.0,271500.0,261000.0,268000.0,268000.0,294876,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-09-07 12:00:00+05:30,2026-09-07,267000.0,270000.0,264000.0,270000.0,265399.0,18314016,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-09-08 12:00:00+05:30,2026-09-08,272000.0,279000.0,269000.0,269500.0,264907.53,22716517,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-09-09 12:00:00+05:30,2026-09-09,269500.0,275000.0,267500.0,269500.0,264907.53,16370962,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-09-10 12:00:00+05:30,2026-09-10,269000.0,270500.0,263500.0,269000.0,264416.03,22517075,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-09-11 12:00:00+05:30,2026-09-11,258000.0,261500.0,256500.0,259500.0,255077.94,13939111,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-09-14 12:00:00+05:30,2026-09-14,249500.0,254500.0,248500.0,249000.0,244756.86,17776098,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-09-15 12:00:00+05:30,2026-09-15,248000.0,252000.0,246000.0,248500.0,244265.38,11435506,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-09-16 12:00:00+05:30,2026-09-16,248000.0,254000.0,247500.0,253500.0,249180.17,11757106,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-09-17 12:00:00+05:30,2026-09-17,257000.0,259000.0,251500.0,252500.0,248197.22,11827514,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-09-18 12:00:00+05:30,2026-09-18,261000.0,262000.0,257500.0,261000.0,256552.38,17489615,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-09-21 12:00:00+05:30,2026-09-21,264000.0,275000.0,263500.0,274000.0,269330.84,22261519,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-09-22 12:00:00+05:30,2026-09-22,283000.0,283500.0,274500.0,276500.0,271788.25,18157410,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-09-23 12:00:00+05:30,2026-09-23,284500.0,285500.0,281000.0,285500.0,280634.88,20864376,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-09-28 12:00:00+05:30,2026-09-28,284500.0,285500.0,270000.0,270000.0,265399.0,21346064,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-09-29 12:00:00+05:30,2026-09-29,266000.0,276000.0,266000.0,272500.0,272500.0,15963864,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-09-30 12:00:00+05:30,2026-09-30,274500.0,276000.0,267500.0,268500.0,268500.0,16477580,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-01 12:00:00+05:30,2026-10-01,266500.0,276000.0,264500.0,276000.0,276000.0,13741073,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-02 12:00:00+05:30,2026-10-02,273500.0,277000.0,271500.0,276000.0,276000.0,11501250,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-06 12:00:00+05:30,2026-10-06,278500.0,279000.0,270000.0,272000.0,272000.0,12913819,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-07 12:00:00+05:30,2026-10-07,269500.0,279500.0,268500.0,268500.0,268500.0,16395504,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-08 12:00:00+05:30,2026-10-08,269500.0,270000.0,262000.0,262000.0,262000.0,21259056,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-12 12:00:00+05:30,2026-10-12,260000.0,262500.0,249500.0,250500.0,250500.0,19771955,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-13 12:00:00+05:30,2026-10-13,241500.0,244000.0,228000.0,232000.0,232000.0,26790913,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-14 12:00:00+05:30,2026-10-14,233500.0,241500.0,230000.0,232000.0,232000.0,19009052,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-15 12:00:00+05:30,2026-10-15,216500.0,221500.0,204500.0,210000.0,210000.0,34330565,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-16 12:00:00+05:30,2026-10-16,215000.0,222500.0,210500.0,215500.0,215500.0,18908560,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-19 12:00:00+05:30,2026-10-19,207000.0,219500.0,206500.0,218000.0,218000.0,17617415,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-20 12:00:00+05:30,2026-10-20,219500.0,219500.0,208750.0,211500.0,211500.0,16561224,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-21 12:00:00+05:30,2026-10-21,217000.0,228000.0,217000.0,223500.0,223500.0,17268762,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-22 12:00:00+05:30,2026-10-22,221500.0,226000.0,212000.0,214500.0,214500.0,11469322,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-23 12:00:00+05:30,2026-10-23,206000.0,215500.0,203500.0,215500.0,215500.0,16145972,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-26 12:00:00+05:30,2026-10-26,213500.0,216000.0,211500.0,213000.0,213000.0,11376006,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-27 12:00:00+05:30,2026-10-27,222000.0,225500.0,220000.0,222000.0,222000.0,14196879,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-28 12:00:00+05:30,2026-10-28,231000.0,243000.0,228000.0,242000.0,242000.0,17840544,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-29 12:00:00+05:30,2026-10-29,241000.0,249000.0,226000.0,232000.0,232000.0,24975596,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-10-30 12:00:00+05:30,2026-10-30,223500.0,229500.0,216500.0,225000.0,225000.0,19668075,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-02 12:00:00+05:30,2026-11-02,219000.0,232000.0,217000.0,229000.0,229000.0,14537981,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-03 12:00:00+05:30,2026-11-03,220500.0,223000.0,217000.0,219500.0,219500.0,13391670,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-04 12:00:00+05:30,2026-11-04,226500.0,228000.0,208000.0,218000.0,218000.0,22248738,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-05 12:00:00+05:30,2026-11-05,213000.0,213500.0,199800.0,201500.0,201500.0,24657743,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-06 12:00:00+05:30,2026-11-06,180000.0,196500.0,179200.0,188700.0,188700.0,35516270,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-09 12:00:00+05:30,2026-11-09,187200.0,195400.0,187000.0,189900.0,189900.0,19855892,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-10 12:00:00+05:30,2026-11-10,199400.0,201500.0,196400.0,198900.0,198900.0,15289184,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-11 12:00:00+05:30,2026-11-11,197100.0,206500.0,196300.0,206000.0,206000.0,16238236,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-12 12:00:00+05:30,2026-11-12,208500.0,214000.0,206000.0,208000.0,208000.0,19721557,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-13 12:00:00+05:30,2026-11-13,214000.0,216000.0,205000.0,206000.0,206000.0,12829515,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-16 12:00:00+05:30,2026-11-16,206500.0,208000.0,195000.0,196800.0,196800.0,16163286,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-17 12:00:00+05:30,2026-11-17,191400.0,195900.0,190100.0,190300.0,190300.0,16773338,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-18 12:00:00+05:30,2026-11-18,196900.0,199950.0,188800.0,194700.0,194700.0,17692254,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-19 12:00:00+05:30,2026-11-19,196000.0,196900.0,189800.0,196900.0,196900.0,12836690,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-20 12:00:00+05:30,2026-11-20,188100.0,189300.0,181400.0,183100.0,183100.0,17713847,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-25 12:00:00+05:30,2026-11-25,178500.0,179900.0,170000.0,170700.0,170700.0,22046619,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-26 12:00:00+05:30,2026-11-26,172900.0,176700.0,170700.0,171300.0,171300.0,13966982,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-27 12:00:00+05:30,2026-11-27,171200.0,179900.0,169000.0,179100.0,179100.0,14441255,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-11-30 12:00:00+05:30,2026-11-30,182500.0,191700.0,181200.0,191700.0,191700.0,24506445,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-12-01 12:00:00+05:30,2026-12-01,194100.0,198700.0,189200.0,193200.0,193200.0,17916945,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-12-02 12:00:00+05:30,2026-12-02,197300.0,202500.0,193100.0,195500.0,195500.0,16838236,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-12-03 12:00:00+05:30,2026-12-03,195500.0,202000.0,194500.0,201000.0,201000.0,14065306,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-12-04 12:00:00+05:30,2026-12-04,207500.0,210500.0,188400.0,188800.0,188800.0,26210588,KRW,apify_historical_prices,historical
+KRX,005930.KS,Samsung Electronics,1d,2026-12-07 12:00:00+05:30,2026-12-07,193000.0,193700.0,183100.0,185500.0,185500.0,16942596,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-09-04 12:00:00+05:30,2026-09-04,210500.0,215000.0,210000.0,213500.0,213500.0,648091,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-09-07 12:00:00+05:30,2026-09-07,216000.0,219500.0,213500.0,218000.0,218000.0,564721,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-09-08 12:00:00+05:30,2026-09-08,219000.0,219500.0,214000.0,214500.0,214500.0,576743,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-09-09 12:00:00+05:30,2026-09-09,214500.0,216000.0,209500.0,210000.0,210000.0,732219,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-09-10 12:00:00+05:30,2026-09-10,208500.0,210000.0,205500.0,208000.0,208000.0,867123,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-09-11 12:00:00+05:30,2026-09-11,204000.0,207500.0,203000.0,206500.0,206500.0,664529,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-09-14 12:00:00+05:30,2026-09-14,203000.0,206500.0,202000.0,204000.0,204000.0,384536,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-09-15 12:00:00+05:30,2026-09-15,204500.0,208500.0,203500.0,206000.0,206000.0,374601,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-09-16 12:00:00+05:30,2026-09-16,203000.0,203500.0,200000.0,201500.0,201500.0,525238,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-09-17 12:00:00+05:30,2026-09-17,202000.0,202500.0,198300.0,199000.0,199000.0,579237,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-09-18 12:00:00+05:30,2026-09-18,201500.0,202000.0,196100.0,197700.0,197700.0,1298902,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-09-21 12:00:00+05:30,2026-09-21,198400.0,198700.0,196100.0,197900.0,197900.0,616968,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-09-22 12:00:00+05:30,2026-09-22,201000.0,203500.0,200000.0,201000.0,201000.0,496158,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-09-23 12:00:00+05:30,2026-09-23,201000.0,201500.0,194000.0,194700.0,194700.0,1148820,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-09-28 12:00:00+05:30,2026-09-28,195700.0,200500.0,194300.0,197700.0,197700.0,660188,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-09-29 12:00:00+05:30,2026-09-29,196600.0,197200.0,193200.0,194800.0,194800.0,564810,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-09-30 12:00:00+05:30,2026-09-30,194900.0,196500.0,192800.0,193700.0,193700.0,497945,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-01 12:00:00+05:30,2026-10-01,193700.0,193700.0,191000.0,191200.0,191200.0,660052,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-02 12:00:00+05:30,2026-10-02,192800.0,193100.0,191000.0,192200.0,192200.0,436417,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-06 12:00:00+05:30,2026-10-06,194300.0,194700.0,190300.0,191100.0,191100.0,484955,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-07 12:00:00+05:30,2026-10-07,191300.0,191400.0,189000.0,189000.0,189000.0,514678,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-08 12:00:00+05:30,2026-10-08,188300.0,188400.0,183100.0,183800.0,183800.0,926786,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-12 12:00:00+05:30,2026-10-12,182400.0,185150.0,179500.0,180500.0,180500.0,598781,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-13 12:00:00+05:30,2026-10-13,176100.0,178300.0,173200.0,178000.0,178000.0,769004,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-14 12:00:00+05:30,2026-10-14,178000.0,183200.0,177800.0,179400.0,179400.0,611795,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-15 12:00:00+05:30,2026-10-15,174300.0,176100.0,171100.0,173600.0,173600.0,939052,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-16 12:00:00+05:30,2026-10-16,174100.0,183800.0,174000.0,180000.0,180000.0,670853,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-19 12:00:00+05:30,2026-10-19,175100.0,182900.0,175100.0,182900.0,182900.0,481726,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-20 12:00:00+05:30,2026-10-20,181800.0,185000.0,177000.0,178000.0,178000.0,436567,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-21 12:00:00+05:30,2026-10-21,180400.0,180700.0,177700.0,179500.0,179500.0,361024,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-22 12:00:00+05:30,2026-10-22,177800.0,179300.0,175500.0,176400.0,176400.0,435576,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-23 12:00:00+05:30,2026-10-23,172500.0,175400.0,171900.0,173600.0,173600.0,426572,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-26 12:00:00+05:30,2026-10-26,170900.0,176700.0,170900.0,174200.0,174200.0,492054,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-27 12:00:00+05:30,2026-10-27,176800.0,178700.0,173700.0,174300.0,174300.0,722561,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-28 12:00:00+05:30,2026-10-28,181100.0,186900.0,178000.0,178000.0,178000.0,1128218,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-29 12:00:00+05:30,2026-10-29,175400.0,177500.0,172100.0,174900.0,174900.0,689230,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-10-30 12:00:00+05:30,2026-10-30,174100.0,174800.0,170700.0,172300.0,172300.0,628191,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-11-02 12:00:00+05:30,2026-11-02,169600.0,177400.0,168600.0,175400.0,175400.0,483736,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-11-03 12:00:00+05:30,2026-11-03,173100.0,175100.0,168900.0,169000.0,169000.0,462201,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-11-04 12:00:00+05:30,2026-11-04,171300.0,172400.0,166000.0,170800.0,170800.0,672239,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-11-05 12:00:00+05:30,2026-11-05,177200.0,186000.0,177100.0,184900.0,184900.0,1470641,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-11-06 12:00:00+05:30,2026-11-06,174700.0,193700.0,174200.0,190200.0,190200.0,2023856,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-11-09 12:00:00+05:30,2026-11-09,189500.0,191500.0,186000.0,187100.0,187100.0,937038,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-11-10 12:00:00+05:30,2026-11-10,190500.0,197300.0,190500.0,193000.0,193000.0,1193206,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-11-11 12:00:00+05:30,2026-11-11,194200.0,197900.0,192000.0,194300.0,194300.0,1191593,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-11-12 12:00:00+05:30,2026-11-12,187500.0,189200.0,181100.0,181800.0,181800.0,1655748,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-11-13 12:00:00+05:30,2026-11-13,180800.0,183700.0,172000.0,172500.0,172500.0,1597403,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-11-16 12:00:00+05:30,2026-11-16,173300.0,178300.0,170700.0,172900.0,172900.0,789734,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-11-17 12:00:00+05:30,2026-11-17,170400.0,172900.0,169200.0,170000.0,170000.0,567572,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-11-18 12:00:00+05:30,2026-11-18,170900.0,172700.0,168000.0,170300.0,170300.0,533880,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-11-19 12:00:00+05:30,2026-11-19,170300.0,172400.0,167100.0,168300.0,168300.0,564753,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-11-25 12:00:00+05:30,2026-11-25,151700.0,161400.0,151700.0,159000.0,159000.0,832506,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-11-26 12:00:00+05:30,2026-11-26,158000.0,162200.0,158000.0,160200.0,160200.0,529521,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-11-27 12:00:00+05:30,2026-11-27,160400.0,164300.0,159900.0,163400.0,163400.0,428597,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-11-30 12:00:00+05:30,2026-11-30,164100.0,165000.0,161100.0,164200.0,164200.0,1144077,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-12-01 12:00:00+05:30,2026-12-01,164700.0,166300.0,162700.0,164600.0,164600.0,452970,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-12-02 12:00:00+05:30,2026-12-02,165800.0,166900.0,164700.0,166200.0,166200.0,527783,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-12-03 12:00:00+05:30,2026-12-03,164100.0,170300.0,164100.0,169600.0,169600.0,499727,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-12-04 12:00:00+05:30,2026-12-04,171200.0,173100.0,162000.0,162200.0,162200.0,742034,KRW,apify_historical_prices,historical
+KRX,035420.KS,NAVER Corporation,1d,2026-12-07 12:00:00+05:30,2026-12-07,163400.0,167000.0,159400.0,161300.0,161300.0,540191,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-09-04 12:00:00+05:30,2026-09-04,35700.0,36300.0,35600.0,36200.0,36200.0,1535335,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-09-07 12:00:00+05:30,2026-09-07,36550.0,36700.0,35850.0,36550.0,36550.0,1295033,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-09-08 12:00:00+05:30,2026-09-08,36900.0,36900.0,35400.0,35400.0,35400.0,1587142,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-09-09 12:00:00+05:30,2026-09-09,35400.0,35600.0,34950.0,35050.0,35050.0,1299529,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-09-10 12:00:00+05:30,2026-09-10,34750.0,35100.0,34500.0,34900.0,34900.0,1752207,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-09-11 12:00:00+05:30,2026-09-11,34200.0,34850.0,33800.0,34500.0,34500.0,1185883,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-09-14 12:00:00+05:30,2026-09-14,34000.0,34950.0,33850.0,34650.0,34650.0,937161,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-09-15 12:00:00+05:30,2026-09-15,34150.0,34850.0,34150.0,34500.0,34500.0,686046,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-09-16 12:00:00+05:30,2026-09-16,34200.0,34350.0,33350.0,33500.0,33500.0,1615415,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-09-17 12:00:00+05:30,2026-09-17,33650.0,34000.0,33450.0,33500.0,33500.0,1283101,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-09-18 12:00:00+05:30,2026-09-18,34000.0,34150.0,33300.0,33550.0,33550.0,1500065,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-09-21 12:00:00+05:30,2026-09-21,33600.0,33600.0,33000.0,33200.0,33200.0,1145771,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-09-22 12:00:00+05:30,2026-09-22,33500.0,34600.0,33400.0,34150.0,34150.0,1587572,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-09-23 12:00:00+05:30,2026-09-23,34200.0,34600.0,33400.0,33450.0,33450.0,1380964,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-09-28 12:00:00+05:30,2026-09-28,33550.0,34500.0,33500.0,34150.0,34150.0,1034523,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-09-29 12:00:00+05:30,2026-09-29,34100.0,34150.0,33400.0,33700.0,33700.0,1151814,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-09-30 12:00:00+05:30,2026-09-30,33850.0,34100.0,33450.0,33550.0,33550.0,876054,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-01 12:00:00+05:30,2026-10-01,33600.0,33750.0,33200.0,33550.0,33550.0,736254,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-02 12:00:00+05:30,2026-10-02,33550.0,33600.0,33050.0,33450.0,33450.0,1164476,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-06 12:00:00+05:30,2026-10-06,33700.0,33750.0,33300.0,33500.0,33500.0,1187823,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-07 12:00:00+05:30,2026-10-07,33550.0,33750.0,33000.0,33050.0,33050.0,1223719,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-08 12:00:00+05:30,2026-10-08,32900.0,32900.0,32200.0,32300.0,32300.0,1712465,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-12 12:00:00+05:30,2026-10-12,32300.0,32600.0,31650.0,32000.0,32000.0,1799763,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-13 12:00:00+05:30,2026-10-13,31050.0,31500.0,30250.0,31300.0,31300.0,2120019,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-14 12:00:00+05:30,2026-10-14,31300.0,32100.0,31150.0,31700.0,31700.0,1484255,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-15 12:00:00+05:30,2026-10-15,30950.0,31100.0,30350.0,31000.0,31000.0,2034489,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-16 12:00:00+05:30,2026-10-16,30700.0,32700.0,30650.0,31850.0,31850.0,1763035,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-19 12:00:00+05:30,2026-10-19,31800.0,32100.0,31150.0,32100.0,32100.0,1048996,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-20 12:00:00+05:30,2026-10-20,31700.0,32400.0,31100.0,31550.0,31550.0,993393,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-21 12:00:00+05:30,2026-10-21,31850.0,31850.0,30750.0,30950.0,30950.0,1592012,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-22 12:00:00+05:30,2026-10-22,30400.0,30875.0,30200.0,30350.0,30350.0,1009913,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-23 12:00:00+05:30,2026-10-23,29850.0,30300.0,29700.0,29950.0,29950.0,1429681,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-26 12:00:00+05:30,2026-10-26,29450.0,29950.0,29200.0,29550.0,29550.0,1182124,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-27 12:00:00+05:30,2026-10-27,29800.0,30100.0,29350.0,29500.0,29500.0,1112452,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-28 12:00:00+05:30,2026-10-28,29900.0,30650.0,29800.0,29800.0,29800.0,1398079,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-29 12:00:00+05:30,2026-10-29,29550.0,29850.0,29050.0,29300.0,29300.0,1078673,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-10-30 12:00:00+05:30,2026-10-30,29150.0,29700.0,28900.0,29450.0,29450.0,1235336,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-11-02 12:00:00+05:30,2026-11-02,29000.0,29900.0,28700.0,29700.0,29700.0,831554,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-11-03 12:00:00+05:30,2026-11-03,29450.0,29800.0,28600.0,28800.0,28800.0,967420,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-11-04 12:00:00+05:30,2026-11-04,28950.0,29200.0,28400.0,29100.0,29100.0,1596444,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-11-05 12:00:00+05:30,2026-11-05,30200.0,32450.0,30150.0,32200.0,32200.0,5009583,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-11-06 12:00:00+05:30,2026-11-06,30650.0,33000.0,30500.0,32300.0,32300.0,3707371,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-11-09 12:00:00+05:30,2026-11-09,32200.0,32650.0,31550.0,32100.0,32100.0,2160185,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-11-10 12:00:00+05:30,2026-11-10,32550.0,33300.0,31700.0,32050.0,32050.0,2034422,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-11-11 12:00:00+05:30,2026-11-11,32000.0,32750.0,31650.0,32000.0,32000.0,1700237,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-11-12 12:00:00+05:30,2026-11-12,31850.0,32150.0,31500.0,31700.0,31700.0,1778571,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-11-13 12:00:00+05:30,2026-11-13,31850.0,32500.0,31500.0,31700.0,31700.0,1557273,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-11-16 12:00:00+05:30,2026-11-16,31950.0,32750.0,31950.0,32450.0,32450.0,1517949,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-11-17 12:00:00+05:30,2026-11-17,32350.0,32350.0,31650.0,31700.0,31700.0,1000483,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-11-18 12:00:00+05:30,2026-11-18,31700.0,32150.0,31400.0,31800.0,31800.0,1082406,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-11-19 12:00:00+05:30,2026-11-19,32000.0,32700.0,31500.0,31900.0,31900.0,1274551,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-11-25 12:00:00+05:30,2026-11-25,29850.0,31250.0,29250.0,31000.0,31000.0,1132284,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-11-26 12:00:00+05:30,2026-11-26,30500.0,31250.0,30150.0,30200.0,30200.0,634357,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-11-27 12:00:00+05:30,2026-11-27,30200.0,31300.0,30200.0,31050.0,31050.0,894568,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-11-30 12:00:00+05:30,2026-11-30,31400.0,32100.0,30700.0,31500.0,31500.0,1891770,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-12-01 12:00:00+05:30,2026-12-01,31450.0,31800.0,30750.0,31000.0,31000.0,1336723,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-12-02 12:00:00+05:30,2026-12-02,31050.0,31450.0,30850.0,31350.0,31350.0,1250898,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-12-03 12:00:00+05:30,2026-12-03,31450.0,31750.0,31100.0,31750.0,31750.0,1192397,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-12-04 12:00:00+05:30,2026-12-04,31750.0,31950.0,30450.0,30450.0,30450.0,1362690,KRW,apify_historical_prices,historical
+KRX,035720.KS,Kakao Corporation,1d,2026-12-07 12:00:00+05:30,2026-12-07,30750.0,31700.0,30700.0,30850.0,30850.0,1199842,KRW,apify_historical_prices,historical

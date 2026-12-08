@@ -224,3 +224,200 @@ def test_purged_walk_forward_conformal_ledger_and_reports(tmp_path: Path):
         assert "NON-REAL" in out_paths["HKEX"].read_text(encoding="utf-8").upper()
     finally:
         store.close()
+
+
+def test_post_position_extraction_and_negation():
+    from hsp.sentiment import extract_post_position, stance_to_position, summarize_ticker_positions
+
+    assert extract_post_position("I'm long 0700.HK and added shares today") == "long"
+    assert extract_post_position("Not buying yet, staying cautious") == "none"
+    assert extract_post_position("삼성전자 추가 매수 홀딩 중입니다") == "long"
+    assert extract_post_position("沽空比亞迪，已清倉離場") == "short"
+    assert extract_post_position("唔會買入，觀望") == "none"
+    assert stance_to_position("LONG_BIAS") == "long"
+    assert stance_to_position("SHORT_BIAS") == "short"
+    assert stance_to_position("FLAT") == "none"
+
+    agg = summarize_ticker_positions(["I'm long Tencent", "買入騰訊", "Watchlist only"])
+    assert agg["position"] == "long" and agg["n_long"] == 2 and agg["n_short"] == 0
+
+
+def test_finalized_bar_gate_blocks_intraday_and_writes_realized_checks(tmp_path: Path):
+    from hsp.models import PredictionRecord, is_bar_finalized
+    from hsp.models.forecasting import _append_hash_chained_ledger
+
+    ok_early, rsn_early = is_bar_finalized(
+        "HKEX",
+        date(2026, 12, 8),
+        datetime(2026, 12, 8, 7, 0, tzinfo=UTC),  # before 08:00 close
+        data_origin="real",
+        now_dt=datetime(2026, 12, 8, 12, 0, tzinfo=UTC),
+    )
+    assert ok_early is False and "INTRADAY_PARTIAL_BAR" in rsn_early
+
+    ok_open, rsn_open = is_bar_finalized(
+        "KRX",
+        date(2026, 12, 8),
+        datetime(2026, 12, 8, 7, 0, tzinfo=UTC),
+        data_origin="real",
+        now_dt=datetime(2026, 12, 8, 5, 0, tzinfo=UTC),  # before 06:30 close
+    )
+    assert ok_open is False and "SESSION_NOT_FINALIZED_YET" in rsn_open
+
+    ok_final, rsn_final = is_bar_finalized(
+        "KRX",
+        date(2026, 12, 8),
+        datetime(2026, 12, 8, 7, 5, tzinfo=UTC),  # after 06:50 cutoff
+        data_origin="real",
+        now_dt=datetime(2026, 12, 8, 7, 10, tzinfo=UTC),
+    )
+    assert ok_final is True and rsn_final == "FINAL"
+
+    registry = UniverseRegistry.from_yaml(ROOT / "config" / "universe.yaml")
+    asset = registry.get_asset("0700.HK")
+    store = DuckDBStore(tmp_path / "chk.duckdb", tmp_path / "p")
+    try:
+        ledger_p = tmp_path / "prediction_ledger.jsonl"
+        checks_p = tmp_path / "realized_checks.jsonl"
+        rec = PredictionRecord(
+            pred_id="p_hk_1",
+            exchange="HKEX",
+            ticker="0700.HK",
+            asof_utc=datetime(2026, 12, 7, 8, 0, tzinfo=UTC),
+            target_session=date(2026, 12, 8),
+            last_close=340.0,
+            pred_logret=0.005,
+            pred_price=341.7043,
+            lo_80=330.0,
+            hi_80=350.0,
+            lo_90=325.0,
+            hi_90=355.0,
+            p_up=0.55,
+            model_id="Hybrid_v1",
+            feature_hash="abc",
+            status="OK",
+            data_origin=DataOrigin.REAL,
+        )
+        cur = store.conn.cursor()
+        df_p = pd.DataFrame([rec.model_dump(mode="python")])
+        df_p["data_origin"] = ["real"]
+        cur.register("_tp", df_p)
+        cur.execute("INSERT INTO predictions SELECT * FROM _tp")
+        cur.unregister("_tp")
+        cur.close()
+        _append_hash_chained_ledger(ledger_p, [rec])
+        orig_ledger_bytes = ledger_p.read_bytes()
+
+        # Insert a finalized real bar at 08:30 UTC (> 08:20 UTC cutoff)
+        store.upsert_price_bars(
+            [
+                PriceBar(
+                    exchange="HKEX",
+                    ticker="0700.HK",
+                    asset_name=asset.asset_name,
+                    bar_interval="1d",
+                    ts_utc=datetime(2026, 12, 8, 8, 0, tzinfo=UTC),
+                    session_date=date(2026, 12, 8),
+                    open=340.0,
+                    high=345.0,
+                    low=339.0,
+                    close=344.0,
+                    adj_close=344.0,
+                    volume=1_000_000,
+                    currency="HKD",
+                    source="apify_historical_prices",
+                    fetched_at_utc=datetime(2026, 12, 8, 8, 30, tzinfo=UTC),
+                    data_origin=DataOrigin.REAL,
+                )
+            ]
+        )
+        res = score_realized_predictions(
+            store,
+            ledger_path=ledger_p,
+            checks_path=checks_p,
+            now_dt=datetime(2026, 12, 8, 9, 0, tzinfo=UTC),
+        )
+        assert len(res) == 1 and res.iloc[0]["check_status"] == "FINAL_SCORED"
+        assert bool(res.iloc[0]["direction_hit"]) is True
+        assert bool(res.iloc[0]["in_80_band"]) is True
+        # Original ledger must be byte-for-byte untouched & checks ledger hash-verified
+        assert ledger_p.read_bytes() == orig_ledger_bytes
+        ok_chk, n_chk = verify_ledger_chain(checks_p)
+        assert ok_chk is True and n_chk == 1
+    finally:
+        store.close()
+
+
+def test_blind_gold_sample_and_per_lang_eval(tmp_path: Path):
+    from hsp.sentiment import SentimentResult, evaluate_sentiment_predictions, sample_blind_gold_set
+
+    store = DuckDBStore(tmp_path / "g.duckdb", tmp_path / "p")
+    try:
+        ts = datetime(2026, 12, 5, 4, 0, tzinfo=UTC)
+        posts = [
+            SocialPost(
+                post_id=f"g_kr_{i}",
+                source="naver",
+                exchange="KRX",
+                run_id="r",
+                native_id=str(i),
+                matched_ticker="005930.KS",
+                matched_via="alias",
+                text_raw="삼성전자 실적 상승",
+                text_clean="삼성전자 실적 상승",
+                created_at_utc=ts,
+                created_at_local=ts.replace(tzinfo=None),
+                available_at_utc=ts,
+                first_seen_at_utc=ts,
+                session_date=date(2026, 12, 7),
+                engagement_snapshot_utc=ts,
+                author_hash=f"ak{i}",
+                data_origin=DataOrigin.MOCK,
+            )
+            for i in range(4)
+        ] + [
+            SocialPost(
+                post_id=f"g_zh_{i}",
+                source="lihkg",
+                exchange="HKEX",
+                run_id="r",
+                native_id=f"z{i}",
+                matched_ticker="0700.HK",
+                matched_via="alias",
+                text_raw="騰訊盈利大升",
+                text_clean="騰訊盈利大升",
+                created_at_utc=ts,
+                created_at_local=ts.replace(tzinfo=None),
+                available_at_utc=ts,
+                first_seen_at_utc=ts,
+                session_date=date(2026, 12, 7),
+                engagement_snapshot_utc=ts,
+                author_hash=f"az{i}",
+                data_origin=DataOrigin.MOCK,
+            )
+            for i in range(4)
+        ]
+        store.upsert_social_posts(posts)
+        out_csv = tmp_path / "blind.csv"
+        bdf = sample_blind_gold_set(store, out_csv, n_per_lang=3, seed=42)
+        assert not bdf.empty
+        assert "stance" not in bdf.columns and "score" not in bdf.columns
+
+        bdf["gold_stance"] = ["bullish" if i % 2 == 0 else "bearish" for i in range(len(bdf))]
+        preds = pd.DataFrame(
+            [
+                {
+                    "post_id": r["post_id"],
+                    "ticker": r["matched_ticker"],
+                    "backend": "hf_hybrid",
+                    "stance": r["gold_stance"],
+                }
+                for _, r in bdf.iterrows()
+            ]
+        )
+        metrics = evaluate_sentiment_predictions(bdf, preds)
+        assert metrics["accuracy"] == 1.0
+        assert "kr" in metrics["by_language"] and "zh" in metrics["by_language"]
+        assert metrics["accuracy_ci95_hi"] <= 1.0
+    finally:
+        store.close()

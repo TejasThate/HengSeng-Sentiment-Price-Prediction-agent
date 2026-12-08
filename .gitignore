@@ -8,14 +8,17 @@ env/
 .env.*
 !.env.example
 
-# Raw & processed data (N-05: raw scraped text stays out of public repo)
+# Raw & processed data (N-05: raw scraped text & private DB stay out of public repo)
 data/raw/
 data/processed/
 data/*.duckdb
 data/*.duckdb.wal
 data/cache/
 data/gold/
-reports/generated/
+
+# Track sanitized non-PII outputs & sample dataset so reviewers can inspect without Apify credits
+!reports/generated/
+!data/sample/
 
 # Python caches & builds
 __pycache__/

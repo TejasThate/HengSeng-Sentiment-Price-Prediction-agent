@@ -1,0 +1,339 @@
+{
+  "total_social_rows": 939,
+  "valid_unique_rows": 906,
+  "duplicate_rows": 11,
+  "spam_rows": 18,
+  "quarantined_rows": 5,
+  "rejection_counts": {
+    "EMPTY_MESSAGE": 4,
+    "DUPLICATE_POST": 11,
+    "HIGH_SPAM_SCORE": 1
+  },
+  "missing_field_rates": {
+    "lihkg": {
+      "count": 64,
+      "likes_missing_pct": 0.0,
+      "views_missing_pct": 100.0,
+      "reposts_missing_pct": 100.0,
+      "followers_missing_pct": 100.0
+    },
+    "naver": {
+      "count": 681,
+      "likes_missing_pct": 0.0,
+      "views_missing_pct": 0.0,
+      "reposts_missing_pct": 100.0,
+      "followers_missing_pct": 100.0
+    },
+    "telegram": {
+      "count": 194,
+      "likes_missing_pct": 0.0,
+      "views_missing_pct": 0.0,
+      "reposts_missing_pct": 100.0,
+      "followers_missing_pct": 0.0
+    }
+  },
+  "truncated_runs": [
+    {
+      "run_id": "apify_naver_20261207T184700Z_e5852f36",
+      "provider": "apify_naver",
+      "n_items": 500,
+      "cost_usd": 1.0225499999999998,
+      "status": "TRUNCATED"
+    }
+  ],
+  "naver_pagination_supported": false,
+  "naver_actor_notes": "Confirmed via Apify actor inputSchema (hgservices/naver-stock-discussion-scraper): supports only stocks, dateFrom, maxResults newest-first; no page/cursor/dateTo pagination.",
+  "news_total_rows": 359,
+  "news_low_confidence_rows": 110,
+  "coverage_rows": [
+    {
+      "exchange": "HKEX",
+      "ticker": "0700.HK",
+      "source": "lihkg",
+      "total_posts": 3,
+      "valid_unique_posts": 3,
+      "days_with_valid_posts": 1,
+      "total_trading_days": 8,
+      "coverage_score": 0.125
+    },
+    {
+      "exchange": "HKEX",
+      "ticker": "0700.HK",
+      "source": "telegram",
+      "total_posts": 2,
+      "valid_unique_posts": 2,
+      "days_with_valid_posts": 1,
+      "total_trading_days": 8,
+      "coverage_score": 0.125
+    },
+    {
+      "exchange": "HKEX",
+      "ticker": "0700.HK",
+      "source": "ALL",
+      "total_posts": 5,
+      "valid_unique_posts": 5,
+      "days_with_valid_posts": 2,
+      "total_trading_days": 8,
+      "coverage_score": 0.25
+    },
+    {
+      "exchange": "HKEX",
+      "ticker": "9988.HK",
+      "source": "lihkg",
+      "total_posts": 31,
+      "valid_unique_posts": 30,
+      "days_with_valid_posts": 4,
+      "total_trading_days": 8,
+      "coverage_score": 0.5
+    },
+    {
+      "exchange": "HKEX",
+      "ticker": "9988.HK",
+      "source": "telegram",
+      "total_posts": 2,
+      "valid_unique_posts": 2,
+      "days_with_valid_posts": 2,
+      "total_trading_days": 8,
+      "coverage_score": 0.25
+    },
+    {
+      "exchange": "HKEX",
+      "ticker": "9988.HK",
+      "source": "ALL",
+      "total_posts": 33,
+      "valid_unique_posts": 32,
+      "days_with_valid_posts": 6,
+      "total_trading_days": 8,
+      "coverage_score": 0.75
+    },
+    {
+      "exchange": "HKEX",
+      "ticker": "1810.HK",
+      "source": "telegram",
+      "total_posts": 1,
+      "valid_unique_posts": 1,
+      "days_with_valid_posts": 1,
+      "total_trading_days": 8,
+      "coverage_score": 0.125
+    },
+    {
+      "exchange": "HKEX",
+      "ticker": "1810.HK",
+      "source": "ALL",
+      "total_posts": 1,
+      "valid_unique_posts": 1,
+      "days_with_valid_posts": 1,
+      "total_trading_days": 8,
+      "coverage_score": 0.125
+    },
+    {
+      "exchange": "HKEX",
+      "ticker": "3690.HK",
+      "source": "lihkg",
+      "total_posts": 3,
+      "valid_unique_posts": 3,
+      "days_with_valid_posts": 2,
+      "total_trading_days": 8,
+      "coverage_score": 0.25
+    },
+    {
+      "exchange": "HKEX",
+      "ticker": "3690.HK",
+      "source": "telegram",
+      "total_posts": 1,
+      "valid_unique_posts": 1,
+      "days_with_valid_posts": 1,
+      "total_trading_days": 8,
+      "coverage_score": 0.125
+    },
+    {
+      "exchange": "HKEX",
+      "ticker": "3690.HK",
+      "source": "ALL",
+      "total_posts": 4,
+      "valid_unique_posts": 4,
+      "days_with_valid_posts": 2,
+      "total_trading_days": 8,
+      "coverage_score": 0.25
+    },
+    {
+      "exchange": "HKEX",
+      "ticker": "1211.HK",
+      "source": "lihkg",
+      "total_posts": 27,
+      "valid_unique_posts": 22,
+      "days_with_valid_posts": 1,
+      "total_trading_days": 8,
+      "coverage_score": 0.125
+    },
+    {
+      "exchange": "HKEX",
+      "ticker": "1211.HK",
+      "source": "telegram",
+      "total_posts": 1,
+      "valid_unique_posts": 1,
+      "days_with_valid_posts": 1,
+      "total_trading_days": 8,
+      "coverage_score": 0.125
+    },
+    {
+      "exchange": "HKEX",
+      "ticker": "1211.HK",
+      "source": "ALL",
+      "total_posts": 28,
+      "valid_unique_posts": 23,
+      "days_with_valid_posts": 2,
+      "total_trading_days": 8,
+      "coverage_score": 0.25
+    },
+    {
+      "exchange": "KRX",
+      "ticker": "005930.KS",
+      "source": "naver",
+      "total_posts": 101,
+      "valid_unique_posts": 101,
+      "days_with_valid_posts": 1,
+      "total_trading_days": 8,
+      "coverage_score": 0.125
+    },
+    {
+      "exchange": "KRX",
+      "ticker": "005930.KS",
+      "source": "telegram",
+      "total_posts": 57,
+      "valid_unique_posts": 43,
+      "days_with_valid_posts": 6,
+      "total_trading_days": 8,
+      "coverage_score": 0.75
+    },
+    {
+      "exchange": "KRX",
+      "ticker": "005930.KS",
+      "source": "ALL",
+      "total_posts": 158,
+      "valid_unique_posts": 144,
+      "days_with_valid_posts": 6,
+      "total_trading_days": 8,
+      "coverage_score": 0.75
+    },
+    {
+      "exchange": "KRX",
+      "ticker": "000660.KS",
+      "source": "naver",
+      "total_posts": 100,
+      "valid_unique_posts": 100,
+      "days_with_valid_posts": 1,
+      "total_trading_days": 8,
+      "coverage_score": 0.125
+    },
+    {
+      "exchange": "KRX",
+      "ticker": "000660.KS",
+      "source": "telegram",
+      "total_posts": 19,
+      "valid_unique_posts": 16,
+      "days_with_valid_posts": 3,
+      "total_trading_days": 8,
+      "coverage_score": 0.375
+    },
+    {
+      "exchange": "KRX",
+      "ticker": "000660.KS",
+      "source": "ALL",
+      "total_posts": 119,
+      "valid_unique_posts": 116,
+      "days_with_valid_posts": 3,
+      "total_trading_days": 8,
+      "coverage_score": 0.375
+    },
+    {
+      "exchange": "KRX",
+      "ticker": "035420.KS",
+      "source": "naver",
+      "total_posts": 100,
+      "valid_unique_posts": 100,
+      "days_with_valid_posts": 1,
+      "total_trading_days": 8,
+      "coverage_score": 0.125
+    },
+    {
+      "exchange": "KRX",
+      "ticker": "035420.KS",
+      "source": "telegram",
+      "total_posts": 100,
+      "valid_unique_posts": 94,
+      "days_with_valid_posts": 7,
+      "total_trading_days": 8,
+      "coverage_score": 0.875
+    },
+    {
+      "exchange": "KRX",
+      "ticker": "035420.KS",
+      "source": "ALL",
+      "total_posts": 200,
+      "valid_unique_posts": 194,
+      "days_with_valid_posts": 7,
+      "total_trading_days": 8,
+      "coverage_score": 0.875
+    },
+    {
+      "exchange": "KRX",
+      "ticker": "035720.KS",
+      "source": "naver",
+      "total_posts": 190,
+      "valid_unique_posts": 189,
+      "days_with_valid_posts": 3,
+      "total_trading_days": 8,
+      "coverage_score": 0.375
+    },
+    {
+      "exchange": "KRX",
+      "ticker": "035720.KS",
+      "source": "ALL",
+      "total_posts": 190,
+      "valid_unique_posts": 189,
+      "days_with_valid_posts": 3,
+      "total_trading_days": 8,
+      "coverage_score": 0.375
+    },
+    {
+      "exchange": "KRX",
+      "ticker": "005380.KS",
+      "source": "naver",
+      "total_posts": 190,
+      "valid_unique_posts": 187,
+      "days_with_valid_posts": 2,
+      "total_trading_days": 8,
+      "coverage_score": 0.25
+    },
+    {
+      "exchange": "KRX",
+      "ticker": "005380.KS",
+      "source": "telegram",
+      "total_posts": 11,
+      "valid_unique_posts": 11,
+      "days_with_valid_posts": 4,
+      "total_trading_days": 8,
+      "coverage_score": 0.5
+    },
+    {
+      "exchange": "KRX",
+      "ticker": "005380.KS",
+      "source": "ALL",
+      "total_posts": 201,
+      "valid_unique_posts": 198,
+      "days_with_valid_posts": 4,
+      "total_trading_days": 8,
+      "coverage_score": 0.5
+    }
+  ],
+  "warnings": [
+    "Run apify_naver_20261207T184700Z_e5852f36 (apify_naver) flagged TRUNCATED at 500 items.",
+    "Low 10d trading-day coverage for 0700.HK (2/8 sessions, 5 posts).",
+    "Low 10d trading-day coverage for 1810.HK (1/8 sessions, 1 posts).",
+    "Low 10d trading-day coverage for 3690.HK (2/8 sessions, 4 posts).",
+    "Low 10d trading-day coverage for 1211.HK (2/8 sessions, 23 posts).",
+    "Low 10d trading-day coverage for 000660.KS (3/8 sessions, 116 posts).",
+    "Low 10d trading-day coverage for 035720.KS (3/8 sessions, 189 posts)."
+  ]
+}

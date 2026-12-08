@@ -218,6 +218,35 @@ DDL_STATEMENTS = [
         PRIMARY KEY (ticker, session_date)
     );
     """,
+    """
+    CREATE TABLE IF NOT EXISTS realized_checks (
+        check_id TEXT PRIMARY KEY,
+        pred_id TEXT,
+        pred_entry_hash TEXT,
+        exchange TEXT,
+        ticker TEXT,
+        target_session DATE,
+        last_close DOUBLE,
+        pred_price DOUBLE,
+        pred_logret DOUBLE,
+        lo_80 DOUBLE,
+        hi_80 DOUBLE,
+        lo_90 DOUBLE,
+        hi_90 DOUBLE,
+        realised_close DOUBLE,
+        realised_logret DOUBLE,
+        price_error DOUBLE,
+        abs_pct_error DOUBLE,
+        logret_error DOUBLE,
+        direction_hit BOOL,
+        in_80_band BOOL,
+        in_90_band BOOL,
+        check_status TEXT,
+        pending_reason TEXT,
+        bar_fetched_at_utc TIMESTAMPTZ,
+        checked_at_utc TIMESTAMPTZ
+    );
+    """,
 ]
 
 SOCIAL_PA_SCHEMA = DataFrameSchema(
