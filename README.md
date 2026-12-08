@@ -26,7 +26,7 @@ Modular Python pipeline predicting **`n+1` (next trading-session close)** return
 4. **Gold-Set Labeling Protocol:**
    - Export a blinded stratified EN/KR/ZH dataset (hiding all model predictions to avoid anchoring bias): `hsp gold-blind` (`data/gold/gold_blind_75.csv`).
    - **Labeling rule:** Annotate `gold_stance` (`bullish` / `neutral` / `bearish`) based on expected directional impact toward the stock's price, not the poster's general emotional mood, noting sarcasm or ambiguous posts in `gold_notes`.
-   - Evaluate accuracy & Macro-F1 per language with 95% Wilson / bootstrap CIs via `hsp eval-gold` (`reports/generated/gold_evaluation.json`). *(Prior unlabelled `68.7%` figure measured inter-backend agreement with the lexicon baseline only — awaiting manual gold labels.)*
+   - Evaluate accuracy & Macro-F1 per language with 95% Wilson / bootstrap CIs via `hsp eval-gold` ([`reports/generated/gold_evaluation.json`](reports/generated/gold_evaluation.json)). *(See verified 75-item blinded evaluation results below.)*
 
 ---
 
@@ -53,7 +53,22 @@ Evaluated across `46` purged expanding folds (`embargo = 1`, `9,176` OOS observa
   - `PlusBoth`: RMSE `0.024346`, $R^2_{\text{OS}}$ `-0.0360`, Dir Acc `47.7%`, DM `-0.25` (`p = 0.806`)
 - **Plain Assessment:** None of the price-core ML models beat the `ZeroReturn` MSE benchmark on daily equity returns, and the slight RMSE reduction from `PlusSocial` (`44` obs) is **not statistically significant** (`p = 0.721`). Trailing 252-day split-conformal bands calibrated at `80.56%` (`80%` target) and `90.48%` (`90%` target).
 
-### 2. Xiaomi (`1810.HK`) & Source Field Completeness
+### 2. Blinded Gold-Set Sentiment Validation (`reports/generated/gold_evaluation.json`, `n = 75`)
+Evaluated on `75` blinded, thread-verified items (`25 EN`, `25 KR`, `25 ZH` balanced across retail social & Telegram/Exa news; `31 neutral`, `25 bullish`, `19 bearish`) labeled strictly on price direction without showing model outputs:
+
+| Slice (`hf_hybrid`) | $n$ | Accuracy (95% Wilson CI) | Macro-F1 (95% Boot CI) | Cohen's $\kappa$ | Lexicon Baseline (Acc / Macro-F1) |
+|---|---:|---|---|---:|---:|
+| **OVERALL** | **75** | **58.7%** `[47.4%, 69.1%]` | **0.582** `[0.458, 0.693]` | **0.359** | 61.3% / 0.576 |
+| `lang = en` (`ProsusAI/finbert`) | 25 | **68.0%** `[48.4%, 82.8%]` | **0.682** `[0.476, 0.856]` | 0.519 | 52.0% / 0.478 |
+| `lang = zh` (`hw2942` ZH FinBERT) | 25 | **56.0%** `[37.1%, 73.3%]` | **0.541** `[0.316, 0.725]` | 0.316 | **84.0% / 0.824** |
+| `lang = kr` (`KR-FinBert-SC`) | 25 | **52.0%** `[33.5%, 70.0%]` | **0.476** `[0.265, 0.646]` | 0.240 | 48.0% / 0.434 |
+
+- **By Source (`hf_hybrid`):** `telegram` `80.0%` (`n=10`, CI `[49.0%, 94.3%]`), `lihkg` `66.7%` (`n=12`, Macro-F1 `0.267` due to neutral skew on short/sarcastic replies), `exa_news` `58.5%` (`n=41`, Macro-F1 `0.566`), `naver` `33.3%` (`n=12`, Macro-F1 `0.333`).
+- **Diagnostic Error Analysis (`31/75` misses; wide CIs on `n=25` slices):**
+  1. *Formal News vs Forum Slang Domain Mismatch:* `ProsusAI/finbert` strongly beats rule matching on English articles (`0.682` vs `0.478` Macro-F1), whereas Korean `KR-FinBert-SC` and the 409 MB Simplified Chinese `hw2942` news model default to `neutral` on Naver idioms (`작살나겟네`, `한강`) and Cantonese slang (`加倉`, `呢次我跟`).
+  2. *Sarcasm & Missing Parent Thread Context:* Both sarcasm (`咁燒得, 好事嚟喎!` mocking BYD fires in LIHKG thread `4188357`; Naver `김범수 무죄` irony) and brief thread replies (`呢次我跟` copying Peter So's Alibaba buy in thread `4185504`) cannot be inferred reliably by single-turn BERT models without parent-thread conditioning or full-context LLM cross-check (`--compare-llm`).
+
+### 3. Xiaomi (`1810.HK`) & Source Field Completeness
 - **`1810.HK` (Xiaomi) Social Exclusion:** Live LIHKG keyword + Finance-category (`catIds=["15"]`) scrapes yielded `0` standalone retail threads for `1810.HK`, and HK public retail Telegram groups failed actor accessibility checks (`INCOMPATIBLE`). Only institutional channel `@clsvip` (`1` post, categorized as `telegram_research_news`) and Exa News (`19` articles, score `-0.175`) matched `1810.HK`. Per our **zero-imputation invariant**, `1810.HK` is reported as `MISSING / INSUFFICIENT_SOCIAL` and masked from social overlays rather than fabricated as `0.0`.
 - **Naver Truncation Limit:** Verified via actor `inputSchema` that `hgservices/naver-stock-discussion-scraper` supports newest-first `maxResults` only (no page/cursor pagination).
 - **Per-Source Post Metadata Availability (Verified across `910` valid unique `social_posts` rows; missing values explicitly flagged via `*_missing` booleans):**

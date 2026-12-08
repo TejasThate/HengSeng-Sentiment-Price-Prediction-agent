@@ -1,0 +1,84 @@
+{
+  "n_evaluated": 75,
+  "accuracy": 0.5867,
+  "accuracy_ci95_lo": 0.4737,
+  "accuracy_ci95_hi": 0.6912,
+  "macro_f1": 0.5818,
+  "macro_f1_ci95_lo": 0.4583,
+  "macro_f1_ci95_hi": 0.6934,
+  "cohens_kappa": 0.3595,
+  "by_language": {
+    "en": {
+      "n": 25,
+      "accuracy": 0.68,
+      "accuracy_ci95_lo": 0.4841,
+      "accuracy_ci95_hi": 0.8279,
+      "macro_f1": 0.6825,
+      "macro_f1_ci95_lo": 0.4758,
+      "macro_f1_ci95_hi": 0.8563,
+      "cohens_kappa": 0.5192
+    },
+    "kr": {
+      "n": 25,
+      "accuracy": 0.52,
+      "accuracy_ci95_lo": 0.335,
+      "accuracy_ci95_hi": 0.6997,
+      "macro_f1": 0.4758,
+      "macro_f1_ci95_lo": 0.2652,
+      "macro_f1_ci95_hi": 0.6456,
+      "cohens_kappa": 0.2405
+    },
+    "zh": {
+      "n": 25,
+      "accuracy": 0.56,
+      "accuracy_ci95_lo": 0.3707,
+      "accuracy_ci95_hi": 0.7333,
+      "macro_f1": 0.5408,
+      "macro_f1_ci95_lo": 0.3161,
+      "macro_f1_ci95_hi": 0.725,
+      "cohens_kappa": 0.3159
+    }
+  },
+  "by_source": {
+    "exa_news": {
+      "n": 41,
+      "accuracy": 0.5854,
+      "accuracy_ci95_lo": 0.4337,
+      "accuracy_ci95_hi": 0.7224,
+      "macro_f1": 0.5657,
+      "macro_f1_ci95_lo": 0.4103,
+      "macro_f1_ci95_hi": 0.6883,
+      "cohens_kappa": 0.3799
+    },
+    "lihkg": {
+      "n": 12,
+      "accuracy": 0.6667,
+      "accuracy_ci95_lo": 0.3906,
+      "accuracy_ci95_hi": 0.8619,
+      "macro_f1": 0.2667,
+      "macro_f1_ci95_lo": 0.1961,
+      "macro_f1_ci95_hi": 0.3188,
+      "cohens_kappa": -0.0909
+    },
+    "naver": {
+      "n": 12,
+      "accuracy": 0.3333,
+      "accuracy_ci95_lo": 0.1381,
+      "accuracy_ci95_hi": 0.6094,
+      "macro_f1": 0.3333,
+      "macro_f1_ci95_lo": 0.0513,
+      "macro_f1_ci95_hi": 0.5152,
+      "cohens_kappa": 0.1724
+    },
+    "telegram": {
+      "n": 10,
+      "accuracy": 0.8,
+      "accuracy_ci95_lo": 0.4902,
+      "accuracy_ci95_hi": 0.9433,
+      "macro_f1": 0.4583,
+      "macro_f1_ci95_lo": 0.25,
+      "macro_f1_ci95_hi": 0.6667,
+      "cohens_kappa": 0.4118
+    }
+  }
+}
