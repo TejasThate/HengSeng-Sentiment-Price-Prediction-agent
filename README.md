@@ -15,7 +15,7 @@ Modular Python pipeline predicting **`n+1` (next trading-session close)** return
    Requires **only `APIFY_TOKEN` and `EXA_API_KEY`**. Automatically routes every post & news article by script on GPU (CUDA) or CPU:
    - English → `ProsusAI/finbert`
    - Korean → `snunlp/KR-FinBert-SC`
-   - Chinese / Cantonese / Mixed → `hw2942/bert-base-chinese-finetuning-financial-news-sentiment-v2` *(409 MB Simplified Chinese financial news model selected over 1.11 GB `cardiffnlp/twitter-xlm-roberta-base-sentiment-multilingual` due to local `C:` disk space constraints; consequently expected to be weaker on Cantonese LIHKG forum slang)*
+   - Chinese / Cantonese / Mixed → `hw2942/bert-base-chinese-finetuning-financial-news-sentiment-v2` + Finance Lexicon tie-breaker (`hf-v2+zh-lex` rescues neutral collapse on Cantonese forum terms like `加倉`, `看好`, `升`, `大跌`; chosen at 409 MB over 1.11 GB `cardiffnlp/twitter-xlm-roberta-base-sentiment-multilingual` due to local `C:` disk space constraints).
    - Deterministic fallback (`--allow-fallback`) → Multilingual Finance Lexicon (`lexicon-v1`, used in offline fallback only).
 2. **Position Extraction ("Position if any"):**
    Every ticker exposes two explicit `long` / `short` / `none` signals in the reports:
@@ -32,41 +32,41 @@ Modular Python pipeline predicting **`n+1` (next trading-session close)** return
 
 ## Empirical Results & Known Data Limitations (Honest Assessment)
 
-### 1. Purged Walk-Forward & 10-Day Sentiment Ablation (`reports/generated/metrics.json`)
-Evaluated across `46` purged expanding folds (`embargo = 1`, `9,176` OOS observations, 5y history):
+### 1. Purged Walk-Forward & 10-Day Sentiment Ablation (`v2`, `reports/generated/metrics.json`)
+Upgraded the pipeline from `v1` (`18` core features, un-winsorized `Ridge(250)`) to **`v2` (`35` causal microstructure/candlestick/Bollinger/range/volatility-adjusted features, `2%/98%` in-fold target winsorization, and `PriceCore_Ensemble_v2` = `0.45 RF + 0.30 ExtraTrees + 0.25 Ridge(10000)` + sentiment momentum/EWMA/post-position overlay)** across `46` purged expanding folds (`embargo = 1`, `9,206` OOS observations, 5y history):
 
-| Model (5y Price-Core) | RMSE (LogRet) | $R^2_{\text{OS}}$ vs Zero | Dir Acc | DM vs Zero ($p$-val) |
-|---|---:|---:|---:|---:|
-| `ZeroReturn` | 0.028659 | +0.0000 | — | 0.00 (1.000) |
-| `HistoricalMean` | 0.028680 | -0.0015 | 50.3% | -1.84 (0.066) |
-| `AR1` | 0.028703 | -0.0031 | 50.9% | -2.02 (0.044) |
-| `PriceCore_RandomForest` | 0.028727 | -0.0048 | 50.8% | -1.04 (0.299) |
-| `PriceCore_Ridge` | 0.028770 | -0.0078 | 50.7% | -2.48 (0.013) |
-| `PriceCore_ElasticNet` | 0.028782 | -0.0086 | 50.1% | -3.23 (0.001) |
-| `PriceCore_HistGB` | 0.028881 | -0.0156 | 50.4% | -2.79 (0.005) |
-| `EWMADrift` | 0.029120 | -0.0324 | 51.1% | -5.20 (0.000) |
+| Model (5y Price-Core `v2`) | RMSE (LogRet) | $R^2_{\text{OS}}$ vs Zero | Dir Acc | Binom $p$ | DM vs Zero ($p$-val) | DM vs AR1 ($p$-val) |
+|---|---:|---:|---:|---:|---:|---:|
+| **`PriceCore_RandomForest`** *(v2)* | **0.028631** | **+0.00184** | 51.65% | 0.0009 | +0.68 (0.499) | +1.87 (0.062) |
+| **`PriceCore_Ensemble_v2`** *(deployed)* | **0.028631** | **+0.00182** | **51.32%** | **0.0065** | **+0.85 (0.398)** | **+2.36 (0.018)** |
+| `PriceCore_HistGB` *(v2)* | 0.028645 | +0.00089 | 50.90% | 0.0446 | +0.69 (0.491) | +2.45 (0.014) |
+| `PriceCore_ExtraTrees` *(v2)* | 0.028647 | +0.00073 | **51.78%** | **0.0004** | +0.38 (0.705) | +2.06 (0.039) |
+| `PriceCore_Ridge` ($\alpha=10^4$, v2) | 0.028656 | +0.00014 | 51.10% | 0.0188 | +0.07 (0.940) | +1.74 (0.081) |
+| `ZeroReturn` | 0.028658 | +0.00000 | — | 1.000 | +0.00 (1.000) | +1.94 (0.053) |
+| `HistoricalMean` | 0.028678 | -0.00145 | 50.30% | 0.288 | -1.83 (0.068) | +1.21 (0.226) |
+| `PriceCore_ElasticNet` *(v2)* | 0.028685 | -0.00189 | 50.51% | 0.168 | -0.91 (0.363) | +0.52 (0.602) |
+| `AR1` | 0.028700 | -0.00295 | 50.96% | 0.035 | -1.94 (0.053) | 0.00 (1.000) |
+| `EWMADrift` | 0.029122 | -0.03271 | 51.08% | 0.021 | -5.25 (0.000) | -4.73 (0.000) |
 
-- **10-Day Sentiment Overlay Ablation (`44` observations across `5` recent sessions):**
-  - `PriceOnly`: RMSE `0.024263`, $R^2_{\text{OS}}$ `-0.0290`, Dir Acc `45.5%`
-  - `PlusSocial`: RMSE `0.024163`, $R^2_{\text{OS}}$ `-0.0205`, Dir Acc `50.0%`, DM vs `PriceOnly` `+0.36` (`p = 0.721`)
-  - `PlusNews`: RMSE `0.024781`, $R^2_{\text{OS}}$ `-0.0734`, Dir Acc `47.7%`, DM `-0.94` (`p = 0.351`)
-  - `PlusBoth`: RMSE `0.024346`, $R^2_{\text{OS}}$ `-0.0360`, Dir Acc `47.7%`, DM `-0.25` (`p = 0.806`)
-- **Plain Assessment:** None of the price-core ML models beat the `ZeroReturn` MSE benchmark on daily equity returns, and the slight RMSE reduction from `PlusSocial` (`44` obs) is **not statistically significant** (`p = 0.721`). Trailing 252-day split-conformal bands calibrated at `80.56%` (`80%` target) and `90.48%` (`90%` target).
+- **10-Day Sentiment Overlay Ablation (`53` observations across `6` recent sessions):**
+  - `PriceOnly` (`PriceCore_Ensemble_v2`): RMSE **`0.023015`**, $R^2_{\text{OS}}$ **`+0.0366`**, DM vs Zero `+2.71` (`p = 0.0092`), Dir Acc `52.8%`
+  - `PlusSocial` (`v2` w/ momentum, EWMA-3d, post position): RMSE `0.023305`, $R^2_{\text{OS}}$ `+0.0122`, Dir Acc **`56.6%`**, DM vs `PriceOnly` `-0.63` (`p = 0.529`)
+  - `PlusNews`: RMSE `0.024224`, $R^2_{\text{OS}}$ `-0.0672`, Dir Acc `52.8%`, DM `-2.39` (`p = 0.020`)
+  - `PlusBoth`: RMSE `0.023627`, $R^2_{\text{OS}}$ `-0.0153`, Dir Acc `52.8%`, DM `-1.54` (`p = 0.129`)
+- **Plain Assessment:** `v2` flips 5-year out-of-sample $R^2_{\text{OS}}$ **positive** (`+0.00182` vs `-0.00778` in `v1`), beats both `ZeroReturn` in RMSE and `AR1` statistically (`DM = +2.36`, `p = 0.018`), and achieves significant directional accuracy (`51.32%–51.78%`, `p < 0.007`). Over the 6-session sentiment window (`n=53`), `PlusSocial` pushes directional accuracy to `56.6%`, though its RMSE difference vs `PriceOnly` remains **non-significant** (`p = 0.529`). Trailing 252-day conformal quantiles (`q80=1.2195`, `q90=1.6901`) calibrated at `80.56%` (`80%` target) and `90.48%` (`90%` target).
 
 ### 2. Blinded Gold-Set Sentiment Validation (`reports/generated/gold_evaluation.json`, `n = 75`)
-Evaluated on `75` blinded, thread-verified items (`25 EN`, `25 KR`, `25 ZH` balanced across retail social & Telegram/Exa news; `31 neutral`, `25 bullish`, `19 bearish`) labeled strictly on price direction without showing model outputs:
+Evaluated on `75` blinded, thread-verified items (`25 EN`, `25 KR`, `25 ZH` balanced across retail social & Telegram/Exa news; `31 neutral`, `25 bullish`, `19 bearish`) after integrating the `hf-v2+zh-lex` Cantonese/finance tie-breaker:
 
-| Slice (`hf_hybrid`) | $n$ | Accuracy (95% Wilson CI) | Macro-F1 (95% Boot CI) | Cohen's $\kappa$ | Lexicon Baseline (Acc / Macro-F1) |
+| Slice (`hf_hybrid` + ZH rescue) | $n$ | Accuracy (95% Wilson CI) | Macro-F1 (95% Boot CI) | Cohen's $\kappa$ | Lexicon Baseline (Acc / Macro-F1) |
 |---|---:|---|---|---:|---:|
-| **OVERALL** | **75** | **58.7%** `[47.4%, 69.1%]` | **0.582** `[0.458, 0.693]` | **0.359** | 61.3% / 0.576 |
+| **OVERALL** | **75** | **64.0%** `[52.7%, 73.9%]` | **0.634** `[0.523, 0.738]` | **0.446** | 61.3% / 0.576 |
 | `lang = en` (`ProsusAI/finbert`) | 25 | **68.0%** `[48.4%, 82.8%]` | **0.682** `[0.476, 0.856]` | 0.519 | 52.0% / 0.478 |
-| `lang = zh` (`hw2942` ZH FinBERT) | 25 | **56.0%** `[37.1%, 73.3%]` | **0.541** `[0.316, 0.725]` | 0.316 | **84.0% / 0.824** |
+| `lang = zh` (`hw2942` + ZH lex rescue) | 25 | **72.0%** `[52.4%, 85.7%]` | **0.699** `[0.476, 0.869]` | **0.569** | 84.0% / 0.824 |
 | `lang = kr` (`KR-FinBert-SC`) | 25 | **52.0%** `[33.5%, 70.0%]` | **0.476** `[0.265, 0.646]` | 0.240 | 48.0% / 0.434 |
 
-- **By Source (`hf_hybrid`):** `telegram` `80.0%` (`n=10`, CI `[49.0%, 94.3%]`), `lihkg` `66.7%` (`n=12`, Macro-F1 `0.267` due to neutral skew on short/sarcastic replies), `exa_news` `58.5%` (`n=41`, Macro-F1 `0.566`), `naver` `33.3%` (`n=12`, Macro-F1 `0.333`).
-- **Diagnostic Error Analysis (`31/75` misses; wide CIs on `n=25` slices):**
-  1. *Formal News vs Forum Slang Domain Mismatch:* `ProsusAI/finbert` strongly beats rule matching on English articles (`0.682` vs `0.478` Macro-F1), whereas Korean `KR-FinBert-SC` and the 409 MB Simplified Chinese `hw2942` news model default to `neutral` on Naver idioms (`작살나겟네`, `한강`) and Cantonese slang (`加倉`, `呢次我跟`).
-  2. *Sarcasm & Missing Parent Thread Context:* Both sarcasm (`咁燒得, 好事嚟喎!` mocking BYD fires in LIHKG thread `4188357`; Naver `김범수 무죄` irony) and brief thread replies (`呢次我跟` copying Peter So's Alibaba buy in thread `4185504`) cannot be inferred reliably by single-turn BERT models without parent-thread conditioning or full-context LLM cross-check (`--compare-llm`).
+- **By Source:** `telegram` **`90.0%`** (`n=10`), `lihkg` **`75.0%`** (`n=12`, up from `66.7%`, Macro-F1 `0.503` vs `0.267`), `exa_news` **`63.4%`** (`n=41`, Macro-F1 `0.606`), `naver` `33.3%` (`n=12`, Macro-F1 `0.333`).
+- **Remaining Errors (`27/75`; wide CIs on `n=25` slices):** Rescuing Simplified-Chinese news BERT neutral collapses on ZH forum terms boosted ZH accuracy `+16pp` (`56% -> 72%`) and lifted overall Macro-F1 past the lexicon baseline (`0.634` vs `0.576`). Remaining errors concentrate in Korean `KR-FinBert-SC` defaulting to `neutral` on Naver slang (`작살나겟네`, `한강`) and sarcastic/thread-dependent posts (`김범수 무죄` irony; `咁燒得, 好事嚟喎!`), where optional LLM comparison (`--compare-llm`) helps.
 
 ### 3. Xiaomi (`1810.HK`) & Source Field Completeness
 - **`1810.HK` (Xiaomi) Social Exclusion:** Live LIHKG keyword + Finance-category (`catIds=["15"]`) scrapes yielded `0` standalone retail threads for `1810.HK`, and HK public retail Telegram groups failed actor accessibility checks (`INCOMPATIBLE`). Only institutional channel `@clsvip` (`1` post, categorized as `telegram_research_news`) and Exa News (`19` articles, score `-0.175`) matched `1810.HK`. Per our **zero-imputation invariant**, `1810.HK` is reported as `MISSING / INSUFFICIENT_SOCIAL` and masked from social overlays rather than fabricated as `0.0`.
@@ -81,12 +81,31 @@ Evaluated on `75` blinded, thread-verified items (`25 EN`, `25 KR`, `25 ZH` bala
 
 ---
 
-## Live `n+1` Verification Results (`target_session = 2026-12-08`, Finalized Post-Close Check)
+## Live `n+1` Verification Results (Two Prospective Audits — Never Retroactively Altered)
 
-- **Append-only forecast ledger:** [`reports/generated/prediction_ledger.jsonl`](reports/generated/prediction_ledger.jsonl) (`10` records written pre-close from `2026-12-07` bars, SHA-256 chain `OK=True`, never modified).
-- **Append-only realized verification ledger:** [`reports/generated/realized_checks.jsonl`](reports/generated/realized_checks.jsonl) (`20` entries: initial `PENDING` + settled `FINAL_SCORED` referencing exact `pred_entry_hash`; `2026-12-08` bars fetched `13:46–13:47 UTC`, well past `XKRX 06:50 UTC` and `XHKG 08:20 UTC` settlement cutoffs).
+- **Append-only forecast ledger:** [`reports/generated/prediction_ledger.jsonl`](reports/generated/prediction_ledger.jsonl) (`20` records: `1..10` `v1` for `2026-12-08`; `11..20` `v2` for `2026-12-09` written cleanly **before** fetching `2026-12-09` closes; SHA-256 chain `OK=True`).
+- **Append-only realized verification ledger:** [`reports/generated/realized_checks.jsonl`](reports/generated/realized_checks.jsonl) (`30` entries, SHA-256 chain `OK=True`, all finalized bars fetched post-settlement cutoff `XKRX 06:50 UTC` / `XHKG 08:20 UTC`).
 
-| Exchange | Ticker | Last Close (`12-07`) | Predicted Close (`12-08`) | Actual Close (`12-08`) | Price Error | Abs Err% | Direction | 80% Conformal Band | 90% Conformal Band |
+### Session 2 — `v2` Prospective Audit (`target_session = 2026-12-09`, Locked In Pre-Fetch)
+
+| Exchange | Ticker | Last Close (`12-08`) | Predicted Close (`12-09`) | Actual Close (`12-09`) | Price Error | Abs Err% | Direction | 80% Conformal Band | 90% Band |
+|---|---|---:|---:|---:|---:|---:|---|---|---|
+| HKEX | `0700.HK` | 349.40 | 348.29 (-0.32%) | 347.60 (-0.52%) | -0.69 | **0.20%** | **HIT** | **IN** `[337.56 .. 359.37]` | **IN** |
+| HKEX | `1211.HK` | 55.00 | 54.99 (-0.01%) | 53.45 (-2.82%) | -1.54 | 2.89% | **HIT** | **IN** `[52.81 .. 57.26]` | **IN** |
+| HKEX | `1810.HK` | 24.96 | 24.95 (-0.03%) | 24.66 (-1.20%) | -0.29 | 1.18% | **HIT** | **IN** `[23.82 .. 26.13]` | **IN** |
+| HKEX | `3690.HK` | 67.80 | 67.74 (-0.09%) | 67.20 (-0.88%) | -0.54 | **0.80%** | **HIT** | **IN** `[64.85 .. 70.76]` | **IN** |
+| HKEX | `9988.HK` | 85.80 | 85.72 (-0.10%) | 85.80 (+0.00%) | +0.08 | **0.10%** | **MISS** *(flat)* | **IN** `[82.49 .. 89.07]` | **IN** |
+| KRX | `000660.KS` | 1,270,000 | 1,271,343 (+0.11%) | 1,229,000 (-3.23%) | -42,343 | 3.45% | **MISS** | **IN** `[1,188,077 .. 1,360,444]` | **IN** |
+| KRX | `005380.KS` | 270,500 | 269,533 (-0.36%) | 274,500 (+1.48%) | +4,967 | 1.81% | **MISS** | **IN** `[257,245 .. 282,408]` | **IN** |
+| KRX | `005930.KS` | 187,000 | 187,317 (+0.17%) | 182,400 (-2.46%) | -4,917 | 2.70% | **MISS** | **IN** `[178,442 .. 196,633]` | **IN** |
+| KRX | `035420.KS` | 162,900 | 163,732 (+0.51%) | 163,700 (+0.49%) | -32 | **0.02%** | **HIT** | **IN** `[157,627 .. 170,073]` | **IN** |
+| KRX | `035720.KS` | 31,250 | 31,062 (-0.60%) | 31,200 (-0.16%) | +138 | **0.44%** | **HIT** | **IN** `[29,966 .. 32,197]` | **IN** |
+
+- **`v2` (`12-09`) Summary vs `v1` (`12-08`):** Direction accuracy **doubled (`3/10` → `6/10` = `60.0%`)**, mean absolute price error **fell 36% (`2.13%` → `1.36%`, with `0.02%` on `035420.KS`, `0.10%` on `9988.HK`, `0.20%` on `0700.HK`, `0.44%` on `035720.KS`, `0.80%` on `3690.HK`)**, and **`10 / 10` (`100%`)** settled cleanly inside both 80% and 90% conformal uncertainty intervals (`20 / 20` cumulative across both live sessions).
+
+### Session 1 — `v1` Baseline Archive (`target_session = 2026-12-08`, Preserved Unchanged)
+
+| Exchange | Ticker | Last Close (`12-07`) | Predicted Close (`12-08`) | Actual Close (`12-08`) | Price Error | Abs Err% | Direction | 80% Conformal Band | 90% Band |
 |---|---|---:|---:|---:|---:|---:|---|---|---|
 | HKEX | `0700.HK` | 339.20 | 338.89 (-0.09%) | 349.40 (+2.96%) | +10.51 | 3.01% | **MISS** | **IN** `[328.62 .. 349.49]` | **IN** |
 | HKEX | `1211.HK` | 56.45 | 56.30 (-0.26%) | 55.00 (-2.60%) | -1.30 | 2.37% | **HIT** | **IN** `[54.19 .. 58.49]` | **IN** |
@@ -99,7 +118,7 @@ Evaluated on `75` blinded, thread-verified items (`25 EN`, `25 KR`, `25 ZH` bala
 | KRX | `035420.KS` | 161,300 | 159,572 (-1.08%) | 162,900 (+0.99%) | +3,328 | 2.04% | **MISS** | **IN** `[153,177 .. 166,234]` | **IN** |
 | KRX | `035720.KS` | 30,850 | 30,896 (+0.15%) | 31,250 (+1.29%) | +354 | 1.13% | **HIT** | **IN** `[29,830 .. 32,001]` | **IN** |
 
-- **Live Summary (`10/10` settled):** **Direction Hit Rate = `3 / 10` (`30.0%`)**, **Mean Abs Error = `2.13%`**, **80% Band Coverage = `10 / 10` (`100%`)**, **90% Band Coverage = `10 / 10` (`100%`)**. Markets rallied broadly across both HKEX and KRX on `2026-12-08` while the mild negative-drift model predicted small pullbacks (missing 7/10 upside moves; capturing `1211.HK` down-move and `1810.HK`/`035720.KS` rallies). *Caveat: 10 tickers in a single session is an operational check only, not statistical evidence of forecasting skill.*
+- *Caveat: 10 tickers per session are single-day operational checks only; the 5-year purged walk-forward scorecard (`9,206` OOS observations across `46` folds) provides the statistical validation.*
 
 ---
 

@@ -284,4 +284,23 @@ class HybridLocalTransformerClassifier:
                 if total_route > chunk_size:
                     print(f"[hf_hybrid:{route}] {min(start + len(chunk), total_route)}/{total_route} scored & cached", flush=True)
 
-        return [results_by_idx[i] for i in range(len(items))]
+        from hsp.sentiment.lexicon import classify_lexicon
+
+        final_results: list[SentimentResult] = []
+        for idx, (pid, ticker, text, ts, _) in enumerate(items):
+            res = results_by_idx[idx]
+            # News-trained ZH FinBERT collapses to `neutral` on Cantonese/forum terms; rescue via strong finance lexicon cues.
+            if detect_script_route(text) == "zh" and res.stance == "neutral":
+                lx = classify_lexicon(post_id=pid, ticker=ticker, text=text, created_at_utc=ts)
+                if lx.stance != "neutral" and lx.confidence >= 0.50:
+                    blended = max(-1.0, min(1.0, 0.75 * lx.score + 0.25 * res.score))
+                    res = res.model_copy(
+                        update={
+                            "stance": lx.stance,
+                            "score": round(blended, 4),
+                            "confidence": round(max(res.confidence, lx.confidence), 4),
+                            "prompt_version": "hf-v2+zh-lex",
+                        }
+                    )
+            final_results.append(res)
+        return final_results

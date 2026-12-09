@@ -512,7 +512,7 @@ def generate_visual_reports(
 
     non_real = any(o in ("mock", "synthetic") for o in origins)
     sent_backend = ", ".join(backends) if backends else "unscored"
-    scorecard_rows = (wf_result or {}).get("scorecard", [])[:8]
+    scorecard_rows = (wf_result or {}).get("scorecard", [])[:12]
     ablation_rows = (ablation_result or {}).get("ablation", [])
     ablation_n = (ablation_result or {}).get("n_sentiment_obs", 0)
     gen_at = now_utc().strftime("%Y-%m-%d %H:%M UTC")

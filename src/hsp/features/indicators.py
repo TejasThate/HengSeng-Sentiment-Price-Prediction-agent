@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Literal
@@ -10,7 +11,9 @@ import numpy as np
 import pandas as pd
 
 from hsp.core.errors import LeakageError
+from hsp.core.time_utils import align_to_session_bucket
 from hsp.levels.sr_levels import compute_atr, compute_level_set
+from hsp.sentiment.lexicon import extract_post_position
 from hsp.storage.duckdb_store import DuckDBStore
 from hsp.universe.registry import UniverseRegistry
 
@@ -32,9 +35,13 @@ def compute_ticker_technicals(bars: pd.DataFrame) -> pd.DataFrame:
         return pd.DataFrame()
 
     df = bars.sort_values("session_date").drop_duplicates(subset=["session_date"], keep="last").reset_index(drop=True)
+    open_p = df["open"].astype(float)
+    high_p = df["high"].astype(float)
+    low_p = df["low"].astype(float)
     close = df["close"].astype(float)
     vol = df["volume"].astype(float)
     log_close = np.log(close)
+    prev_close = close.shift(1)
 
     out = pd.DataFrame(
         {
@@ -43,10 +50,12 @@ def compute_ticker_technicals(bars: pd.DataFrame) -> pd.DataFrame:
             "session_date": pd.to_datetime(df["session_date"]).dt.date,
             "asof_utc": pd.to_datetime(df["ts_utc"], utc=True),
             "close": close,
+            "is_hkex": (df["exchange"].astype(str) == "HKEX").astype(float),
             "logret_1d": log_close.diff(1),
             "logret_2d": log_close.diff(2),
             "logret_5d": log_close.diff(5),
             "logret_20d": log_close.diff(20),
+            "logret_60d": log_close.diff(60),
         }
     )
 
@@ -73,10 +82,35 @@ def compute_ticker_technicals(bars: pd.DataFrame) -> pd.DataFrame:
     vol_std = log_vol.rolling(20, min_periods=10).std(ddof=1).replace(0.0, np.nan)
     out["volume_z_20"] = (log_vol - vol_mean) / vol_std
 
+    sma10 = close.rolling(10, min_periods=5).mean()
     sma20 = close.rolling(20, min_periods=5).mean()
+    std20 = close.rolling(20, min_periods=10).std(ddof=1)
     sma50 = close.rolling(50, min_periods=10).mean()
     out["close_to_sma20"] = (close / sma20) - 1.0
     out["close_to_sma50"] = (close / sma50) - 1.0
+
+    # Causal intraday candlestick & range structure parameters (v2)
+    hl_range = (high_p - low_p).replace(0.0, np.nan)
+    out["clv"] = ((close - low_p) - (high_p - close)) / hl_range
+    out["intraday_ret"] = np.log(close / open_p.replace(0.0, np.nan))
+    out["overnight_gap"] = np.log(open_p / prev_close.replace(0.0, np.nan))
+    out["upper_wick"] = (high_p - np.maximum(open_p, close)) / close
+    out["lower_wick"] = (np.minimum(open_p, close) - low_p) / close
+    out["bb_z20"] = (close - sma20) / std20.replace(0.0, np.nan)
+
+    hi60 = high_p.rolling(60, min_periods=20).max()
+    lo60 = low_p.rolling(60, min_periods=20).min()
+    out["range_pos_60"] = (close - lo60) / (hi60 - lo60).replace(0.0, np.nan)
+
+    hi20 = high_p.rolling(20, min_periods=10).max()
+    lo20 = low_p.rolling(20, min_periods=10).min()
+    out["dist_hi20"] = (hi20 - close) / close
+    out["dist_lo20"] = (close - lo20) / close
+
+    out["signed_vz"] = np.sign(ret1) * out["volume_z_20"]
+    out["r1_vol_adj"] = ret1 / out["realized_vol_20d"].replace(0.0, np.nan)
+    out["r5_vol_adj"] = out["logret_5d"] / (out["realized_vol_20d"] * math.sqrt(5.0)).replace(0.0, np.nan)
+    out["mr_gap_5_20"] = (close / sma10 - 1.0) - (close / sma50 - 1.0)
 
     sess_ts = pd.to_datetime(out["session_date"])
     out["day_of_week"] = sess_ts.dt.day_of_week.astype(int)
@@ -139,6 +173,14 @@ def build_asof_feature_matrix(
             """
         ).df()
         buckets_df = cur.execute("SELECT * FROM sentiment_buckets").df()
+        pos_posts_df = cur.execute(
+            """
+            SELECT matched_ticker, source, available_at_utc,
+                   trim(coalesce(title, '') || ' ' || coalesce(text_clean, '')) AS txt
+            FROM social_posts
+            WHERE NOT is_spam AND is_cluster_rep AND source IN ('lihkg', 'naver', 'telegram')
+            """
+        ).df()
     finally:
         cur.close()
 
@@ -168,10 +210,13 @@ def build_asof_feature_matrix(
         frames.append(compute_ticker_technicals(grp))
 
     feat = pd.concat(frames, ignore_index=True)
-    # Cross-sectional equal-weight exchange 1d return strictly at matching session_date
+    # Cross-sectional equal-weight exchange 1d & 5d return strictly at matching session_date
     ex_ret = feat.groupby(["exchange", "session_date"])["logret_1d"].transform("mean")
     feat["exchange_eq_ret_1d"] = ex_ret
     feat["excess_ret_1d"] = feat["logret_1d"] - feat["exchange_eq_ret_1d"]
+    ex_ret5 = feat.groupby(["exchange", "session_date"])["logret_5d"].transform("mean")
+    feat["exchange_eq_ret_5d"] = ex_ret5
+    feat["excess_ret_5d"] = feat["logret_5d"] - feat["exchange_eq_ret_5d"]
 
     # Attach causal Support/Resistance distances on recent tail
     feat = _attach_causal_sr_distances(feat, bars_df, max_tail_rows=sr_tail_rows)
@@ -184,6 +229,11 @@ def build_asof_feature_matrix(
     feat["retail_bullishness"] = np.nan
     feat["retail_disagreement"] = np.nan
     feat["retail_mention_z"] = np.nan
+    feat["retail_s_mom_1d"] = np.nan
+    feat["retail_ewma_3d"] = np.nan
+    feat["retail_mention_growth"] = np.nan
+    feat["retail_pos_net"] = np.nan
+    feat["retail_news_div"] = np.nan
     feat["retail_sentiment_missing"] = True
 
     feat["inst_tg_s_shrunk"] = np.nan
@@ -230,7 +280,51 @@ def build_asof_feature_matrix(
                 feat.loc[mask, "news_n_posts"] = int(brow["n_posts"] or 0)
                 feat.loc[mask, "news_sentiment_missing"] = int(brow["n_posts"] or 0) == 0
 
+    # Attach causal sentiment momentum, EWMA, mention growth, retail-news divergence & mined post position
     feat = feat.sort_values(["ticker", "session_date"]).reset_index(drop=True)
+    if not pos_posts_df.empty:
+        pos_posts_df["available_at_utc"] = pd.to_datetime(pos_posts_df["available_at_utc"], utc=True)
+        if cutoff_utc is not None:
+            pos_posts_df = pos_posts_df[pos_posts_df["available_at_utc"] <= cutoff_utc].copy()
+        if not pos_posts_df.empty:
+            pos_counts: dict[tuple[str, object], list[int]] = {}
+            for _, pr_row in pos_posts_df.iterrows():
+                tk_p = str(pr_row["matched_ticker"])
+                try:
+                    cal_c = registry.get_asset(tk_p).calendar_code
+                    sd_p, _ = align_to_session_bucket(pr_row["available_at_utc"].to_pydatetime(), cal_c)
+                except Exception:
+                    continue
+                pos_lbl = extract_post_position(str(pr_row["txt"] or ""))
+                slot = pos_counts.setdefault((tk_p, sd_p), [0, 0, 0])
+                slot[0] += 1
+                if pos_lbl == "long":
+                    slot[1] += 1
+                elif pos_lbl == "short":
+                    slot[2] += 1
+            for (tk_p, sd_p), (tot_p, n_l, n_s) in pos_counts.items():
+                mk = (feat["ticker"] == tk_p) & (feat["session_date"] == sd_p) & (~feat["retail_sentiment_missing"])
+                if mk.any():
+                    feat.loc[mk, "retail_pos_net"] = (n_l - n_s) / max(1, tot_p)
+
+    for tk_g, grp_idx in feat.groupby("ticker").groups.items():
+        sub_idx = list(grp_idx)
+        sub_f = feat.loc[sub_idx]
+        valid_mask = ~sub_f["retail_sentiment_missing"]
+        if valid_mask.any():
+            v_idx = sub_f.index[valid_mask]
+            s_vals = feat.loc[v_idx, "retail_s_shrunk"].astype(float)
+            m_vals = feat.loc[v_idx, "retail_n_posts"].astype(float)
+            feat.loc[v_idx, "retail_s_mom_1d"] = s_vals.diff(1)
+            feat.loc[v_idx, "retail_ewma_3d"] = s_vals.ewm(span=3, adjust=False, min_periods=1).mean()
+            prev_m = m_vals.shift(1)
+            feat.loc[v_idx, "retail_mention_growth"] = (m_vals - prev_m) / (prev_m + 1.0)
+
+    both_valid = (~feat["retail_sentiment_missing"]) & (~feat["news_sentiment_missing"])
+    feat.loc[both_valid, "retail_news_div"] = (
+        feat.loc[both_valid, "retail_s_shrunk"] - feat.loc[both_valid, "news_s_shrunk"]
+    )
+
     if export_parquet and not feat.empty:
         for ex, grp in feat.groupby("exchange"):
             out_dir = store.processed_dir / "features" / f"exchange={ex}"

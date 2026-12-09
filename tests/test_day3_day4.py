@@ -421,3 +421,46 @@ def test_blind_gold_sample_and_per_lang_eval(tmp_path: Path):
         assert metrics["accuracy_ci95_hi"] <= 1.0
     finally:
         store.close()
+
+
+def test_zh_slang_rescue_and_v2_ensemble_features(tmp_path: Path):
+    from hsp.models.forecasting import CORE_FEATURE_COLS
+    from hsp.sentiment.models import SentimentResult
+
+    # ZH transformer returning `neutral` on strong Cantonese slang gets rescued by lexicon
+    clf = HybridLocalTransformerClassifier(cache_path=tmp_path / "hf_v2_cache.jsonl")
+    mock_zh = MagicMock()
+    mock_zh.model_id = "hw2942/test"
+    ts = datetime(2026, 12, 5, 4, 0, tzinfo=UTC)
+    mock_zh.classify_batch.side_effect = lambda items, backend_label=None: [
+        SentimentResult(
+            post_id=it[0],
+            ticker=it[1],
+            backend="hf_hybrid",
+            model_version="hw2942/test",
+            prompt_version="hf-v1",
+            stance="neutral",
+            score=0.0,
+            confidence=0.55,
+            relevance=it[4],
+            created_at_utc=it[3],
+        )
+        for it in items
+    ]
+    clf._models["zh"] = mock_zh
+    res = clf.classify_batch([("p_zh", "9988.HK", "我都加倉加倉買入看好騰訊大升", ts, 0.9)])
+    assert res[0].stance == "bullish" and res[0].prompt_version == "hf-v2+zh-lex"
+
+    # v2 feature space builds cleanly on synthetic panel
+    reg = UniverseRegistry.from_yaml(ROOT / "config" / "universe.yaml")
+    store = DuckDBStore(tmp_path / "v2.duckdb", tmp_path / "p2")
+    try:
+        store.upsert_price_bars(_synthetic_panel(reg, n_days=120))
+        feat = build_asof_feature_matrix(store, reg, sr_tail_rows=5, export_parquet=False)
+        for col in CORE_FEATURE_COLS:
+            assert col in feat.columns
+        assert feat["retail_sentiment_missing"].all()
+        assert feat["retail_pos_net"].isna().all()
+        assert feat["retail_s_mom_1d"].isna().all()
+    finally:
+        store.close()

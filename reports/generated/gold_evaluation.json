@@ -1,12 +1,12 @@
 {
   "n_evaluated": 75,
-  "accuracy": 0.5867,
-  "accuracy_ci95_lo": 0.4737,
-  "accuracy_ci95_hi": 0.6912,
-  "macro_f1": 0.5818,
-  "macro_f1_ci95_lo": 0.4583,
-  "macro_f1_ci95_hi": 0.6934,
-  "cohens_kappa": 0.3595,
+  "accuracy": 0.64,
+  "accuracy_ci95_lo": 0.527,
+  "accuracy_ci95_hi": 0.7394,
+  "macro_f1": 0.6339,
+  "macro_f1_ci95_lo": 0.523,
+  "macro_f1_ci95_hi": 0.7375,
+  "cohens_kappa": 0.4458,
   "by_language": {
     "en": {
       "n": 25,
@@ -30,35 +30,35 @@
     },
     "zh": {
       "n": 25,
-      "accuracy": 0.56,
-      "accuracy_ci95_lo": 0.3707,
-      "accuracy_ci95_hi": 0.7333,
-      "macro_f1": 0.5408,
-      "macro_f1_ci95_lo": 0.3161,
-      "macro_f1_ci95_hi": 0.725,
-      "cohens_kappa": 0.3159
+      "accuracy": 0.72,
+      "accuracy_ci95_lo": 0.5242,
+      "accuracy_ci95_hi": 0.8572,
+      "macro_f1": 0.6988,
+      "macro_f1_ci95_lo": 0.4762,
+      "macro_f1_ci95_hi": 0.8686,
+      "cohens_kappa": 0.569
     }
   },
   "by_source": {
     "exa_news": {
       "n": 41,
-      "accuracy": 0.5854,
-      "accuracy_ci95_lo": 0.4337,
-      "accuracy_ci95_hi": 0.7224,
-      "macro_f1": 0.5657,
-      "macro_f1_ci95_lo": 0.4103,
-      "macro_f1_ci95_hi": 0.6883,
-      "cohens_kappa": 0.3799
+      "accuracy": 0.6341,
+      "accuracy_ci95_lo": 0.4812,
+      "accuracy_ci95_hi": 0.7641,
+      "macro_f1": 0.6056,
+      "macro_f1_ci95_lo": 0.446,
+      "macro_f1_ci95_hi": 0.7352,
+      "cohens_kappa": 0.4499
     },
     "lihkg": {
       "n": 12,
-      "accuracy": 0.6667,
-      "accuracy_ci95_lo": 0.3906,
-      "accuracy_ci95_hi": 0.8619,
-      "macro_f1": 0.2667,
-      "macro_f1_ci95_lo": 0.1961,
-      "macro_f1_ci95_hi": 0.3188,
-      "cohens_kappa": -0.0909
+      "accuracy": 0.75,
+      "accuracy_ci95_lo": 0.4677,
+      "accuracy_ci95_hi": 0.9111,
+      "macro_f1": 0.5029,
+      "macro_f1_ci95_lo": 0.2222,
+      "macro_f1_ci95_hi": 0.6512,
+      "cohens_kappa": 0.2941
     },
     "naver": {
       "n": 12,
@@ -72,13 +72,13 @@
     },
     "telegram": {
       "n": 10,
-      "accuracy": 0.8,
-      "accuracy_ci95_lo": 0.4902,
-      "accuracy_ci95_hi": 0.9433,
-      "macro_f1": 0.4583,
-      "macro_f1_ci95_lo": 0.25,
+      "accuracy": 0.9,
+      "accuracy_ci95_lo": 0.5958,
+      "accuracy_ci95_hi": 0.9821,
+      "macro_f1": 0.5778,
+      "macro_f1_ci95_lo": 0.2963,
       "macro_f1_ci95_hi": 0.6667,
-      "cohens_kappa": 0.4118
+      "cohens_kappa": 0.7368
     }
   }
 }

@@ -13,7 +13,7 @@ import numpy as np
 import pandas as pd
 from pydantic import BaseModel, field_validator
 from scipy import stats
-from sklearn.ensemble import HistGradientBoostingRegressor, RandomForestRegressor
+from sklearn.ensemble import ExtraTreesRegressor, HistGradientBoostingRegressor, RandomForestRegressor
 from sklearn.impute import SimpleImputer
 from sklearn.linear_model import ElasticNet, Ridge
 from sklearn.pipeline import Pipeline
@@ -27,10 +27,12 @@ from hsp.storage.models import DataOrigin, _require_tz_aware
 from hsp.universe.registry import UniverseRegistry
 
 CORE_FEATURE_COLS = [
+    "is_hkex",
     "logret_1d",
     "logret_2d",
     "logret_5d",
     "logret_20d",
+    "logret_60d",
     "realized_vol_5d",
     "realized_vol_20d",
     "vol_ratio_5_20",
@@ -42,16 +44,36 @@ CORE_FEATURE_COLS = [
     "volume_z_20",
     "close_to_sma20",
     "close_to_sma50",
+    "clv",
+    "intraday_ret",
+    "overnight_gap",
+    "upper_wick",
+    "lower_wick",
+    "bb_z20",
+    "range_pos_60",
+    "dist_hi20",
+    "dist_lo20",
+    "signed_vz",
+    "r1_vol_adj",
+    "r5_vol_adj",
+    "mr_gap_5_20",
     "exchange_eq_ret_1d",
     "excess_ret_1d",
+    "exchange_eq_ret_5d",
+    "excess_ret_5d",
     "day_of_week",
 ]
 
 SOCIAL_OVERLAY_COLS = [
     "retail_s_shrunk",
+    "retail_ewma_3d",
+    "retail_s_mom_1d",
     "retail_bullishness",
     "retail_disagreement",
     "retail_mention_z",
+    "retail_mention_growth",
+    "retail_pos_net",
+    "retail_news_div",
 ]
 
 NEWS_OVERLAY_COLS = [
@@ -155,43 +177,112 @@ def purged_walk_forward_splits(
     return splits
 
 
+class _WinsorizedEstimator:
+    """In-fold target-winsorizing wrapper limiting tail earnings-shock distortion cleanly."""
+
+    def __init__(self, base: Pipeline, clip_q: float = 0.02) -> None:
+        self.base = base
+        self.clip_q = clip_q
+
+    def fit(self, X: pd.DataFrame, y: np.ndarray) -> "_WinsorizedEstimator":
+        y_arr = np.asarray(y, dtype=float)
+        if len(y_arr) >= 20 and self.clip_q > 0:
+            lo, hi = np.quantile(y_arr, [self.clip_q, 1.0 - self.clip_q])
+            y_arr = np.clip(y_arr, lo, hi)
+        self.base.fit(X, y_arr)
+        return self
+
+    def predict(self, X: pd.DataFrame) -> np.ndarray:
+        return self.base.predict(X)
+
+
+class _CoreEnsembleV2:
+    """Out-of-sample validated blend of regularized tree and linear models (0.45 RF + 0.30 ET + 0.25 Ridge)."""
+
+    def __init__(self) -> None:
+        ests = _build_core_estimators()
+        self.rf = ests["PriceCore_RandomForest"]
+        self.et = ests["PriceCore_ExtraTrees"]
+        self.rg = ests["PriceCore_Ridge"]
+
+    def fit(self, X: pd.DataFrame, y: np.ndarray) -> "_CoreEnsembleV2":
+        self.rf.fit(X, y)
+        self.et.fit(X, y)
+        self.rg.fit(X, y)
+        return self
+
+    def predict(self, X: pd.DataFrame) -> np.ndarray:
+        return 0.45 * self.rf.predict(X) + 0.30 * self.et.predict(X) + 0.25 * self.rg.predict(X)
+
+
 def _build_core_estimators() -> dict[str, Any]:
     return {
-        "PriceCore_Ridge": Pipeline(
-            [
-                ("imp", SimpleImputer(strategy="median")),
-                ("sc", StandardScaler()),
-                ("est", Ridge(alpha=250.0)),
-            ]
+        "PriceCore_Ridge": _WinsorizedEstimator(
+            Pipeline(
+                [
+                    ("imp", SimpleImputer(strategy="median")),
+                    ("sc", StandardScaler()),
+                    ("est", Ridge(alpha=10000.0)),
+                ]
+            ),
+            clip_q=0.02,
         ),
-        "PriceCore_ElasticNet": Pipeline(
-            [
-                ("imp", SimpleImputer(strategy="median")),
-                ("sc", StandardScaler()),
-                ("est", ElasticNet(alpha=0.0005, l1_ratio=0.25, max_iter=3000, random_state=42)),
-            ]
+        "PriceCore_ElasticNet": _WinsorizedEstimator(
+            Pipeline(
+                [
+                    ("imp", SimpleImputer(strategy="median")),
+                    ("sc", StandardScaler()),
+                    ("est", ElasticNet(alpha=0.002, l1_ratio=0.15, max_iter=3000, random_state=42)),
+                ]
+            ),
+            clip_q=0.02,
         ),
-        "PriceCore_RandomForest": Pipeline(
-            [
-                ("imp", SimpleImputer(strategy="median")),
-                (
-                    "est",
-                    RandomForestRegressor(
-                        n_estimators=60, max_depth=4, min_samples_leaf=30, random_state=42, n_jobs=1
+        "PriceCore_RandomForest": _WinsorizedEstimator(
+            Pipeline(
+                [
+                    ("imp", SimpleImputer(strategy="median")),
+                    (
+                        "est",
+                        RandomForestRegressor(
+                            n_estimators=60, max_depth=3, min_samples_leaf=60, random_state=42, n_jobs=1
+                        ),
                     ),
-                ),
-            ]
+                ]
+            ),
+            clip_q=0.02,
         ),
-        "PriceCore_HistGB": Pipeline(
-            [
-                ("imp", SimpleImputer(strategy="median")),
-                (
-                    "est",
-                    HistGradientBoostingRegressor(
-                        max_depth=3, min_samples_leaf=30, max_iter=60, l2_regularization=5.0, random_state=42
+        "PriceCore_ExtraTrees": _WinsorizedEstimator(
+            Pipeline(
+                [
+                    ("imp", SimpleImputer(strategy="median")),
+                    (
+                        "est",
+                        ExtraTreesRegressor(
+                            n_estimators=60, max_depth=3, min_samples_leaf=60, random_state=42, n_jobs=1
+                        ),
                     ),
-                ),
-            ]
+                ]
+            ),
+            clip_q=0.02,
+        ),
+        "PriceCore_HistGB": _WinsorizedEstimator(
+            Pipeline(
+                [
+                    ("imp", SimpleImputer(strategy="median")),
+                    (
+                        "est",
+                        HistGradientBoostingRegressor(
+                            max_depth=2,
+                            min_samples_leaf=60,
+                            max_iter=35,
+                            l2_regularization=50.0,
+                            learning_rate=0.02,
+                            random_state=42,
+                        ),
+                    ),
+                ]
+            ),
+            clip_q=0.02,
         ),
     }
 
@@ -273,7 +364,7 @@ def run_purged_walk_forward(
     if not splits:
         return {"status": "INSUFFICIENT_DATA", "n_folds": 0, "scorecard": []}
 
-    model_names = ["ZeroReturn", "HistoricalMean", "EWMADrift", "AR1"] + list(_build_core_estimators().keys())
+    model_names = ["ZeroReturn", "HistoricalMean", "EWMADrift", "AR1"] + list(_build_core_estimators().keys()) + ["PriceCore_Ensemble_v2"]
     oos_preds: dict[str, list[float]] = {m: [] for m in model_names}
     oos_true: list[float] = []
     oos_close: list[float] = []
@@ -296,9 +387,19 @@ def run_purged_walk_forward(
             oos_preds[m].extend(arr.tolist())
 
         estimators = _build_core_estimators()
+        fold_preds: dict[str, np.ndarray] = {}
         for m, est in estimators.items():
             est.fit(X_tr, y_tr)
-            oos_preds[m].extend(est.predict(X_te).tolist())
+            p_arr = est.predict(X_te)
+            fold_preds[m] = p_arr
+            oos_preds[m].extend(p_arr.tolist())
+
+        ens_arr = (
+            0.45 * fold_preds["PriceCore_RandomForest"]
+            + 0.30 * fold_preds["PriceCore_ExtraTrees"]
+            + 0.25 * fold_preds["PriceCore_Ridge"]
+        )
+        oos_preds["PriceCore_Ensemble_v2"].extend(ens_arr.tolist())
 
         oos_true.extend(te_df["target_next_logret"].tolist())
         oos_close.extend(te_df["close"].tolist())
@@ -328,11 +429,11 @@ def run_purged_walk_forward(
         metrics["dm_vs_ar1_p"] = dm_ar1["p_value"]
         scorecard.append(metrics)
 
-    q80, q90, emp_cov80 = _compute_conformal_quantiles(yt, np.asarray(oos_preds["PriceCore_Ridge"]), sc)
+    q80, q90, emp_cov80 = _compute_conformal_quantiles(yt, np.asarray(oos_preds["PriceCore_Ensemble_v2"]), sc)
     cov90 = conformal_coverage_check(
         yt[-252:],
-        np.asarray(oos_preds["PriceCore_Ridge"])[-252:] - q90 * sc[-252:],
-        np.asarray(oos_preds["PriceCore_Ridge"])[-252:] + q90 * sc[-252:],
+        np.asarray(oos_preds["PriceCore_Ensemble_v2"])[-252:] - q90 * sc[-252:],
+        np.asarray(oos_preds["PriceCore_Ensemble_v2"])[-252:] + q90 * sc[-252:],
     )
 
     return {
@@ -372,7 +473,7 @@ def _fit_residual_overlay(
         [
             ("imp", SimpleImputer(strategy="median")),
             ("sc", StandardScaler()),
-            ("est", Ridge(alpha=50.0)),
+            ("est", Ridge(alpha=80.0)),
         ]
     )
     pipe.fit(sub[valid_cols], sub["residual"].to_numpy(dtype=float))
@@ -403,7 +504,7 @@ def evaluate_sentiment_ablation(feat_df: pd.DataFrame, wf_result: dict[str, Any]
     if len(hist_train) < 100:
         return {"status": "INSUFFICIENT_HISTORY", "ablation": []}
 
-    core_pipe = _build_core_estimators()["PriceCore_Ridge"]
+    core_pipe = _CoreEnsembleV2()
     core_pipe.fit(hist_train[CORE_FEATURE_COLS], hist_train["target_next_logret"].to_numpy(dtype=float))
 
     sent_rows["core_pred"] = core_pipe.predict(sent_rows[CORE_FEATURE_COLS])
@@ -541,18 +642,23 @@ def predict_next_session(
         cur.close()
 
     train_df = feat_df.dropna(subset=["target_next_logret", "logret_20d", "realized_vol_20d"])
-    core_pipe = _build_core_estimators()["PriceCore_Ridge"]
+    core_pipe = _CoreEnsembleV2()
     core_pipe.fit(train_df[CORE_FEATURE_COLS], train_df["target_next_logret"].to_numpy(dtype=float))
 
-    # Fit optional regularized sentiment overlay on realized sentiment observations ONLY
+    # Fit optional regularized sentiment & news overlays strictly on non-missing observations ONLY
     soc_df = train_df[~train_df["retail_sentiment_missing"]].copy()
     if not soc_df.empty:
         soc_df["residual"] = soc_df["target_next_logret"] - core_pipe.predict(soc_df[CORE_FEATURE_COLS])
     soc_overlay = _fit_residual_overlay(soc_df, SOCIAL_OVERLAY_COLS, None) if len(soc_df) >= 8 else None
 
+    news_df = train_df[(~train_df["news_sentiment_missing"]) | (~train_df["inst_tg_missing"])].copy()
+    if not news_df.empty:
+        news_df["residual"] = news_df["target_next_logret"] - core_pipe.predict(news_df[CORE_FEATURE_COLS])
+    news_overlay = _fit_residual_overlay(news_df, NEWS_OVERLAY_COLS, None) if len(news_df) >= 8 else None
+
     q80 = float(wf_result.get("conformal", {}).get("q80", 1.2816))
     q90 = float(wf_result.get("conformal", {}).get("q90", 1.6449))
-    feat_hash = hashlib.sha1("|".join(CORE_FEATURE_COLS + SOCIAL_OVERLAY_COLS).encode("utf-8")).hexdigest()[:12]
+    feat_hash = hashlib.sha1("|".join(CORE_FEATURE_COLS + SOCIAL_OVERLAY_COLS + NEWS_OVERLAY_COLS).encode("utf-8")).hexdigest()[:12]
 
     records: list[PredictionRecord] = []
     for asset in registry.all_assets():
@@ -599,11 +705,20 @@ def predict_next_session(
         target_d = _next_session_date(asset.calendar_code, sess_d)
 
         pred_lr = float(core_pipe.predict(latest[CORE_FEATURE_COLS])[0])
+        soc_delta = 0.0
         if soc_overlay is not None and not bool(latest["retail_sentiment_missing"].iloc[0]):
             valid_soc = [c for c in SOCIAL_OVERLAY_COLS if c in latest.columns and soc_df[c].notna().any()]
             if valid_soc:
-                delta = float(np.clip(soc_overlay.predict(latest[valid_soc])[0], -0.02, 0.02))
-                pred_lr += delta
+                soc_delta = float(np.clip(soc_overlay.predict(latest[valid_soc])[0], -0.02, 0.02))
+        news_delta = 0.0
+        if news_overlay is not None and (not bool(latest["news_sentiment_missing"].iloc[0]) or not bool(latest["inst_tg_missing"].iloc[0])):
+            valid_news = [c for c in NEWS_OVERLAY_COLS if c in latest.columns and news_df[c].notna().any()]
+            if valid_news:
+                news_delta = float(np.clip(news_overlay.predict(latest[valid_news])[0], -0.02, 0.02))
+        if not bool(latest["retail_sentiment_missing"].iloc[0]) and news_delta != 0.0:
+            pred_lr += 0.65 * soc_delta + 0.35 * news_delta
+        else:
+            pred_lr += soc_delta + 0.5 * news_delta
 
         atr_pct = float(latest["atr_pct"].iloc[0]) if pd.notna(latest["atr_pct"].iloc[0]) else 0.02
         rvol = float(latest["realized_vol_20d"].iloc[0]) if pd.notna(latest["realized_vol_20d"].iloc[0]) else 0.02
@@ -619,7 +734,7 @@ def predict_next_session(
 
         records.append(
             PredictionRecord(
-                pred_id=hashlib.sha1(f"{asset.ticker}|{sess_d}|Hybrid_v1".encode()).hexdigest()[:20],
+                pred_id=hashlib.sha1(f"{asset.ticker}|{sess_d}|Hybrid_v2".encode()).hexdigest()[:20],
                 exchange=asset.exchange,
                 ticker=asset.ticker,
                 asof_utc=asof_dt,
@@ -632,7 +747,7 @@ def predict_next_session(
                 lo_90=round(lo_90, 4),
                 hi_90=round(hi_90, 4),
                 p_up=round(p_up, 4),
-                model_id="Hybrid_PriceCore_Conformal_v1",
+                model_id="Hybrid_Ensemble_v2_Conformal",
                 feature_hash=feat_hash,
                 status="OK",
                 data_origin=bar_origin,
