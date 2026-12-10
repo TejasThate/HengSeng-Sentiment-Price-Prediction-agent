@@ -149,7 +149,7 @@
   "candidates": {
     "kr_finbert_raw": {
       "chronological_dev": {
-        "rubric_version": "rubric-v2",
+        "rubric_version": "rubric-v2.1",
         "dataset_version": "gold-75-v1",
         "n_evaluated": 15,
         "accuracy": 0.6,
@@ -467,7 +467,7 @@
         }
       },
       "chronological_holdout": {
-        "rubric_version": "rubric-v2",
+        "rubric_version": "rubric-v2.1",
         "dataset_version": "gold-75-v1",
         "n_evaluated": 10,
         "accuracy": 0.3,
@@ -780,7 +780,7 @@
         }
       },
       "full_kr": {
-        "rubric_version": "rubric-v2",
+        "rubric_version": "rubric-v2.1",
         "dataset_version": "gold-75-v1",
         "n_evaluated": 25,
         "accuracy": 0.48,
@@ -1110,7 +1110,7 @@
     },
     "kr_finbert_calibrated_abstain": {
       "chronological_dev": {
-        "rubric_version": "rubric-v2",
+        "rubric_version": "rubric-v2.1",
         "dataset_version": "gold-75-v1",
         "n_evaluated": 15,
         "accuracy": 0.6,
@@ -1428,7 +1428,7 @@
         }
       },
       "chronological_holdout": {
-        "rubric_version": "rubric-v2",
+        "rubric_version": "rubric-v2.1",
         "dataset_version": "gold-75-v1",
         "n_evaluated": 10,
         "accuracy": 0.3,
@@ -1741,7 +1741,7 @@
         }
       },
       "full_kr": {
-        "rubric_version": "rubric-v2",
+        "rubric_version": "rubric-v2.1",
         "dataset_version": "gold-75-v1",
         "n_evaluated": 25,
         "accuracy": 0.48,
@@ -2071,7 +2071,7 @@
     },
     "kr_finbert_plus_lex_abstain": {
       "chronological_dev": {
-        "rubric_version": "rubric-v2",
+        "rubric_version": "rubric-v2.1",
         "dataset_version": "gold-75-v1",
         "n_evaluated": 15,
         "accuracy": 0.6667,
@@ -2389,7 +2389,7 @@
         }
       },
       "chronological_holdout": {
-        "rubric_version": "rubric-v2",
+        "rubric_version": "rubric-v2.1",
         "dataset_version": "gold-75-v1",
         "n_evaluated": 10,
         "accuracy": 0.5,
@@ -2702,7 +2702,7 @@
         }
       },
       "full_kr": {
-        "rubric_version": "rubric-v2",
+        "rubric_version": "rubric-v2.1",
         "dataset_version": "gold-75-v1",
         "n_evaluated": 25,
         "accuracy": 0.6,
@@ -3032,7 +3032,7 @@
     },
     "lexicon_v2_baseline": {
       "chronological_dev": {
-        "rubric_version": "rubric-v2",
+        "rubric_version": "rubric-v2.1",
         "dataset_version": "gold-75-v1",
         "n_evaluated": 15,
         "accuracy": 0.8667,
@@ -3350,7 +3350,7 @@
         }
       },
       "chronological_holdout": {
-        "rubric_version": "rubric-v2",
+        "rubric_version": "rubric-v2.1",
         "dataset_version": "gold-75-v1",
         "n_evaluated": 10,
         "accuracy": 0.4,
@@ -3663,7 +3663,7 @@
         }
       },
       "full_kr": {
-        "rubric_version": "rubric-v2",
+        "rubric_version": "rubric-v2.1",
         "dataset_version": "gold-75-v1",
         "n_evaluated": 25,
         "accuracy": 0.68,

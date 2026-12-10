@@ -26,9 +26,10 @@ Modular Python pipeline predicting **`n+1` (next trading-session close)** return
    Per out-of-sample ablation evidence, `PlusNews` is **disabled by default** (`allow_news_overlay=False`, as news degraded 7-session RMSE with `DM p = 0.035`), and `PlusSocial` is **gated off** in production `hsp predict` unless coverage meets `>= 3` active sessions and `>= 10` valid posts without truncation *and* OOS ablation proves significant RMSE reduction over `PriceOnly`.
 4. **Optional Gemini LLM Cross-Check (`GEMINI_API_KEY`):**
    If `GEMINI_API_KEY` (or `OPENAI_API_KEY`) is set in `.env`, pass `--compare-llm` or `--backend llm` to run `gemini-2.5-flash` (`temperature=0`, `<untrusted_post>` prompt boundary) against the same inputs.
-5. **Auditable Gold-Set Protocol (`rubric-v2`, Public Sanitized Export):**
-   - Formal 5-rule protocol documented in [`docs/LABELING_RUBRIC.md`](docs/LABELING_RUBRIC.md), exporting a privacy-safe public dataset [`reports/generated/gold_eval_75_v1.csv`](reports/generated/gold_eval_75_v1.csv) and SHA-256 provenance manifest [`reports/generated/gold_eval_manifest.json`](reports/generated/gold_eval_manifest.json).
+5. **Auditable Gold-Set Protocol (`rubric-v2.1`, Public Sanitized Export):**
+   - Formal 5-rule protocol + pre-registered Rule 3.1 (*Target Revision vs Rating Reiterated*) documented in [`docs/LABELING_RUBRIC.md`](docs/LABELING_RUBRIC.md), exporting a privacy-safe public dataset [`reports/generated/gold_eval_75_v1.csv`](reports/generated/gold_eval_75_v1.csv) and SHA-256 provenance manifest [`reports/generated/gold_eval_manifest.json`](reports/generated/gold_eval_manifest.json).
    - Evaluates with strict 1-to-1 `(post_id, ticker)` uniqueness assertions, per-class P/R/F1, 3x3 confusion matrices, ECE/Brier calibration, selective accuracy/coverage, 95% Wilson/bootstrap CIs, and a chronological KR dev vs untouched holdout split via `hsp eval-gold` ([`reports/generated/gold_evaluation.json`](reports/generated/gold_evaluation.json), [`reports/generated/korean_error_analysis.json`](reports/generated/korean_error_analysis.json)).
+   - For fresh holdout batches, `hsp gold-blind` automatically drops bare-URL-only posts (`< 4` non-URL characters), filters URL-domain false matches, excludes prior labeled `post_id`s (`--exclude-csv`), and embeds `rubric-v2.1` metadata columns directly.
 
 ---
 
@@ -75,7 +76,7 @@ Evaluated strictly via 1-to-1 `(post_id, ticker)` joins ([`reports/generated/gol
 - **Chronological Korean Dev vs Untouched Holdout ([`reports/generated/korean_error_analysis.json`](reports/generated/korean_error_analysis.json)):**
   - `kr_finbert_raw`: `60.0%` (`0.579` F1, `ECE = 0.385`) on earlier dev (`n = 15`) → **`30.0%`** (`0.288` F1, `ECE = 0.626`) on untouched later holdout (`n = 10`).
   - `kr_finbert_plus_lex_abstain`: `66.7%` (`0.615` F1, `ECE = 0.288`, `80%` cov) on dev → **`50.0%`** (`0.467` F1, `ECE = 0.391`, `100%` cov) on untouched holdout (full-KR `60.0% / 0.595`, `ECE = 0.227`).
-- **Annotation Limitations (`rubric-v2`):** Single human annotator (no fabricated inter-annotator $\kappa$), `3` off-target items flagged in metadata (`G021`, `G022` `premium.naver.com` URL-match bug now patched via URL stripping, `G041`), and wide CIs on `n=25` slices; expanding to $\ge 100$/language with two independent labelers and a natural-prevalence holdout is documented in [`docs/LABELING_RUBRIC.md`](docs/LABELING_RUBRIC.md).
+- **Annotation Limitations (`rubric-v2.1`):** The current 75-item set (`gold-75-v1`) was drafted with Claude Code assistance (`annotator_id = human_verified_claude_draft`, `llm_assisted_drafting = true`) and reviewed against post text without viewing HF/FinBERT predictions (no second independent human annotator / inter-annotator $\kappa$). It also precedes the bare-URL pre-filter (`4` raw links, `3` flagged off-target rows `G021`/`G022`/`G041`), and carries wide CIs on `n=25` slices. Formal future validation requires expanding to $\ge 100$/language on bare-URL-filtered holdouts (`hsp gold-blind --n-per-lang 100 --exclude-csv reports/generated/gold_eval_75_v1.csv`) labeled purely by hand (two independent raters for KR & edge cases), plus a natural-prevalence slice per [`docs/LABELING_RUBRIC.md`](docs/LABELING_RUBRIC.md).
 
 ### 3. Reconciled Pipeline Counts (`run_manifest.json`), Data Invariants & `1810.HK` Exclusion
 All tables synchronize through [`reports/generated/run_manifest.json`](reports/generated/run_manifest.json) (`data_snapshot_id = 456cec03029672eb`) and [`reports/generated/data_quality_report.json`](reports/generated/data_quality_report.json):
@@ -169,7 +170,8 @@ All tables synchronize through [`reports/generated/run_manifest.json`](reports/g
    hsp audit-quality
    hsp run-pipeline          # score-sentiment -> build-levels -> build-features -> train-eval -> predict -> score -> build-report
    hsp score                 # safe post-close finalized-bar audit into realized_checks.jsonl
-   hsp gold-blind            # blinded 75-item EN/KR/ZH CSV (no model outputs) for manual labeling
+   hsp gold-blind            # filtered disjoint blinded CSV (drops bare URLs/wrong entities, hides HF outputs)
+   hsp gold-blind --n-per-lang 100 --exclude-csv reports/generated/gold_eval_75_v1.csv --out data/gold/gold_holdout_clean.csv
    hsp eval-gold             # strict join check, public gold CSV/manifest, KR dev/holdout audit, confusion matrix & CIs
    ```
 

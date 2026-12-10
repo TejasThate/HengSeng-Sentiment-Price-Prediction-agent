@@ -23,9 +23,33 @@ from hsp.sentiment.hf_models import HybridLocalTransformerClassifier, detect_scr
 from hsp.sentiment.lexicon import _NEGATED_LONG_RE, _NEGATED_SHORT_RE, _SARCASM_RE, classify_lexicon, compute_text_hash
 from hsp.storage.duckdb_store import VALID_SOCIAL_FILTER, DuckDBStore
 
-RUBRIC_VERSION = "rubric-v2"
+RUBRIC_VERSION = "rubric-v2.1"
 GOLD_DATASET_VERSION = "gold-75-v1"
 STANCE_LABELS = ["bullish", "neutral", "bearish"]
+_BARE_URL_STRIP_RE = re.compile(r"https?://\S+", flags=re.IGNORECASE)
+
+
+def _is_substantive_gold_candidate(
+    text: str,
+    *,
+    exchange: str,
+    matched_ticker: str,
+    matched_via: str = "",
+    source: str = "",
+    registry: Any | None = None,
+    min_non_url_chars: int = 4,
+) -> tuple[bool, str | None]:
+    """Filter bare-URL spam and URL-domain false ticker matches before gold sampling."""
+    stripped = re.sub(r"\s+", " ", _BARE_URL_STRIP_RE.sub(" ", text or "")).strip()
+    if len(stripped) < min_non_url_chars:
+        return False, "BARE_URL_OR_TOO_SHORT"
+    if registry is not None and matched_via != "board" and source not in ("naver",):
+        hits = registry.resolve_aliases(text, exchange)
+        if hits and not any(tk == matched_ticker for tk, _ in hits):
+            return False, "URL_ONLY_OR_MISMATCHED_ENTITY"
+        if not hits and source == "telegram":
+            return False, "NO_VERIFIED_ENTITY_IN_TEXT"
+    return True, None
 
 
 def _wilson_ci95(k: int, n: int, z: float = 1.95996398454) -> tuple[float, float]:
@@ -233,13 +257,24 @@ def sample_blind_gold_set(
     *,
     n_per_lang: int = 25,
     seed: int = 42,
+    registry: Any | None = None,
+    exclude_bare_urls: bool = True,
+    exclude_wrong_entity: bool = True,
+    exclude_post_ids: set[str] | None = None,
+    min_non_url_chars: int = 4,
+    include_rubric_columns: bool = True,
 ) -> pd.DataFrame:
-    """Export a blinded 60-90 item EN/KR/ZH dataset across retail social & news/TG without model labels."""
+    """Export a blinded EN/KR/ZH dataset across retail social & news/TG without model labels.
+
+    When `exclude_bare_urls` / `exclude_wrong_entity` are enabled, filters out bare-URL posts
+    (< `min_non_url_chars` after URL stripping) and URL-domain false entity matches before
+    drawing stratified samples, preventing non-opinion neutral dilution.
+    """
     cur = store.conn.cursor()
     try:
         soc = cur.execute(
             f"""
-            SELECT post_id, source, exchange, matched_ticker,
+            SELECT post_id, source, exchange, matched_ticker, matched_via,
                    trim(coalesce(title, '') || ' ' || coalesce(text_clean, '')) AS text_clean,
                    created_at_utc, session_date
             FROM social_posts
@@ -250,7 +285,7 @@ def sample_blind_gold_set(
             """
             SELECT news_id AS post_id, 'exa_news' AS source,
                    CASE WHEN matched_ticker LIKE '%.HK' THEN 'HKEX' ELSE 'KRX' END AS exchange,
-                   matched_ticker,
+                   matched_ticker, 'keyword' AS matched_via,
                    trim(coalesce(title, '') || ' ' || coalesce(highlights, coalesce(text_excerpt, ''))) AS text_clean,
                    available_at_utc AS created_at_utc,
                    CAST(available_at_utc AS DATE) AS session_date
@@ -264,7 +299,31 @@ def sample_blind_gold_set(
     if combined.empty:
         return pd.DataFrame()
 
+    if exclude_post_ids:
+        combined = combined[~combined["post_id"].astype(str).isin(exclude_post_ids)].copy()
+        if combined.empty:
+            return pd.DataFrame()
+
     combined["text_clean"] = combined["text_clean"].astype(str).str.slice(0, 600)
+    if exclude_bare_urls or exclude_wrong_entity:
+        keep_rows: list[bool] = []
+        reg_arg = registry if exclude_wrong_entity else None
+        min_c = min_non_url_chars if exclude_bare_urls else 1
+        for _, row in combined.iterrows():
+            ok, _ = _is_substantive_gold_candidate(
+                str(row["text_clean"] or ""),
+                exchange=str(row["exchange"]),
+                matched_ticker=str(row["matched_ticker"]),
+                matched_via=str(row.get("matched_via") or ""),
+                source=str(row.get("source") or ""),
+                registry=reg_arg,
+                min_non_url_chars=min_c,
+            )
+            keep_rows.append(ok)
+        combined = combined[keep_rows].copy()
+        if combined.empty:
+            return pd.DataFrame()
+
     combined["lang_bucket"] = combined["text_clean"].apply(detect_script_route)
     combined["source_stream"] = combined["source"].apply(
         lambda s: "retail_social" if s in ("lihkg", "naver") else "tg_or_news"
@@ -299,6 +358,16 @@ def sample_blind_gold_set(
     blind.insert(0, "blind_id", [f"G{i+1:03d}" for i in range(len(blind))])
     blind["gold_stance"] = ""
     blind["gold_notes"] = ""
+    if include_rubric_columns:
+        blind["rubric_version"] = RUBRIC_VERSION
+        blind["is_wrong_entity"] = False
+        blind["is_uncertain"] = False
+        blind["has_sarcasm"] = False
+        blind["has_negation"] = False
+        blind["has_quote"] = False
+        blind["is_conditional"] = False
+        blind["depends_on_parent"] = False
+        blind["evidence_rationale"] = ""
 
     cols = [
         "blind_id",
@@ -313,6 +382,18 @@ def sample_blind_gold_set(
         "gold_stance",
         "gold_notes",
     ]
+    if include_rubric_columns:
+        cols += [
+            "is_wrong_entity",
+            "is_uncertain",
+            "has_sarcasm",
+            "has_negation",
+            "has_quote",
+            "is_conditional",
+            "depends_on_parent",
+            "evidence_rationale",
+            "rubric_version",
+        ]
     blind = blind[cols]
     out_csv.parent.mkdir(parents=True, exist_ok=True)
     blind.to_csv(out_csv, index=False, encoding="utf-8-sig")
@@ -460,8 +541,10 @@ def export_versioned_public_gold(
     manifest_json: Path,
     *,
     redacted_notes_only: bool = False,
+    annotator_id: str = "human_verified_claude_draft",
+    llm_assisted_drafting: bool = True,
 ) -> dict[str, Any]:
-    """Export sanitized, rubric-v2 versioned public gold CSV + provenance manifest under reports/generated/."""
+    """Export sanitized, rubric-v2.1 versioned public gold CSV + provenance manifest under reports/generated/."""
     df = pd.read_csv(gold_csv_in)
     req = {"blind_id", "post_id", "lang_bucket", "source", "exchange", "matched_ticker", "created_at_utc", "text_clean", "gold_stance"}
     if not req.issubset(df.columns):
@@ -470,7 +553,7 @@ def export_versioned_public_gold(
     work = df.copy()
     work["rubric_version"] = RUBRIC_VERSION
     work["dataset_version"] = GOLD_DATASET_VERSION
-    work["annotator_id"] = "human_annotator_1"
+    work["annotator_id"] = annotator_id
     work["text_hash"] = work["text_clean"].astype(str).apply(compute_text_hash)
 
     # Extract explicit rubric context & entity flags from text + annotator notes without modifying gold_stance
@@ -547,9 +630,15 @@ def export_versioned_public_gold(
         "n_rows": int(len(pub_df)),
         "annotator_protocol": {
             "n_annotators": 1,
-            "blinded_to_model_outputs": True,
+            "llm_assisted_drafting": llm_assisted_drafting,
+            "human_verified_against_post_text": True,
+            "blinded_to_hf_predictions": True,
             "inter_annotator_kappa_available": False,
-            "limitation_note": "Single human annotator reviewed the 75-item stratified set. Double-annotation of KR/ambiguous items and expansion to >=100/lang + natural-prevalence holdout are required next.",
+            "limitation_note": (
+                "Current 75-item sheet (gold-75-v1) was drafted with Claude Code assistance and verified against post text "
+                "without viewing HF/FinBERT predictions. Reserve strict human-benchmark accuracy claims for a fresh, "
+                "bare-URL-filtered >=100/lang holdout labeled purely by hand (ideally two independent raters for KR/edge cases)."
+            ),
         },
         "stance_counts": pub_df["gold_stance"].astype(str).value_counts().to_dict(),
         "language_counts": pub_df["lang_bucket"].astype(str).value_counts().to_dict(),
@@ -607,10 +696,12 @@ def evaluate_korean_dev_vs_holdout(
         for _, r in kr.iterrows()
     ]
 
-    # Evaluate raw KR-FinBert (no rescue, no abstain) vs calibrated+abstain vs +KR lexicon rescue+abstain vs Lexicon-v2
+    # Evaluate raw KR-FinBert FIRST so subsequent instantiations reuse the freshly written disk cache immediately.
     clf_raw = HybridLocalTransformerClassifier(
         cache_path=cache_path, enable_zh_rescue=False, enable_kr_rescue=False, enable_abstention=False
     )
+    raw_preds = clf_raw.classify_batch(items)
+
     clf_abstain = HybridLocalTransformerClassifier(
         cache_path=cache_path, enable_zh_rescue=False, enable_kr_rescue=False, enable_abstention=True
     )
@@ -619,7 +710,7 @@ def evaluate_korean_dev_vs_holdout(
     )
 
     candidates = {
-        "kr_finbert_raw": _to_pred_df(clf_raw.classify_batch(items)),
+        "kr_finbert_raw": _to_pred_df(raw_preds),
         "kr_finbert_calibrated_abstain": _to_pred_df(clf_abstain.classify_batch(items)),
         "kr_finbert_plus_lex_abstain": _to_pred_df(clf_rescue.classify_batch(items)),
         "lexicon_v2_baseline": _to_pred_df(

@@ -625,3 +625,106 @@ def test_p0_p2_gold_uniqueness_url_safety_abstention_panel_eval_and_manifest(tmp
         assert all(r.model_id == "PriceCore_Ensemble_v2_Conformal" for r in preds)
     finally:
         store.close()
+
+
+def test_gold_pre_sampling_hygiene_filters_bare_urls_wrong_entity_and_disjoint(tmp_path: Path):
+    from hsp.sentiment import sample_blind_gold_set
+
+    reg = UniverseRegistry.from_yaml(ROOT / "config" / "universe.yaml")
+    store = DuckDBStore(tmp_path / "hyg.duckdb", tmp_path / "p_hyg")
+    try:
+        ts = datetime(2026, 12, 7, 4, 0, tzinfo=UTC)
+        rows = [
+            SocialPost(
+                post_id="p_bare_url",
+                source="telegram",
+                exchange="KRX",
+                run_id="r",
+                native_id="c1:1",
+                matched_ticker="035420.KS",
+                matched_via="keyword",
+                text_raw="https://naver.me/5wrJJTfP",
+                text_clean="https://naver.me/5wrJJTfP",
+                created_at_utc=ts,
+                created_at_local=ts.replace(tzinfo=None),
+                available_at_utc=ts,
+                first_seen_at_utc=ts,
+                session_date=date(2026, 12, 7),
+                engagement_snapshot_utc=ts,
+                author_hash="h0",
+                data_origin=DataOrigin.MOCK,
+            ),
+            SocialPost(
+                post_id="p_wrong_ent",
+                source="telegram",
+                exchange="KRX",
+                run_id="r",
+                native_id="c1:2",
+                matched_ticker="035420.KS",
+                matched_via="keyword",
+                text_raw="삼성전자 실적 반등 https://contents.premium.naver.com/art/1",
+                text_clean="삼성전자 실적 반등 https://contents.premium.naver.com/art/1",
+                created_at_utc=ts,
+                created_at_local=ts.replace(tzinfo=None),
+                available_at_utc=ts,
+                first_seen_at_utc=ts,
+                session_date=date(2026, 12, 7),
+                engagement_snapshot_utc=ts,
+                author_hash="h1",
+                data_origin=DataOrigin.MOCK,
+            ),
+            SocialPost(
+                post_id="p_already_seen",
+                source="naver",
+                exchange="KRX",
+                run_id="r",
+                native_id="n1",
+                matched_ticker="005930.KS",
+                matched_via="board",
+                text_raw="삼성전자 실적 기대감",
+                text_clean="삼성전자 실적 기대감",
+                created_at_utc=ts,
+                created_at_local=ts.replace(tzinfo=None),
+                available_at_utc=ts,
+                first_seen_at_utc=ts,
+                session_date=date(2026, 12, 7),
+                engagement_snapshot_utc=ts,
+                author_hash="h2",
+                data_origin=DataOrigin.MOCK,
+            ),
+            SocialPost(
+                post_id="p_valid_new",
+                source="naver",
+                exchange="KRX",
+                run_id="r",
+                native_id="n2",
+                matched_ticker="000660.KS",
+                matched_via="board",
+                text_raw="하이닉스 실적 성장 기대",
+                text_clean="하이닉스 실적 성장 기대",
+                created_at_utc=ts,
+                created_at_local=ts.replace(tzinfo=None),
+                available_at_utc=ts,
+                first_seen_at_utc=ts,
+                session_date=date(2026, 12, 7),
+                engagement_snapshot_utc=ts,
+                author_hash="h3",
+                data_origin=DataOrigin.MOCK,
+            ),
+        ]
+        store.upsert_social_posts(rows)
+        bdf = sample_blind_gold_set(
+            store,
+            tmp_path / "clean_blind.csv",
+            n_per_lang=10,
+            seed=42,
+            registry=reg,
+            exclude_bare_urls=True,
+            exclude_wrong_entity=True,
+            exclude_post_ids={"p_already_seen"},
+        )
+        assert list(bdf["post_id"]) == ["p_valid_new"]
+        for col in ("is_wrong_entity", "is_uncertain", "evidence_rationale", "rubric_version"):
+            assert col in bdf.columns
+    finally:
+        store.close()

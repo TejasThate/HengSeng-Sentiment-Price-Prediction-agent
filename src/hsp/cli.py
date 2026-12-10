@@ -632,23 +632,43 @@ def gold_sample(seed: int = typer.Option(42, help="Random seed for stratified 15
 
 @app.command("gold-blind")
 def gold_blind(
-    n_per_lang: int = typer.Option(25, help="Items per language (EN/KR/ZH), total ~75 rows across streams."),
+    n_per_lang: int = typer.Option(25, help="Items per language (EN/KR/ZH), total ~3*n rows across streams."),
     seed: int = typer.Option(42, help="Random seed for stratified blinded sampling."),
+    out: Path = typer.Option(Path("data/gold/gold_blind_next.csv"), help="Output blinded CSV path."),
+    exclude_csv: Optional[Path] = typer.Option(None, help="Existing gold CSV whose post_ids should be excluded cleanly."),
+    exclude_bare_urls: bool = typer.Option(True, help="Drop bare hyperlinks and <4-char non-URL stubs before sampling."),
+    exclude_wrong_entity: bool = typer.Option(True, help="Filter URL-domain/off-target entity mismatches before sampling."),
 ) -> None:
-    """Export blinded EN/KR/ZH human labeling sheet (hides all model predictions) to data/gold/gold_blind_75.csv."""
+    """Export blinded EN/KR/ZH human labeling sheet (hides HF outputs, drops bare links/wrong entities)."""
+    import pandas as pd
     from hsp.sentiment import sample_blind_gold_set
 
-    _, _, _, base, _, store, _ = _bootstrap()
+    _, _, _, base, registry, store, _ = _bootstrap()
     try:
-        out_path = base / "data" / "gold" / "gold_blind_75.csv"
-        df = sample_blind_gold_set(store, out_path, n_per_lang=n_per_lang, seed=seed)
+        out_path = out if out.is_absolute() else base / out
+        excluded_ids: set[str] = set()
+        if exclude_csv is not None:
+            ex_p = exclude_csv if exclude_csv.is_absolute() else base / exclude_csv
+            if ex_p.exists():
+                excluded_ids = set(pd.read_csv(ex_p)["post_id"].astype(str).tolist())
+
+        df = sample_blind_gold_set(
+            store,
+            out_path,
+            n_per_lang=n_per_lang,
+            seed=seed,
+            registry=registry,
+            exclude_bare_urls=exclude_bare_urls,
+            exclude_wrong_entity=exclude_wrong_entity,
+            exclude_post_ids=excluded_ids or None,
+        )
         if df.empty:
-            console.print("[yellow]No valid social/news rows found.[/yellow]")
+            console.print("[yellow]No valid substantive social/news rows found after filtering.[/yellow]")
             return
         counts = df.groupby(["lang_bucket", "source_stream"]).size().to_dict()
-        console.print(f"Exported {len(df)} blinded labeling rows (NO model predictions) to {out_path}")
-        console.print(f"Breakdown by (lang, stream): {counts}")
-        console.print("Rule: Label `gold_stance` toward the stock's price move (`bullish` / `neutral` / `bearish`).")
+        console.print(f"Exported {len(df)} filtered blinded labeling rows (NO model predictions) to {out_path}")
+        console.print(f"Breakdown by (lang, stream): {counts} | excluded_prior={len(excluded_ids)}")
+        console.print("Rule (rubric-v2.1): Label expected 1-5d price impact (`bullish`/`neutral`/`bearish`/`wrong_entity`).")
     finally:
         store.close()
 

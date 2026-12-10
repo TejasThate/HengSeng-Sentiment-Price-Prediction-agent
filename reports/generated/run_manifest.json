@@ -1,10 +1,10 @@
 {
   "manifest_version": "1.0",
-  "generated_at_utc": "2026-12-10T14:30:46.334244+00:00",
-  "code_revision": "2c11792",
+  "generated_at_utc": "2026-12-10T14:55:16.171790+00:00",
+  "code_revision": "0e59d80",
   "data_snapshot_id": "456cec03029672eb",
   "latest_bar_session": "2026-12-09",
-  "rubric_version": "rubric-v2",
+  "rubric_version": "rubric-v2.1",
   "gold_dataset_version": "gold-75-v1",
   "model_artifacts": {
     "sentiment_en": "ProsusAI/finbert",

@@ -7,7 +7,7 @@ Investing.com-- Xiaomi Corp (HK:1810) shares fell on Wednesday after the company
 
 Shares of the Chinese electronics giant fell 3.2% to a 1-½ month low of HK$24.82, and were among the biggest weights on the Hang Seng, which fell 1%. 
 
-Xiaomi on Tuesday evening announced a slew of price hikes across its electronic",bearish,False,False,False,False,False,False,False,shares fell 3.2% on cost-driven price hikes,human_annotator_1,rubric-v2,gold-75-v1
+Xiaomi on Tuesday evening announced a slew of price hikes across its electronic",bearish,False,False,False,False,False,False,False,shares fell 3.2% on cost-driven price hikes,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G002,d7196e1eec0cfbef1f036429d54aaab059470203,a585e548c66cd8b49e367a6b605e18a5,zh,tg_or_news,exa_news,HKEX,0700.HK,2026-12-07 23:41:53.593139+05:30,"腾讯绩后急升港股高开201点报27610点收复十天线爽报  12月07日最新消息_YesDaily.com! 腾讯绩后急升港
 
 ...
@@ -18,7 +18,7 @@ G002,d7196e1eec0cfbef1f036429d54aaab059470203,a585e548c66cd8b49e367a6b605e18a5,z
 
  腾讯（00700）绩后急升，港股高开201点报27610收复十天线（27464点）。国指涨20点报10838。
 
- 腾讯中期盈利327亿元升64%，表现胜预期，急升5.32%，报340.4元破顶；汇控（00005）上升0.07%，报75.3元；中移动（00941）上升0.4%，报87.35元；港交所（00388）上升0.84%，报215元。",bullish,False,False,False,False,False,False,False,earnings +64% YoY beat; shares surged +5.3%,human_annotator_1,rubric-v2,gold-75-v1
+ 腾讯中期盈利327亿元升64%，表现胜预期，急升5.32%，报340.4元破顶；汇控（00005）上升0.07%，报75.3元；中移动（00941）上升0.4%，报87.35元；港交所（00388）上升0.84%，报215元。",bullish,False,False,False,False,False,False,False,earnings +64% YoY beat; shares surged +5.3%,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G003,cabe84c36dd039beba4bf40e67cd00db2b3a736e,01f5188cb5f66d6d0493bd12b8f869ae,en,tg_or_news,exa_news,KRX,000660.KS,2026-12-05 00:30:04.000000+05:30,"SK hynix Stocks Fall 6.28% as Early Rally Fades on OpenAI Revenue Report # SK hynix Stocks Fall 6.28% as Early Rally Fades on OpenAI Revenue Report
 
  Khac Phu Nguyen Fri, December 4, 2026 at 2:00 PM EST 1 min read
@@ -27,11 +27,11 @@ This article first appeared on GuruFocus.
 
 SK hynix (NASDAQ:SKHY) shares fell 6.28% to 1,253,000 won at the December 4 regular-session close in Seoul, after surging 6.8% early in the session, CNBC reported. The reversal came as a report that OpenAI is trailing internal revenue targets spread through Asian chip names. South Korea's Kospi fell more than 5% on the day. 
 
-The business ",bearish,False,False,False,False,False,False,False,shares dropped 6.28% reversing early rally,human_annotator_1,rubric-v2,gold-75-v1
-G004,a9457f37b0deab3fcf14af24162a2c6f513b2178,d84600e6e70012e068407fc746352b02,en,tg_or_news,telegram,KRX,035420.KS,2026-12-04 04:15:02.000000+05:30,https://naver.me/5wrJJTfP,neutral,False,False,False,False,False,False,False,link only,human_annotator_1,rubric-v2,gold-75-v1
-G005,d4064b07a501317ea84014621f3bc1d6076b33a0,a092fc944e202c2c8646fd14cb396436,kr,retail_social,naver,KRX,035720.KS,2026-12-07 05:52:42.000000+05:30,간만에 좋은호재 떳네.. 간만에 좋은호재 떳네.. 결국 기술력 있는 회사는 롱런. 연말부터 연초까지는 한번 움직일듯..,bullish,False,False,False,False,False,False,False,nan,human_annotator_1,rubric-v2,gold-75-v1
-G006,44e21baff60d6f8def89ddc1ad363677933f8e20,26b13d0fd57028825d599e1bdd7582bf,zh,retail_social,lihkg,HKEX,9988.HK,2026-12-02 04:51:08.000000+05:30,商人無祖國馬雲都要嘔番出嚟啦中國人,neutral,False,False,False,False,False,False,False,not about price,human_annotator_1,rubric-v2,gold-75-v1
-G007,84f4fedebc3d70b60219ecc4da8bdb72611c9d78,9783a5918e1987b306d5010f030e3b74,kr,retail_social,naver,KRX,000660.KS,2026-12-07 23:02:46.000000+05:30,이재명 하야하면 이재명 하야하면 주가가 올라갈까. 경제가 좀 밝아질까 청년들은 내일이 없는데,neutral,False,True,False,False,False,True,False,"conditional political question; gloomy macro tone, no ticker call",human_annotator_1,rubric-v2,gold-75-v1
+The business ",bearish,False,False,False,False,False,False,False,shares dropped 6.28% reversing early rally,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G004,a9457f37b0deab3fcf14af24162a2c6f513b2178,d84600e6e70012e068407fc746352b02,en,tg_or_news,telegram,KRX,035420.KS,2026-12-04 04:15:02.000000+05:30,https://naver.me/5wrJJTfP,neutral,False,False,False,False,False,False,False,link only,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G005,d4064b07a501317ea84014621f3bc1d6076b33a0,a092fc944e202c2c8646fd14cb396436,kr,retail_social,naver,KRX,035720.KS,2026-12-07 05:52:42.000000+05:30,간만에 좋은호재 떳네.. 간만에 좋은호재 떳네.. 결국 기술력 있는 회사는 롱런. 연말부터 연초까지는 한번 움직일듯..,bullish,False,False,False,False,False,False,False,nan,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G006,44e21baff60d6f8def89ddc1ad363677933f8e20,26b13d0fd57028825d599e1bdd7582bf,zh,retail_social,lihkg,HKEX,9988.HK,2026-12-02 04:51:08.000000+05:30,商人無祖國馬雲都要嘔番出嚟啦中國人,neutral,False,False,False,False,False,False,False,not about price,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G007,84f4fedebc3d70b60219ecc4da8bdb72611c9d78,9783a5918e1987b306d5010f030e3b74,kr,retail_social,naver,KRX,000660.KS,2026-12-07 23:02:46.000000+05:30,이재명 하야하면 이재명 하야하면 주가가 올라갈까. 경제가 좀 밝아질까 청년들은 내일이 없는데,neutral,False,True,False,False,False,True,False,"conditional political question; gloomy macro tone, no ticker call",human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G008,1c1517c55a04e37bbe5ca15d0a7a148857560c67,8304c73235fa03f9a3f942d019d0130a,en,tg_or_news,exa_news,KRX,005930.KS,2026-12-04 06:40:15.000000+05:30,"Kospi Rallies 20% as Samsung Electronics (005930) and SK Hynix (000660) Lead Chip Gains GuruFocus News 12/03/2026 19:10 
 
 + GuruFocus.com on 
@@ -40,14 +40,14 @@ South Korea's Kospi index climbed sharply, gaining more than 20% from its Novemb
 
 Heavyweight memory chipmakers Samsung Electronics 005930 and SK Hynix (000660) provided the biggest boost to the index. Both rose more than 4%, following the lead of their US peers.
 
-The rebound marks the",bullish,False,False,False,False,False,False,False,shares +4% leading Kospi AI chip rally,human_annotator_1,rubric-v2,gold-75-v1
+The rebound marks the",bullish,False,False,False,False,False,False,False,shares +4% leading Kospi AI chip rally,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G009,d5940c92646e8e4d6084274bc8fe5188eaf5c96b,46b55a668de7ee422ddb5cc1c4ed2731,zh,tg_or_news,exa_news,HKEX,1211.HK,2026-12-07 23:42:26.243173+05:30,"《Ａ股焦點》比亞迪AH同挫，11月全球銷量同比增速放緩 - 股票 財經新聞 - etnet 經濟通|香港新聞財經資訊和生活平台 02/12/2026 11:13
 
 # 《Ａ股焦點》比亞迪AH同挫，11月全球銷量同比增速放緩
 
  比亞迪(01211)(深:002594)11月全球銷量同比增速放緩，主要受出口增長勢頭減弱的影響。比亞迪早盤AH同挫，A股跌3.8%，報73.91元人民幣；H股更挫近7%，創逾兩年低。 12月1日晚，比亞迪披露11月產銷快報。當月新能源汽車產量50.02萬輛，銷量50.02萬輛，其中純電動銷量32.25萬輛，插電式混合動力銷量17.06萬輛。本年累計新能源汽車銷量412.19萬輛，同比下降1.44%。11月出口新能源汽車17.28萬輛。 路透基於披露數據計算，比亞迪11月銷量同比增長4.2%，連續第七個月實現增長，但增速低於10月11%的同比增幅。海外出口同比增長31%，較10月的102.8%大幅放緩。
 
- 《經濟通通訊社2日專訊》",bearish,False,False,False,False,False,False,False,"sales growth slowed, H-shares fell ~7%",human_annotator_1,rubric-v2,gold-75-v1
+ 《經濟通通訊社2日專訊》",bearish,False,False,False,False,False,False,False,"sales growth slowed, H-shares fell ~7%",human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G010,f12f1a71590005d3d0dfa0409bf573d00943d769,5c2c1c1d8c8b0bc59e7075615902a8a6,zh,tg_or_news,exa_news,HKEX,3690.HK,2026-12-02 04:04:58.000000+05:30,"【港股夜期+ADR+北水】夜期收市跌141點　阿里美股低港0.7%（不斷更新） # 【港股夜期+ADR+北水】夜期收市跌141點 阿里美股低港0.7%（不斷更新）
 
  撰文： 梁浩碩 
@@ -69,9 +69,9 @@ G010,f12f1a71590005d3d0dfa0409bf573d00943d769,5c2c1c1d8c8b0bc59e7075615902a8a6,z
 
 ...
 
-港股12月開局，港股跌約百點。恒生指數低開261點，開報22640點，其後跌幅逐步收窄，恒生指數跌101點，收報22800點，成交2041億元，科指跌2.3%，報3587點。美團 （03690） 、小米 （01810） 、中芯國際 （00981） 跌4%，寧德時代 （03750） 逆市升逾2%，智譜 （02513） 升逾",neutral,False,True,False,False,False,False,False,"market recap, mixed",human_annotator_1,rubric-v2,gold-75-v1
-G011,7175a5b06889854f5db66a8a99db337cf1f28106,f13a7fbf5c41e91984ac2862403d589a,kr,retail_social,naver,KRX,035720.KS,2026-12-06 16:39:47.000000+05:30,자본은 모든걸 지배한다 자본은 모든걸 지배한다 주가는 자본에 의해 움직여..,neutral,False,False,False,False,False,False,False,no direction,human_annotator_1,rubric-v2,gold-75-v1
-G012,bfe95e2835899de50b788f998adbc4f0a2079f84,680aa9bf275a33a3fdb444ccd9d54872,kr,tg_or_news,exa_news,KRX,005930.KS,2026-12-05 11:26:00.000000+05:30,"삼성전자, 사상 최대 '빅딜'…미 데이터센터 냉각업체 인수 막바지 협상 삼성전자가 미국 데이터센터 냉각시스템 업체 모덱서스 솔루션스(Modexus Solutions) 인수를 추진하고 있습니다. 블룸버그 통신은 현지 시각으로 어제(4일) 복수의 소식통을 인용해 삼성전자가 미국 데이터센터 냉각시스템 업체 모덱서스 솔루션스를 인수하려고 막바지 협상을 진행 중이라고 보도했습니다. 거래가 성사되면 삼성전자의 역대 최대 ... 다만 최종 결정은 내려지지 않아 발표 시기가 변경되거나 협상이 결렬될 가능성도 있는 것으로 알려졌습니다.",neutral,False,False,False,False,False,False,False,deal talks unfinalized; breakdown risk noted,human_annotator_1,rubric-v2,gold-75-v1
+港股12月開局，港股跌約百點。恒生指數低開261點，開報22640點，其後跌幅逐步收窄，恒生指數跌101點，收報22800點，成交2041億元，科指跌2.3%，報3587點。美團 （03690） 、小米 （01810） 、中芯國際 （00981） 跌4%，寧德時代 （03750） 逆市升逾2%，智譜 （02513） 升逾",neutral,False,True,False,False,False,False,False,"market recap, mixed",human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G011,7175a5b06889854f5db66a8a99db337cf1f28106,f13a7fbf5c41e91984ac2862403d589a,kr,retail_social,naver,KRX,035720.KS,2026-12-06 16:39:47.000000+05:30,자본은 모든걸 지배한다 자본은 모든걸 지배한다 주가는 자본에 의해 움직여..,neutral,False,False,False,False,False,False,False,no direction,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G012,bfe95e2835899de50b788f998adbc4f0a2079f84,680aa9bf275a33a3fdb444ccd9d54872,kr,tg_or_news,exa_news,KRX,005930.KS,2026-12-05 11:26:00.000000+05:30,"삼성전자, 사상 최대 '빅딜'…미 데이터센터 냉각업체 인수 막바지 협상 삼성전자가 미국 데이터센터 냉각시스템 업체 모덱서스 솔루션스(Modexus Solutions) 인수를 추진하고 있습니다. 블룸버그 통신은 현지 시각으로 어제(4일) 복수의 소식통을 인용해 삼성전자가 미국 데이터센터 냉각시스템 업체 모덱서스 솔루션스를 인수하려고 막바지 협상을 진행 중이라고 보도했습니다. 거래가 성사되면 삼성전자의 역대 최대 ... 다만 최종 결정은 내려지지 않아 발표 시기가 변경되거나 협상이 결렬될 가능성도 있는 것으로 알려졌습니다.",neutral,False,False,False,False,False,False,False,deal talks unfinalized; breakdown risk noted,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G013,7fb93122e6786d3ad7b1f3c1907c74853b608591,f8a7ae6f48712417e3820c5882643557,kr,tg_or_news,exa_news,KRX,005380.KS,2026-12-03 09:36:22.000000+05:30,"현대차, 울산 전기차 신공장 가동에 주가 상승 By Investing.com # 현대차, 울산 전기차 신공장 가동에 주가 상승
 
 기자 Roushni Nair
@@ -92,13 +92,13 @@ Investing.com - 현대차(KS:005380) 주가가 목요일 상승했다. 현대차
 
 이 공장은 소프트웨어 기반 공장으로 설계됐다. 인공지능 기반 품질 검사와 자율주행 운반차, 중량물 운반 로봇을 도입해 유연한 생산을 지원한다.
 
-이번 투",bullish,False,False,False,False,False,False,False,new EV plant opens; shares +2.7% outperforming Kospi,human_annotator_1,rubric-v2,gold-75-v1
+이번 투",bullish,False,False,False,False,False,False,False,new EV plant opens; shares +2.7% outperforming Kospi,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G014,464db76639cfb422c8770ad9a4a6899d5c6aa906,f245642922f0468f6a03c03e8562a4d6,en,tg_or_news,exa_news,HKEX,1810.HK,2026-12-02 22:11:19.000000+05:30,"Xiaomi raises phone and tablet prices a second time in two months as memory costs nearly quadruple · The Inference Xiaomi passed a memory bill its president says has nearly quadrupled into a December 1 round covering 14 phones and tablets, up to 23% on the midrange. The flagships meant to replace the volume Xiaomi cut all year opened at a third of last year's pace on the only tracker there is, and the fourth-quarter rebound Goldman Sachs analysts expect is a bet on prices holding.
 
-Drafted with AI from the documents listed under Sources, then edited and fact-checked by Vincent Jiang. How we wo",neutral,False,True,False,False,False,False,False,mixed: cost hikes vs Q4 rebound bet,human_annotator_1,rubric-v2,gold-75-v1
+Drafted with AI from the documents listed under Sources, then edited and fact-checked by Vincent Jiang. How we wo",neutral,False,True,False,False,False,False,False,mixed: cost hikes vs Q4 rebound bet,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G015,cb34a364e05982e74712602a0a43a4c15371ad83,a52b61ebedc8a5030bc8403ea7ecd335,en,tg_or_news,exa_news,KRX,035720.KS,2026-11-30 06:00:00.000000+05:30,"Kakao's corporate split gains momentum as founder cleared of charges - The Herald Business The acquittal of Kakao founder and Future Initiatives Center head Kim Beom-su has given fresh momentum to the company's planned corporate split, which targets completion in February next year. With Kim expected to take a leading role in the restructuring, analysts say Kakao's sweeping overhaul — likened to a second founding — is now firmly on track.
 
-Industry officials said Monday that Kim's return to active management is imminent following the finalization of his acquittal, and that expectations are gro",bullish,False,False,False,False,False,False,False,founder acquittal clears restructuring overhang,human_annotator_1,rubric-v2,gold-75-v1
+Industry officials said Monday that Kim's return to active management is imminent following the finalization of his acquittal, and that expectations are gro",bullish,False,False,False,False,False,False,False,founder acquittal clears restructuring overhang,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G016,8fd2aa42d6f700f4f21328608e637d1aedacd953,19e9d8234162cede47d38dd814d8bade,en,tg_or_news,exa_news,KRX,005380.KS,2026-12-01 11:13:21.000000+05:30,"Hyundai appoints finance chief as co-CEO to sharpen cost edge - The Korea Herald Published : Dec. 1, 2026 - 14:43:21 
 
  Byun Hye-jin 
@@ -107,10 +107,10 @@ Lee Seung-jo, chief financial officer and co-CEO at Hyundai Motor Co. (Hyundai M
 
 Hyundai Motor Co. has appointed Executive Vice President and Chief Financial Officer Lee Seung-jo as its new co-CEO, underscoring the automaker’s urgent push to strengthen cost competitiveness and profitability.
 
-According to the company’s regulatory filings with the Financial Supervisory Service, Lee was appointed co-CEO on Monday, following the resignation of Executiv",neutral,False,False,False,False,False,False,False,routine co-CEO management change,human_annotator_1,rubric-v2,gold-75-v1
-G017,2be9341be8adde43d2592293e27491fd24f9b8f0,c8f0bfb7e3658fbe40fe016b0c0bbb54,en,tg_or_news,telegram,KRX,035420.KS,2026-12-04 05:37:49.000000+05:30,https://n.news.naver.com/mnews/article/003/0014363098,neutral,False,False,False,False,False,False,False,link only,human_annotator_1,rubric-v2,gold-75-v1
-G018,bddc45643a35825a1e889d2a9cfb670b38b4bd59,db456236e03b720c7cf2ccd083fea01f,kr,retail_social,naver,KRX,005380.KS,2026-12-07 09:19:19.000000+05:30,포드 제네럴 도요타 다 급등 갔다~~기아도 이틀째 현차보다 7%더 올랐네~~ 오늘 10%반등해야지~이제 로봇 자율주행시대구나 포드 제네럴 도요타 다 급등 갔다~~기아도 이틀째 현차보다 7%더 올랐네~~ 오늘 10%반등해야지~이제 로봇 자율주행시대구나 프매 계속 자전치면서 상환하네 ㅋㅋㅋ 금요일도 25만주나 상환했네~~ 프매 28만주 매수해야합니다~~ 다들 상한가 거세요~ 자동차 다 폭등갔음~~ 이제 pbr0.8배 미만은 금감원 등록에 수사 대상 갑니다~ 모니터링 강화 기관 증권사 펀드 사모 투신등 외인 자전거래 차익 수사 들가야지,bullish,False,False,True,False,False,False,False,nan,human_annotator_1,rubric-v2,gold-75-v1
-G019,3d3481e432ad071d52d35b4168cac74b95a12702,39ab09ac1c780a5646a178aa76e0be11,zh,retail_social,lihkg,HKEX,9988.HK,2026-12-01 23:30:18.000000+05:30,美帝真係打橫嚟講你啱啱先2026年11月立例點可以追溯返2025年之事???,neutral,False,False,False,False,False,True,True,geopolitics discussion in thread 4186810; no price call,human_annotator_1,rubric-v2,gold-75-v1
+According to the company’s regulatory filings with the Financial Supervisory Service, Lee was appointed co-CEO on Monday, following the resignation of Executiv",neutral,False,False,False,False,False,False,False,routine co-CEO management change,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G017,2be9341be8adde43d2592293e27491fd24f9b8f0,c8f0bfb7e3658fbe40fe016b0c0bbb54,en,tg_or_news,telegram,KRX,035420.KS,2026-12-04 05:37:49.000000+05:30,https://n.news.naver.com/mnews/article/003/0014363098,neutral,False,False,False,False,False,False,False,link only,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G018,bddc45643a35825a1e889d2a9cfb670b38b4bd59,db456236e03b720c7cf2ccd083fea01f,kr,retail_social,naver,KRX,005380.KS,2026-12-07 09:19:19.000000+05:30,포드 제네럴 도요타 다 급등 갔다~~기아도 이틀째 현차보다 7%더 올랐네~~ 오늘 10%반등해야지~이제 로봇 자율주행시대구나 포드 제네럴 도요타 다 급등 갔다~~기아도 이틀째 현차보다 7%더 올랐네~~ 오늘 10%반등해야지~이제 로봇 자율주행시대구나 프매 계속 자전치면서 상환하네 ㅋㅋㅋ 금요일도 25만주나 상환했네~~ 프매 28만주 매수해야합니다~~ 다들 상한가 거세요~ 자동차 다 폭등갔음~~ 이제 pbr0.8배 미만은 금감원 등록에 수사 대상 갑니다~ 모니터링 강화 기관 증권사 펀드 사모 투신등 외인 자전거래 차익 수사 들가야지,bullish,False,False,True,False,False,False,False,nan,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G019,3d3481e432ad071d52d35b4168cac74b95a12702,39ab09ac1c780a5646a178aa76e0be11,zh,retail_social,lihkg,HKEX,9988.HK,2026-12-01 23:30:18.000000+05:30,美帝真係打橫嚟講你啱啱先2026年11月立例點可以追溯返2025年之事???,neutral,False,False,False,False,False,True,True,geopolitics discussion in thread 4186810; no price call,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G020,c34b6e135df27ed0766ffaffe2b464037c3f177f,2d11ca238a1bf8e21ae045c414cdd3a5,zh,tg_or_news,exa_news,HKEX,0700.HK,2026-12-07 13:47:14.000000+05:30,"美銀證券：維持騰訊(00700)“買入”評級 目標價700港元 作者 智通財經 # 美銀證券：維持騰訊(00700)“買入”評級 目標價700港元
 
 作者
@@ -134,7 +134,7 @@ G020,c34b6e135df27ed0766ffaffe2b464037c3f177f,2d11ca238a1bf8e21ae045c414cdd3a5,z
 | 名稱 | 最新 | 升跌率% | 成交量 |
 | --- | --- | --- | --- |
 | MINIMAX-W | 173.80 | +11.84% | 4,790.49萬 |
-| 騰訊控股 | 339.20 | +1.44% | 2,",bullish,False,False,False,False,False,False,False,"BofA reiterates Buy, HK$700 target",human_annotator_1,rubric-v2,gold-75-v1
+| 騰訊控股 | 339.20 | +1.44% | 2,",bullish,False,False,False,False,False,False,False,"BofA reiterates Buy, HK$700 target",human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G021,0a4cfdac5209dd3d1fff141274a95d2d409ecdd4,3181ab009cab213e4cd71c829f923367,kr,tg_or_news,exa_news,KRX,035720.KS,2026-12-01 10:32:27.000000+05:30,"'모두의 AI' 15일 출시…배경훈 ""외산 유료 서비스 수준"" - 뉴스1 업데이트 2026.12.01 오후 03:23 articleCreatedInfoFoldButton
 
 ## 이재명 대통령 ""외산 서비스 대비 이점이 있어야"" 배경훈 부총리 ""외산 유료 버전 준하는 서비스 무료로""
@@ -147,13 +147,13 @@ G021,0a4cfdac5209dd3d1fff141274a95d2d409ecdd4,3181ab009cab213e4cd71c829f923367,k
 
 배 부총리는 ""15일부터 대한민국 국민이라면 누구나 사용할 수 있도록 정식 서비스를 제공한다""며 ""글로벌 서비스 사업자들이 제공하는 챗봇 서비스와 함께 공공 서비스, 민간 서비스를 연동한 에이전틱 AI 서비스까지 같이 추가해 서비스된다""고 말했다.
 
-이어 ""완전한 완성 형태는 내년 말이 될 수 있겠지",neutral,True,False,False,False,False,False,False,not about stock,human_annotator_1,rubric-v2,gold-75-v1
-G022,ac0cab2952b05a5dd93421f3e7248298fffb6137,0a2c02bbef4933f7dc589712ef7722bc,kr,tg_or_news,telegram,KRX,035420.KS,2026-12-07 15:41:09.000000+05:30,"✅ [탐방노트] 하이젠알앤엠, 데이터센터 냉각에 로봇 부품까지... 실적 폭발 시점은? 📌 AI 데이터센터 첫 수주 | 냉각설비용 자기 베어링 모터 첫 수주, 2027년 연간 3,600개 공급 시 매출 약 300억원 기대 📌 휴머노이드 양산 가시화 | L·H·D사 로봇 실증 마무리 단계, 2027년 2분기 말~3분기 초 액추에이터 본격 양산 목표 📌 로봇 생산능력 확대 | 연간 액추에이터 생산능력 10만개 확보, 고객 수요에 따라 최대 50만~100만개 증설 가능 🔥 노트 전문 보기 https://contents.premium.naver.com/growthresearch/growth/contents/261207085911794yk ✅ 독립리서치 그로쓰리서치 https://t.me/growthresearch",neutral,True,False,False,False,False,True,False,off-target: discusses Higen R&M; matched NAVER via premium.naver.com URL only,human_annotator_1,rubric-v2,gold-75-v1
+이어 ""완전한 완성 형태는 내년 말이 될 수 있겠지",neutral,True,False,False,False,False,False,False,not about stock,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G022,ac0cab2952b05a5dd93421f3e7248298fffb6137,0a2c02bbef4933f7dc589712ef7722bc,kr,tg_or_news,telegram,KRX,035420.KS,2026-12-07 15:41:09.000000+05:30,"✅ [탐방노트] 하이젠알앤엠, 데이터센터 냉각에 로봇 부품까지... 실적 폭발 시점은? 📌 AI 데이터센터 첫 수주 | 냉각설비용 자기 베어링 모터 첫 수주, 2027년 연간 3,600개 공급 시 매출 약 300억원 기대 📌 휴머노이드 양산 가시화 | L·H·D사 로봇 실증 마무리 단계, 2027년 2분기 말~3분기 초 액추에이터 본격 양산 목표 📌 로봇 생산능력 확대 | 연간 액추에이터 생산능력 10만개 확보, 고객 수요에 따라 최대 50만~100만개 증설 가능 🔥 노트 전문 보기 https://contents.premium.naver.com/growthresearch/growth/contents/261207085911794yk ✅ 독립리서치 그로쓰리서치 https://t.me/growthresearch",neutral,True,False,False,False,False,True,False,off-target: discusses Higen R&M; matched NAVER via premium.naver.com URL only,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G023,980ea5193ef28d5a5e77e9986b3e80ccf922292a,f634944559da7786a0cb6cb07a1f14ad,en,tg_or_news,exa_news,KRX,035420.KS,2026-12-07 23:42:45.839123+05:30,"Naver Q3 Operating Profit Down Over 20 Pc On AI Investments (coinsinsight- IANS) Seoul, Nov 12 (IANS) Naver, South Korea's largest online portal operator, said on Thursday its third-quarter operating profit fell 20.9 per cent from a year earlier despite a rise in sales, on increased investments into artificial intelligence (AI).
 
 The tech giant said in a regulatory filing that it posted 451.3 billion won (US$338.5 million) in operating profit for the July-September period.
 
-Sales, however, rose 10.7 percent to 3.47 trillion won. Net profit was down 45.2 percent to 402.5 billion won, reports Yo",bearish,False,False,False,False,False,False,False,"Q3 operating profit down 20.9%, net profit -45.2%",human_annotator_1,rubric-v2,gold-75-v1
+Sales, however, rose 10.7 percent to 3.47 trillion won. Net profit was down 45.2 percent to 402.5 billion won, reports Yo",bearish,False,False,False,False,False,False,False,"Q3 operating profit down 20.9%, net profit -45.2%",human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G024,5ea3aedd4e7e91ec46f49514aaae3df2f035c1a2,375e7f18d2578361d5e64777d1882bd3,kr,tg_or_news,exa_news,KRX,000660.KS,2026-11-30 08:40:07.000000+05:30,"SK하이닉스 자사주 '승부수'…하루 70만주 매수에도 업황 경고음 < 기업 < 기사본문 - 투디경제 # SK하이닉스 자사주 '승부수'…하루 70만주 매수에도 업황 경고음
 
 ## 일일 매수 주문량 35만주→70만주 확대 주가 7.93% 급등에도 D램 가격 하락·미중 갈등 부담
@@ -168,27 +168,27 @@ SK하이닉스가 주가 방어를 위해 하루 자사주 매수 주문량을 �
 
 SK하이닉스는 11월 27일 장 마감 후 공시를 통해 진행 중인 자기주식 취득의 일일 매수 주문 수량을 기존 약 35만주에서 70만주로 확대한다고 밝혔다. 11월 27일 종가 111만원 기준으로 하루 장내 매수 주문 금액은 종전 3885억원에서 7770억원으로 늘어난다.
 
-이는 지난 10월 28일 이사회에서 의결한 보통주 1492만주(취득 예정 금액 20조77억원) 규모 자사주 취득 집행에 속도를 붙인 조치다. 금융위원회가 11월 24일부터 상장기업의 일일 자사주 매수 주문 한도를 한시적으로 완화한 데 발맞춘 ",neutral,False,True,False,False,False,False,False,mixed: doubled daily buyback (+7.9%) vs DRAM downcycle warnings,human_annotator_1,rubric-v2,gold-75-v1
-G025,9ee812f42692c159ffb62f19885682b809838a98,6f00311a04354df0adf0339da8a59f28,kr,tg_or_news,telegram,KRX,005930.KS,2026-12-03 13:47:30.000000+05:30,"✅ [12/03 마감쓰] ""따뜻한 주간"" 겨울 같지 않게 따뜻한 날씨처럼 증시도 6거래일 연속 오르고 있습니다. 그동안은 장중 고점을 찍고 오후에 밀리는 날이 많았는데요. 오늘은 외국인과 기관이 함께 사면서 끝까지 상승세를 지켜냈습니다. 26개 섹터 중 22개가 오르면서, 반도체에 몰렸던 매수가 전력·방산·부품으로 넓어진 점도 매우 긍정적입니다. 📌 매크로 및 섹터 이슈 🔼코스피 +3.2%로 6거래일 연속 상승 외국인 7,467억원·기관 7,321억원 쌍끌이 순매수 ⚡️ 전력기기(+11.9%) 상승률 1위, 1주 +41.8% 국방비 7.3% 증액·호르무즈 교전 격화에 방산(+7.1%) 반등 한한령 수혜주에서 AI 인프라로 순환매 📌 주요 기업 이슈 📍삼성전자·SK하이닉스 외국인·기관 순매수 1위는 삼성전자(+2.8%), 하이닉스는 순매도 속 +3.6% 📍HD현대일렉트릭·두산에너빌리티 AI 전력 인프라 기대 다시 살아나며 각각 +20.1%, +12.3% 🎉 📍SGC에너지·혜인·엘리스그룹 GS 동해 AI 데이터센터(1.2GW·15조원) 착공에 AIDC 밸류체인 강세 📍아이씨티케이·엑스게이트·드림시큐리티 美 NSA 양자내성암호 전환 촉구에 각각 +30.0%, +2",bullish,False,False,False,False,False,False,False,market-wide rally; #1 institutional/foreign net buy (+2.8%),human_annotator_1,rubric-v2,gold-75-v1
-G026,5457013eca777fe0f1453816ac75fb2b3c55bea0,cd36d74efc21a94f8f4a5325b2d8953b,kr,retail_social,naver,KRX,035720.KS,2026-12-07 08:53:25.000000+05:30,6년 팔았으면 물량이 없어야지 ㅋ 6년 팔았으면 물량이 없어야지 ㅋ 6년 하락하고 실적 좋아졌으면 갈때도 되었지. 심지어 회사가 이 역사적 바닥구간에 물량 1500억을 쓸어가서 소각중인데 뭐냐이거 ㅋ,bullish,False,False,False,False,False,False,False,6-year decline bottom + KRW 150B share cancellation,human_annotator_1,rubric-v2,gold-75-v1
+이는 지난 10월 28일 이사회에서 의결한 보통주 1492만주(취득 예정 금액 20조77억원) 규모 자사주 취득 집행에 속도를 붙인 조치다. 금융위원회가 11월 24일부터 상장기업의 일일 자사주 매수 주문 한도를 한시적으로 완화한 데 발맞춘 ",neutral,False,True,False,False,False,False,False,mixed: doubled daily buyback (+7.9%) vs DRAM downcycle warnings,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G025,9ee812f42692c159ffb62f19885682b809838a98,6f00311a04354df0adf0339da8a59f28,kr,tg_or_news,telegram,KRX,005930.KS,2026-12-03 13:47:30.000000+05:30,"✅ [12/03 마감쓰] ""따뜻한 주간"" 겨울 같지 않게 따뜻한 날씨처럼 증시도 6거래일 연속 오르고 있습니다. 그동안은 장중 고점을 찍고 오후에 밀리는 날이 많았는데요. 오늘은 외국인과 기관이 함께 사면서 끝까지 상승세를 지켜냈습니다. 26개 섹터 중 22개가 오르면서, 반도체에 몰렸던 매수가 전력·방산·부품으로 넓어진 점도 매우 긍정적입니다. 📌 매크로 및 섹터 이슈 🔼코스피 +3.2%로 6거래일 연속 상승 외국인 7,467억원·기관 7,321억원 쌍끌이 순매수 ⚡️ 전력기기(+11.9%) 상승률 1위, 1주 +41.8% 국방비 7.3% 증액·호르무즈 교전 격화에 방산(+7.1%) 반등 한한령 수혜주에서 AI 인프라로 순환매 📌 주요 기업 이슈 📍삼성전자·SK하이닉스 외국인·기관 순매수 1위는 삼성전자(+2.8%), 하이닉스는 순매도 속 +3.6% 📍HD현대일렉트릭·두산에너빌리티 AI 전력 인프라 기대 다시 살아나며 각각 +20.1%, +12.3% 🎉 📍SGC에너지·혜인·엘리스그룹 GS 동해 AI 데이터센터(1.2GW·15조원) 착공에 AIDC 밸류체인 강세 📍아이씨티케이·엑스게이트·드림시큐리티 美 NSA 양자내성암호 전환 촉구에 각각 +30.0%, +2",bullish,False,False,False,False,False,False,False,market-wide rally; #1 institutional/foreign net buy (+2.8%),human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G026,5457013eca777fe0f1453816ac75fb2b3c55bea0,cd36d74efc21a94f8f4a5325b2d8953b,kr,retail_social,naver,KRX,035720.KS,2026-12-07 08:53:25.000000+05:30,6년 팔았으면 물량이 없어야지 ㅋ 6년 팔았으면 물량이 없어야지 ㅋ 6년 하락하고 실적 좋아졌으면 갈때도 되었지. 심지어 회사가 이 역사적 바닥구간에 물량 1500억을 쓸어가서 소각중인데 뭐냐이거 ㅋ,bullish,False,False,False,False,False,False,False,6-year decline bottom + KRW 150B share cancellation,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G027,7764ec1019a813988295e331c47aa0d4ac836482,7e3a7c9b4ce74d8f0e8499bf122bd176,en,tg_or_news,exa_news,KRX,005930.KS,2026-12-07 23:42:33.522784+05:30,"Samsung Profit Surges Nearly Ninefold On AI Chip Demand Mon, Dec 7, 2026 16:03(GMT)
 
 # Samsung Profit Surges Nearly Ninefold On AI Chip Demand
 
 SEOUL, Oct 29 (NNN-dpa) -- Samsung Electronics has reported a record operating profit on sustained strong demand for semiconductors, with earnings at the South Korean electronics giant rising nearly ninefold year-on-year to 107.4 trillion won (US$80.5 billion) in the third quarter, German Press Agency (dpa) reported, citing the company on Thursday.
 
-Revenue totalled around 195.3 trillion won. The company also announced plans to pay out a total of aroun",bullish,False,False,False,False,False,False,False,record 9x profit surge + KRW 30T dividend (despite initial 4% dip),human_annotator_1,rubric-v2,gold-75-v1
-G028,f8aa39b9446d2cebc307c37dafa6754877248b3a,9dad101870b27a3ddf150b28c2f81a35,zh,retail_social,lihkg,HKEX,9988.HK,2026-11-28 06:30:34.000000+05:30,我都加倉加倉加倉多謝蘇師父,bullish,False,False,False,False,False,False,True,adding position in thread 4185504; copies Su Minfeng 9988 buy,human_annotator_1,rubric-v2,gold-75-v1
+Revenue totalled around 195.3 trillion won. The company also announced plans to pay out a total of aroun",bullish,False,False,False,False,False,False,False,record 9x profit surge + KRW 30T dividend (despite initial 4% dip),human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G028,f8aa39b9446d2cebc307c37dafa6754877248b3a,9dad101870b27a3ddf150b28c2f81a35,zh,retail_social,lihkg,HKEX,9988.HK,2026-11-28 06:30:34.000000+05:30,我都加倉加倉加倉多謝蘇師父,bullish,False,False,False,False,False,False,True,adding position in thread 4185504; copies Su Minfeng 9988 buy,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G029,8ea446a356eba3678ae253bd72b5458c2f9496fa,cea3f3359beeed222661935def15ae60,kr,tg_or_news,exa_news,KRX,035420.KS,2026-12-03 02:31:03.000000+05:30,"AI에 흔들리는 키워드 광고...네이버, AI로 성장둔화 극복할까 | 한국경제 입력 2026.12.03 06:01 수정 2026.12.03 06:01 
 
 고윤상
 
 ...
 
-인공지능(AI) 에이전트가 기존 키워드 광고 시장를 송두리째 흔들고, 이커머스 시장의 판도마저 바꾸고 있다. 국내 1위 플랫폼 기업인 네이버로서는 현재 지위를 유지하고 새로운 수익원을 만들어 내기 위해 고군분투해야 하는 시점이 됐다. ESG(환경·사회·지배구조) 투자자로서는 그 사이의 변화를 파악하고 투자 기회를 포착하는 것이 중요하다는 뜻이다. AI 선두기업의 가치 네이버는 2021년 5월 국내 최초로 자체 개발한 초대규모 AI ‘하이퍼클로바’를 공개했다. 2023년 8월 업그레이드 모델인 ‘하이퍼클로바X’를 선보이며 독자적인 소버린 AI(주권형 AI) 기술력을 선점했다. 하지만 글로벌 AI 회사와의 경쟁은 나날이 치열해지는 실정이다. 네이버의 AI 혁신은 연내 출격을 앞둔 신규 실행형 B2C ‘AI 에이전트 앱’을 통해 일상 서비스 전반으로 본격 침투할 예정이다. 이 신규 에이전트는 외부 서비스를 자유롭게 브라우징하면서도 네이버가 독점 보유한 고유의 로컬 데이터인 검색, 쇼핑, 플레이스",neutral,False,False,False,False,False,False,False,balanced AI competitive risk vs sovereign AI agent catalyst,human_annotator_1,rubric-v2,gold-75-v1
-G030,db319b35b684e39c91290708d3f2aa27782e85d1,b227ad384f306164a21cbd0be1c88fe7,kr,retail_social,naver,KRX,005380.KS,2026-12-07 14:51:04.000000+05:30,이런 기업은 없어저야함 이런 기업은 없어저야함 현대차 절대 안탈꺼임,bearish,False,False,False,False,False,False,False,hostile consumer boycott ('never buy Hyundai'),human_annotator_1,rubric-v2,gold-75-v1
-G031,2e73c5f432167dedc65786fedba6f0170824ad91,d657ee1d4abbab428311cd158b991674,zh,retail_social,lihkg,HKEX,1211.HK,2026-12-05 14:46:22.000000+05:30,正,neutral,False,False,False,False,False,False,True,1-word slang reaction ('nice!') in BYD hearse-poster mockery thread 4188357; no price view,human_annotator_1,rubric-v2,gold-75-v1
-G032,369995ed4654dbcfe56292c8803c8eeb9febc204,bf486a1c9c40d37b842f90409b642b0f,zh,retail_social,lihkg,HKEX,1211.HK,2026-12-05 13:58:47.000000+05:30,燒了,neutral,False,False,False,False,False,False,True,"2-char Cantonese dark joke ('burned') in thread 4188357; paper-hearse pun, no price view",human_annotator_1,rubric-v2,gold-75-v1
+인공지능(AI) 에이전트가 기존 키워드 광고 시장를 송두리째 흔들고, 이커머스 시장의 판도마저 바꾸고 있다. 국내 1위 플랫폼 기업인 네이버로서는 현재 지위를 유지하고 새로운 수익원을 만들어 내기 위해 고군분투해야 하는 시점이 됐다. ESG(환경·사회·지배구조) 투자자로서는 그 사이의 변화를 파악하고 투자 기회를 포착하는 것이 중요하다는 뜻이다. AI 선두기업의 가치 네이버는 2021년 5월 국내 최초로 자체 개발한 초대규모 AI ‘하이퍼클로바’를 공개했다. 2023년 8월 업그레이드 모델인 ‘하이퍼클로바X’를 선보이며 독자적인 소버린 AI(주권형 AI) 기술력을 선점했다. 하지만 글로벌 AI 회사와의 경쟁은 나날이 치열해지는 실정이다. 네이버의 AI 혁신은 연내 출격을 앞둔 신규 실행형 B2C ‘AI 에이전트 앱’을 통해 일상 서비스 전반으로 본격 침투할 예정이다. 이 신규 에이전트는 외부 서비스를 자유롭게 브라우징하면서도 네이버가 독점 보유한 고유의 로컬 데이터인 검색, 쇼핑, 플레이스",neutral,False,False,False,False,False,False,False,balanced AI competitive risk vs sovereign AI agent catalyst,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G030,db319b35b684e39c91290708d3f2aa27782e85d1,b227ad384f306164a21cbd0be1c88fe7,kr,retail_social,naver,KRX,005380.KS,2026-12-07 14:51:04.000000+05:30,이런 기업은 없어저야함 이런 기업은 없어저야함 현대차 절대 안탈꺼임,bearish,False,False,False,False,False,False,False,hostile consumer boycott ('never buy Hyundai'),human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G031,2e73c5f432167dedc65786fedba6f0170824ad91,d657ee1d4abbab428311cd158b991674,zh,retail_social,lihkg,HKEX,1211.HK,2026-12-05 14:46:22.000000+05:30,正,neutral,False,False,False,False,False,False,True,1-word slang reaction ('nice!') in BYD hearse-poster mockery thread 4188357; no price view,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G032,369995ed4654dbcfe56292c8803c8eeb9febc204,bf486a1c9c40d37b842f90409b642b0f,zh,retail_social,lihkg,HKEX,1211.HK,2026-12-05 13:58:47.000000+05:30,燒了,neutral,False,False,False,False,False,False,True,"2-char Cantonese dark joke ('burned') in thread 4188357; paper-hearse pun, no price view",human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G033,37d88c4951bbab5ad0c599aacb4c064aaf933237,13c69d33d921c6a62d75ad79ba352409,en,tg_or_news,exa_news,HKEX,3690.HK,2026-11-30 08:40:58.000000+05:30,"Why is Meituan stock gaining today? By Investing.com # Why is Meituan stock gaining today?
 
 Editor Ambar Warrick Stock Markets
@@ -203,13 +203,13 @@ Published Nov 29, 2026, 10:10 PM
 
 Investing.com -- Meituan stock rose as much as 3% to HK$69.9 on Monday, extending gains after clocking strong third-quarter earnings late last week.
 
-The results marked a decisive return to profitability: net profit attributable to shareholders came in at RMB 2.07 billion, reversing a loss of RMB 18.63 billion in the same period a year earlier, while total revenue rose 21.6% year-on-year t",bullish,False,False,False,False,False,True,False,returned to Q3 profit; shares +3%,human_annotator_1,rubric-v2,gold-75-v1
+The results marked a decisive return to profitability: net profit attributable to shareholders came in at RMB 2.07 billion, reversing a loss of RMB 18.63 billion in the same period a year earlier, while total revenue rose 21.6% year-on-year t",bullish,False,False,False,False,False,True,False,returned to Q3 profit; shares +3%,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G034,a3ba9c033acd9c0264d25247013504fcdde48989,0978f0a691a243b029c27d46187a964e,zh,tg_or_news,exa_news,HKEX,0700.HK,2026-12-07 23:41:53.593139+05:30,"資金看好騰訊(00700) | 全日新聞 - 新聞 - A股 | etnet 經濟通|香港新聞財經資訊和生活平台 30/11/2026 09:05
 
 # 《牛熊志選－陳其志》資金看好騰訊(00700)
 
- 《牛熊志選》市場憂慮通脹及美國聯儲局加息前景，科技股波動加劇；道指重上50000點關口，納指100急升後回吐。港股方面，恒指先跌後反彈至22700點附近，短線仍受制10天線附近阻力。 ... 法興交易員表示，上周場外期權市場的引伸波幅普遍上升，恒生指數3個月場外期權的引伸波幅上升1.2個波幅點至20.7%，國企指數3個月場外期權的引伸波幅上升0.7個波幅點至21.7%。至於3個月期股份場外期權方面，滙控(00005)的引伸波幅上升1.2個波幅點至27.1%；港交所(00388)的引伸波幅上升2.8個波幅點至23.4%；騰訊(00700)的引伸波幅下降0.2個波幅點至34.0%； ... 0 ... 輪證看好資金流方面，截至上周四的前一周，騰訊的相關認購證及牛證合共錄得約3049萬元資金淨流入部署，為最多資金留意個股；產品條款方面，目前市場上較活躍的騰訊認購證為行使價約425元至488元附近的條款，實際槓桿約7.5倍至7.8倍；牛證方面，資金留意收回價308元至330元之間的條款，收回距離約6.2%至12.5%，槓桿約6.6倍至12.8倍。",bullish,False,False,False,False,False,False,False,capital bullish on Tencent (HK$30.5M net inflow into calls/bulls),human_annotator_1,rubric-v2,gold-75-v1
-G035,1d84c87deb3cef18209f017f1d60f2456ebd0432,b4ef00a05b3243297be6d0aa9c88b3bb,kr,retail_social,naver,KRX,035720.KS,2026-12-04 13:03:50.000000+05:30,카카오 종토방에서 제일 웃긴말이 뭔지 아냐? 카카오 종토방에서 제일 웃긴말이 뭔지 아냐? 김범수 무죄가 호재라 했던 애들 사실상 카카오를 잘 모르거나 알바 아니면 그 말이 머리를 거치고 나올 수 있는 말이냐? 근데 또 곰곰이 생각해 보면 공매도 입장에서는 허수아비였던 정대표 체제보다는 주가 박살 내는데 도가 튼 범수형이 핸들 잡는 게 좋겠네,bearish,False,False,True,False,False,True,False,sarcasm attacking bulls & Kim Beom-su; says better for short sellers crashing stock,human_annotator_1,rubric-v2,gold-75-v1
+ 《牛熊志選》市場憂慮通脹及美國聯儲局加息前景，科技股波動加劇；道指重上50000點關口，納指100急升後回吐。港股方面，恒指先跌後反彈至22700點附近，短線仍受制10天線附近阻力。 ... 法興交易員表示，上周場外期權市場的引伸波幅普遍上升，恒生指數3個月場外期權的引伸波幅上升1.2個波幅點至20.7%，國企指數3個月場外期權的引伸波幅上升0.7個波幅點至21.7%。至於3個月期股份場外期權方面，滙控(00005)的引伸波幅上升1.2個波幅點至27.1%；港交所(00388)的引伸波幅上升2.8個波幅點至23.4%；騰訊(00700)的引伸波幅下降0.2個波幅點至34.0%； ... 0 ... 輪證看好資金流方面，截至上周四的前一周，騰訊的相關認購證及牛證合共錄得約3049萬元資金淨流入部署，為最多資金留意個股；產品條款方面，目前市場上較活躍的騰訊認購證為行使價約425元至488元附近的條款，實際槓桿約7.5倍至7.8倍；牛證方面，資金留意收回價308元至330元之間的條款，收回距離約6.2%至12.5%，槓桿約6.6倍至12.8倍。",bullish,False,False,False,False,False,False,False,capital bullish on Tencent (HK$30.5M net inflow into calls/bulls),human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G035,1d84c87deb3cef18209f017f1d60f2456ebd0432,b4ef00a05b3243297be6d0aa9c88b3bb,kr,retail_social,naver,KRX,035720.KS,2026-12-04 13:03:50.000000+05:30,카카오 종토방에서 제일 웃긴말이 뭔지 아냐? 카카오 종토방에서 제일 웃긴말이 뭔지 아냐? 김범수 무죄가 호재라 했던 애들 사실상 카카오를 잘 모르거나 알바 아니면 그 말이 머리를 거치고 나올 수 있는 말이냐? 근데 또 곰곰이 생각해 보면 공매도 입장에서는 허수아비였던 정대표 체제보다는 주가 박살 내는데 도가 튼 범수형이 핸들 잡는 게 좋겠네,bearish,False,False,True,False,False,True,False,sarcasm attacking bulls & Kim Beom-su; says better for short sellers crashing stock,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G036,915eccacc755701043b364cd43f920249264c1ce,3d6d25a6b6637256bad0d4f4fc7d3c2c,zh,tg_or_news,exa_news,HKEX,0700.HK,2026-12-07 23:41:53.593139+05:30,"腾讯涨近1%再破顶获瑞银升目标爽报  12月07日最新消息_YesDaily.com! 腾讯涨近1%再破顶获瑞银升目标爽报 12月07日最新消息_YesDaily.com!
 
 # 腾讯涨近1%再破顶获瑞银升目标 
@@ -218,28 +218,28 @@ G036,915eccacc755701043b364cd43f920249264c1ce,3d6d25a6b6637256bad0d4f4fc7d3c2c,z
 
  腾讯控股（00700）涨0.75%，最新报455.8元，盘中高见457元再破顶，主动买盘60%；成交约521万股，涉资23.64亿元。
 
- 该股获瑞银续予“买入”评级，目标价升至525元．该行表示，市场仍未完全反映腾讯生存游戏等未来潜力，同时变现化过程也需时间。",bullish,False,False,False,False,False,False,False,"shares up breaking high; UBS reiterates Buy, lifts target",human_annotator_1,rubric-v2,gold-75-v1
+ 该股获瑞银续予“买入”评级，目标价升至525元．该行表示，市场仍未完全反映腾讯生存游戏等未来潜力，同时变现化过程也需时间。",bullish,False,False,False,False,False,False,False,"shares up breaking high; UBS reiterates Buy, lifts target",human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G037,bc3028404c4f353ede6a1b20b76c887933611f1a,cd2495f3c05ad18f5ddad9dbc823106f,en,tg_or_news,exa_news,HKEX,0700.HK,2026-12-07 23:41:53.593139+05:30,"GMT EIGHT - Latest - JPMorgan: Lowers Tencent Holdings (00700.HK) target price to HK$625, maintains ""Overweight"" rating # JPMorgan: Lowers Tencent Holdings (00700.HK) target price to HK$625, maintains ""Overweight"" rating
 
 08/12/2026
 
-Zhitong Finance APP has learned that JPMorgan issued a research report maintaining an ""Overweight"" rating on Tencent Holdings (00700.HK), lowering its target price from HK$690 to HK$625, and cutting its non-IFRS earnings per share forecasts for 2026 and 2027 by 2% and 10% respectively, mainly due to rising AI depreciation and related costs. The bank noted that Ten",neutral,False,True,False,False,False,False,False,"mixed: JPM cuts target to HK$625 & EPS, keeps Overweight",human_annotator_1,rubric-v2,gold-75-v1
-G038,3dc168d29d03fa1f43bb8ec338db6cebaf608cb4,c86ee6128c03c566ca12c5f7f923e68a,zh,retail_social,lihkg,HKEX,1211.HK,2026-12-05 13:46:32.000000+05:30,小靈通車,neutral,False,False,False,False,False,False,True,mocks BYD poster as 'xiaolingtong' hearse in thread 4188357; no price view,human_annotator_1,rubric-v2,gold-75-v1
+Zhitong Finance APP has learned that JPMorgan issued a research report maintaining an ""Overweight"" rating on Tencent Holdings (00700.HK), lowering its target price from HK$690 to HK$625, and cutting its non-IFRS earnings per share forecasts for 2026 and 2027 by 2% and 10% respectively, mainly due to rising AI depreciation and related costs. The bank noted that Ten",neutral,False,True,False,False,False,False,False,"mixed: JPM cuts target to HK$625 & EPS, keeps Overweight",human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G038,3dc168d29d03fa1f43bb8ec338db6cebaf608cb4,c86ee6128c03c566ca12c5f7f923e68a,zh,retail_social,lihkg,HKEX,1211.HK,2026-12-05 13:46:32.000000+05:30,小靈通車,neutral,False,False,False,False,False,False,True,mocks BYD poster as 'xiaolingtong' hearse in thread 4188357; no price view,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G039,408fb98695695ef5420a7f925cd6ccfda4478ac7,1037520d0fcf55dd377926367e065b94,en,tg_or_news,exa_news,HKEX,1211.HK,2026-12-03 11:54:24.000000+05:30,"BYD Aktie: Bester Monat seit zwei Jahren – und trotzdem der größte Absturz seit August – Jahresziel geplatzt | AktienCheck aktiencheck.de Redaktion 03.12.2026, 07:24 2 Min.
 
 500.170 verkaufte Autos im November, so viele wie seit Dezember 2024 nicht mehr. Trotzdem bricht die BYD Aktie in Hongkong um fast 7 Prozent ein. Der Grund: Das Absatzziel von 5 bis 5,5 Millionen Fahrzeugen ist praktisch nicht mehr zu schaffen.
 
 Bild: Unsplash
 
-Die BYD Aktie ist am 2. Dezember 2026 der schwächste Standardwert im Hang Seng: Das Papier verliert in Hongkong 6,93 Prozent auf 55,75 Hongkong-Dollar und fällt im ",bearish,False,False,False,False,False,False,False,drops ~7% as annual sales goal slips out of reach,human_annotator_1,rubric-v2,gold-75-v1
+Die BYD Aktie ist am 2. Dezember 2026 der schwächste Standardwert im Hang Seng: Das Papier verliert in Hongkong 6,93 Prozent auf 55,75 Hongkong-Dollar und fällt im ",bearish,False,False,False,False,False,False,False,drops ~7% as annual sales goal slips out of reach,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G040,51ea918cce6714a0a6caac7b30c568735f1d7ca9,f1a8201cb66ecab8bc3b076949ff880c,en,tg_or_news,exa_news,HKEX,1810.HK,2026-12-07 04:30:00.000000+05:30,"Weekly Recap: Shares fall and Xiaomi buys back 4 million shares — TradingView News # Weekly Recap: Shares fall and Xiaomi buys back 4 million shares
 
 Xiaomi Corporation Class B (HKEX:1810) fell to HK$24.70, about 60% below its June peak. Q3 smartphone shipments dropped 29.2% year over year to 30.7 million, while nine-month revenue fell 7.4% and net income 48.5%.
 
 Previous Week Recap
 
-- Smartphone Shipments And Earnings Fall: Xiaomi (1810) fell to HK$24.70, about 60% below its June peak. Q3 smartphone shipments dropped 29.2% year over year to 30.7 million; nine-month revenue fell 7.4% and net i",bearish,False,False,False,False,False,False,False,"shipments -29%, 9M net income -48.5%, down 60% from peak despite buybacks",human_annotator_1,rubric-v2,gold-75-v1
-G041,afeb752259fe8004d2c39d04b9fe10a0a329307b,29f548eba60d47579e499202fb957d43,kr,tg_or_news,telegram,KRX,035420.KS,2026-12-07 09:51:03.000000+05:30,"✅ 금융권 580곳 'API 전수점검’… 이노테나, 연계·API 통합 플랫폼으로 외부접점 보안 공략 https://n.news.naver.com/mnews/article/018/0006421298?sid=105",neutral,True,False,False,False,False,True,False,off-target security article link only,human_annotator_1,rubric-v2,gold-75-v1
+- Smartphone Shipments And Earnings Fall: Xiaomi (1810) fell to HK$24.70, about 60% below its June peak. Q3 smartphone shipments dropped 29.2% year over year to 30.7 million; nine-month revenue fell 7.4% and net i",bearish,False,False,False,False,False,False,False,"shipments -29%, 9M net income -48.5%, down 60% from peak despite buybacks",human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G041,afeb752259fe8004d2c39d04b9fe10a0a329307b,29f548eba60d47579e499202fb957d43,kr,tg_or_news,telegram,KRX,035420.KS,2026-12-07 09:51:03.000000+05:30,"✅ 금융권 580곳 'API 전수점검’… 이노테나, 연계·API 통합 플랫폼으로 외부접점 보안 공략 https://n.news.naver.com/mnews/article/018/0006421298?sid=105",neutral,True,False,False,False,False,True,False,off-target security article link only,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G042,57bc24c1734879f43f413e5050d2fc22569f9146,e93e085ccfacc81c31dc43de1a0f81d8,en,tg_or_news,exa_news,HKEX,3690.HK,2026-11-29 05:20:46.000000+05:30,"Meituan Returns to Profit as Food Delivery Subsidy Competition Eases - Caixin Global # Meituan Returns to Profit as Food Delivery Subsidy Competition Eases
 
 By Bao Yunhong Published: Nov. 28, 2026 2:20 a.m. GMT+8
@@ -248,14 +248,14 @@ Meituan reported net profit of 2.1 billion yuan in the third quarter, reversing 
 
 Hong Kong-listed Meituan returned to profit in the third quarter of 2026 as food-delivery subsidy competition eased. Revenue rose 21.6% to 115.6 billion yuan ($17.3 billion), exceeding market expectations.
 
-The company reported net profit of 2.1 bill",bullish,False,False,False,False,False,False,False,swung to Q3 profit; revenue +21.6% beats estimates,human_annotator_1,rubric-v2,gold-75-v1
+The company reported net profit of 2.1 bill",bullish,False,False,False,False,False,False,False,swung to Q3 profit; revenue +21.6% beats estimates,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G043,e561de5e182ca5e12464441b6a7a14427f31fa31,6eea837217071751c54c5462b2af0baf,zh,tg_or_news,exa_news,HKEX,1211.HK,2026-12-02 15:47:31.000000+05:30,"比亚迪股份盘中跌超6% - 财闻网 比亚迪股份盘中跌超6% - 财闻网
 
 # 比亚迪股份盘中跌超6% 
 
  财闻 2026-12-02 10:17:31
 
-12月2日，比亚迪股份（01211.HK）盘中跌超6%，截至10时16分，跌6.26%，报56.150港元/股，成交额64787.04万港元。",bearish,False,False,False,False,False,False,False,intraday slump over 6%,human_annotator_1,rubric-v2,gold-75-v1
+12月2日，比亚迪股份（01211.HK）盘中跌超6%，截至10时16分，跌6.26%，报56.150港元/股，成交额64787.04万港元。",bearish,False,False,False,False,False,False,False,intraday slump over 6%,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G044,9fff2d4d3f0d0d0254fc49433343c610161be9c5,026fe4c560b47e29f9def5565bcbb480,en,tg_or_news,exa_news,HKEX,0700.HK,2026-12-02 14:56:00.000000+05:30,"Tencent, Alibaba and ByteDance redirect some Nvidia spending to Chinese chips # Tencent, Alibaba and ByteDance redirect some Nvidia spending to Chinese chips
 
 Editor: Aubrey Wood · Dec 2, 2026 4:26 AM ET
@@ -264,8 +264,8 @@ Editor: Aubrey Wood · Dec 2, 2026 4:26 AM ET
 
 Tencent (HKG:0700), ByteDance, and Alibaba (BABA) are shifting part of their 2027 budgets for Nvidia (NVDA) chips and computing services to domestic alternatives, Reuters reports, though the companies have yet to decide how much to move.
 
-The change follows a US rule issued on November 16 that requires a license for data centers abroad to rent large a",neutral,False,True,False,False,False,False,False,ambiguous US export-rule response shifting chip spend,human_annotator_1,rubric-v2,gold-75-v1
-G045,2178215f6384c39098f1c396659350e585036fa3,5fe3a888ac96d07b6398adf6b04d84b2,kr,retail_social,naver,KRX,000660.KS,2026-12-07 21:53:48.000000+05:30,데드크로스 월봉 데드크로스 월봉 한심그자체네. macd 볼린저밴드만 공부해도 하락장에서도 수익먹어요 하락장 이제시작이고 . 안티는 지표와 경제 현황으로 안티합니다 . 찬티보단 안티말을 잘들어야합니다,bearish,False,False,False,False,False,False,False,"technical bearish (monthly dead cross, MACD/BB bear market start)",human_annotator_1,rubric-v2,gold-75-v1
+The change follows a US rule issued on November 16 that requires a license for data centers abroad to rent large a",neutral,False,True,False,False,False,False,False,ambiguous US export-rule response shifting chip spend,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G045,2178215f6384c39098f1c396659350e585036fa3,5fe3a888ac96d07b6398adf6b04d84b2,kr,retail_social,naver,KRX,000660.KS,2026-12-07 21:53:48.000000+05:30,데드크로스 월봉 데드크로스 월봉 한심그자체네. macd 볼린저밴드만 공부해도 하락장에서도 수익먹어요 하락장 이제시작이고 . 안티는 지표와 경제 현황으로 안티합니다 . 찬티보단 안티말을 잘들어야합니다,bearish,False,False,False,False,False,False,False,"technical bearish (monthly dead cross, MACD/BB bear market start)",human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G046,ef5172ef73e2252b17ff706dda7d871fe105ad4b,8b4f3f7601382e80a5b3317905eb479e,zh,tg_or_news,exa_news,HKEX,3690.HK,2026-12-07 23:42:18.724374+05:30,"美團第三季扭虧為盈兼收入勝預期，大行看法分歧股價照升可再吼？ | 即時新聞 - 新聞 | etnet 經濟通|香港新聞財經資訊和生活平台 即時更新： 01/12/2026 10:15 
 
 (20.693%)
@@ -278,9 +278,9 @@ G046,ef5172ef73e2252b17ff706dda7d871fe105ad4b,8b4f3f7601382e80a5b3317905eb479e,z
 
  ▷ 美團第三季純利20.7億元，收入1155.56億元 ▷ 外賣業務客單價回升，UE顯著改善 ▷ 摩通降目標價至80港元，花旗升至121港元 
 
- 美團(03690)公布第三季扭虧為盈，轉錄經調整溢利18.5億元（人民幣．下同），收入則升21.6%至1155.56億元，勝市場預期，集團稱季內外賣行業迎來拐點，又預期明年人工智能相關資本開支低於今年。雖然大行對其看法分歧，摩通將目標價降至80港元，花旗卻升目標價至121元，但美團今早仍能承接上日升勢，一度再漲3%，可否再吼？ *第三季扭虧轉錄經調整溢利18.5億人幣，收入升21.6%* 美團公布，截至2026年9月30日止第三季純利20.7億元，而對上一年同期淨虧損186.32億元；經調整溢利淨額18.5億元，低於預期的22億元，而對上一年同期淨虧損160.1億元。經調整EBITDA按年改善至45.8億元，去年同期錄經調整EBITDA負148.4億元。 期內收入1155.56億元，按",bullish,False,False,False,False,False,False,False,"Q3 profit/rev beat, shares extend +3% rally despite analyst split",human_annotator_1,rubric-v2,gold-75-v1
-G047,8eed10685900bc83b90caf75285d6a68afa36d77,73009e49eda43ef2967bc42860bd9a8e,zh,retail_social,lihkg,HKEX,1211.HK,2026-12-05 13:49:41.000000+05:30,咁上返架未呢?,neutral,False,False,False,False,False,True,True,poster re-upload question in thread 4188357; no price view,human_annotator_1,rubric-v2,gold-75-v1
-G048,98ded55a795c88606191875262c7a4534843407f,0f67709361f2d4da11412aafae907cad,kr,tg_or_news,telegram,KRX,005380.KS,2026-12-04 05:58:52.000000+05:30,"✅ 현대차그룹, '모베드' 로봇 양산 본궤도…부품사도 새 먹거리 https://n.news.naver.com/mnews/article/014/0005614257 11월 30일 한국원자력환경공단에 양산 1호기 인도 완료 에이프로(산업현장 안전 순찰), 디버(물류·배송) 등 민간기업도 도입 결정 출시 이후 3년간 누적 생산 목표 1만~1.5만 대(증권사 보고서 기준) 물류·배송·안전점검 등 범용 산업용 로봇 플랫폼으로 육성 📌 주요 부품 공급망 • 에스엘: 라이다, 배터리팩, 완성 로봇 위탁 조립·검사 • 모베이스전자: 전력 관리, 구동부·센서 제어 메인보드 및 배선 • 계양전기: 바퀴 주행 및 높이 조절용 핵심 구동 모듈(DnL), 현대트랜시스에 공급 • 기타 참여 기업: 성우하이텍, 서연이화, 현대성우, 아르비젼, 성주음향, PHA, BH-EVS 📌 로봇 솔루션 공급망 • 로아스: 안전점검용 상부 모듈 • 가온로보틱스: 순찰·배송·분리수거 • 위고로보틱스: 양팔 로봇 결합 • LS티라유텍: 고객 맞춤형 서비스 설계 및 현장 구축 • 고성엔지니어링: 선박 환경 적용 검증 ✅ 독립리서치 그로쓰리서치 https://t.me/growthresearch",bullish,False,False,False,False,False,False,False,Hyundai MobED industrial robot mass production catalyst,human_annotator_1,rubric-v2,gold-75-v1
+ 美團(03690)公布第三季扭虧為盈，轉錄經調整溢利18.5億元（人民幣．下同），收入則升21.6%至1155.56億元，勝市場預期，集團稱季內外賣行業迎來拐點，又預期明年人工智能相關資本開支低於今年。雖然大行對其看法分歧，摩通將目標價降至80港元，花旗卻升目標價至121元，但美團今早仍能承接上日升勢，一度再漲3%，可否再吼？ *第三季扭虧轉錄經調整溢利18.5億人幣，收入升21.6%* 美團公布，截至2026年9月30日止第三季純利20.7億元，而對上一年同期淨虧損186.32億元；經調整溢利淨額18.5億元，低於預期的22億元，而對上一年同期淨虧損160.1億元。經調整EBITDA按年改善至45.8億元，去年同期錄經調整EBITDA負148.4億元。 期內收入1155.56億元，按",bullish,False,False,False,False,False,False,False,"Q3 profit/rev beat, shares extend +3% rally despite analyst split",human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G047,8eed10685900bc83b90caf75285d6a68afa36d77,73009e49eda43ef2967bc42860bd9a8e,zh,retail_social,lihkg,HKEX,1211.HK,2026-12-05 13:49:41.000000+05:30,咁上返架未呢?,neutral,False,False,False,False,False,True,True,poster re-upload question in thread 4188357; no price view,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G048,98ded55a795c88606191875262c7a4534843407f,0f67709361f2d4da11412aafae907cad,kr,tg_or_news,telegram,KRX,005380.KS,2026-12-04 05:58:52.000000+05:30,"✅ 현대차그룹, '모베드' 로봇 양산 본궤도…부품사도 새 먹거리 https://n.news.naver.com/mnews/article/014/0005614257 11월 30일 한국원자력환경공단에 양산 1호기 인도 완료 에이프로(산업현장 안전 순찰), 디버(물류·배송) 등 민간기업도 도입 결정 출시 이후 3년간 누적 생산 목표 1만~1.5만 대(증권사 보고서 기준) 물류·배송·안전점검 등 범용 산업용 로봇 플랫폼으로 육성 📌 주요 부품 공급망 • 에스엘: 라이다, 배터리팩, 완성 로봇 위탁 조립·검사 • 모베이스전자: 전력 관리, 구동부·센서 제어 메인보드 및 배선 • 계양전기: 바퀴 주행 및 높이 조절용 핵심 구동 모듈(DnL), 현대트랜시스에 공급 • 기타 참여 기업: 성우하이텍, 서연이화, 현대성우, 아르비젼, 성주음향, PHA, BH-EVS 📌 로봇 솔루션 공급망 • 로아스: 안전점검용 상부 모듈 • 가온로보틱스: 순찰·배송·분리수거 • 위고로보틱스: 양팔 로봇 결합 • LS티라유텍: 고객 맞춤형 서비스 설계 및 현장 구축 • 고성엔지니어링: 선박 환경 적용 검증 ✅ 독립리서치 그로쓰리서치 https://t.me/growthresearch",bullish,False,False,False,False,False,False,False,Hyundai MobED industrial robot mass production catalyst,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G049,cddea58fcd01402a8864bc48d1e1f1ba4ec0be3e,6768bf676b8cc7653916522ab1bdfadf,zh,tg_or_news,exa_news,HKEX,0700.HK,2026-12-02 06:54:11.000000+05:30,"港股開市︱初段再回 恒指跌165點報22,635點 蔚來績後低開7.69% 2026年12月02日 09:24 最後更新：09:24
 
 港股開市初段繼續回吐，恒生指數開市報22,635點，跌165點或0.73%。
@@ -301,11 +301,11 @@ AP圖片
 
 ...
 
-龍頭科網支持大市，騰訊(00700)升1.4%報339.2元，貢獻恒指22點，支持大市 ; 美團(03690)升3.28%，報66.05元 ; 京東(09618)升2.73%，報101.8元。",neutral,False,True,False,False,False,False,False,"market opening recap, mixed weights",human_annotator_1,rubric-v2,gold-75-v1
-G050,836eb55b57f3db6daede052838d710c63bef4318,3cae40bf6b6249e26d6a0c21d51d48da,en,tg_or_news,telegram,KRX,035420.KS,2026-12-07 05:25:31.000000+05:30,https://naver.me/FBM8EzUv,neutral,False,False,False,False,False,False,False,link only,human_annotator_1,rubric-v2,gold-75-v1
-G051,4c05103ab9b11c1bf0457e948d42c1f9c137bca6,f67a7ce8aac92c2b57d2a47ed88082a8,kr,retail_social,naver,KRX,000660.KS,2026-12-07 22:52:07.000000+05:30,!!!  국장은 반도체 밖에 없다 !!! 국장은 반도체 밖에 없다 삼전닉스 나락되면 다 골로간다 미장으로 투자하자 대한국장 삼전닉스 검은머리외늠과개관 동조하는 정부 이상 끝~,bearish,False,False,False,False,False,False,False,pessimistic rant predicting Samsung/Hynix collapse,human_annotator_1,rubric-v2,gold-75-v1
-G052,ba12b6a2855b3364a67961ad6825565732226e7b,fef8e4662283c8d9ef7291c890ff44f1,kr,tg_or_news,telegram,KRX,005380.KS,2026-12-07 12:03:46.000000+05:30,"▶️광고. 제휴문의 https://yeouidonews.com/contact/ ▶️전문가를 위한 기업분석서비스 https://yeouidonews.com/ <12월 7일 보고서‧기사‧특징주> ▶️보고서 아이엘: 중국 휴머노이드와 파트너십 다지기(키움) https://bbn.kiwoom.com/rfCR12514 에프에스티 : EUV 장비로 문 열고, 펠리클로 레벨업(유안타) https://buly.kr/1GMtCWS 디케이티: 세 개의 선물 보따리 - ESS, 전장, 휴머노이드(KB) https://bit.ly/4AnQ606 샘씨엔에스 : NAND의 빈자리를 채우고도 남을 DRAM(메리츠) https://buly.kr/28wg6s8 ▶️기사 사이버보안 센티넬원 '어닝서프' 20% 폭등…수주잔고 폭발적 증가 https://www.mediapen.com/news/view/1142607 바이넥스, 독일 머크와 손잡고 '생산+안전성시험' 통합…글로벌 CDMO 시장 공 https://www.medicopharma.co.kr/news/articleView.html?idxno=70809 '한국 찜했다' 1년 내내 준비하더니…中 틱톡 '초강수' https://n.news.n",neutral,False,False,False,False,False,True,False,multi-ticker link digest,human_annotator_1,rubric-v2,gold-75-v1
-G053,109090bf9092696357e69d610eda6c8c04db51df,36e1081cf539276003817ca675f628ed,kr,retail_social,naver,KRX,035420.KS,2026-12-07 18:10:28.000000+05:30,PBR  0.85 PBR 0.85 기관들 연기금 대단하네 기관들이 공매도 치는건가 오늘 공매도10% 넘엇네 PBR이 1.0 도 안되는데 기괸 연기금이 다 팔고잇네 외국인들은 줍줍하고 잇는데 기관 연기금 참 한심하다,bullish,False,False,False,False,False,False,False,valuation defense (PBR 0.85 undervalued; foreigners accumulating despite shorting),human_annotator_1,rubric-v2,gold-75-v1
+龍頭科網支持大市，騰訊(00700)升1.4%報339.2元，貢獻恒指22點，支持大市 ; 美團(03690)升3.28%，報66.05元 ; 京東(09618)升2.73%，報101.8元。",neutral,False,True,False,False,False,False,False,"market opening recap, mixed weights",human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G050,836eb55b57f3db6daede052838d710c63bef4318,3cae40bf6b6249e26d6a0c21d51d48da,en,tg_or_news,telegram,KRX,035420.KS,2026-12-07 05:25:31.000000+05:30,https://naver.me/FBM8EzUv,neutral,False,False,False,False,False,False,False,link only,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G051,4c05103ab9b11c1bf0457e948d42c1f9c137bca6,f67a7ce8aac92c2b57d2a47ed88082a8,kr,retail_social,naver,KRX,000660.KS,2026-12-07 22:52:07.000000+05:30,!!!  국장은 반도체 밖에 없다 !!! 국장은 반도체 밖에 없다 삼전닉스 나락되면 다 골로간다 미장으로 투자하자 대한국장 삼전닉스 검은머리외늠과개관 동조하는 정부 이상 끝~,bearish,False,False,False,False,False,False,False,pessimistic rant predicting Samsung/Hynix collapse,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G052,ba12b6a2855b3364a67961ad6825565732226e7b,fef8e4662283c8d9ef7291c890ff44f1,kr,tg_or_news,telegram,KRX,005380.KS,2026-12-07 12:03:46.000000+05:30,"▶️광고. 제휴문의 https://yeouidonews.com/contact/ ▶️전문가를 위한 기업분석서비스 https://yeouidonews.com/ <12월 7일 보고서‧기사‧특징주> ▶️보고서 아이엘: 중국 휴머노이드와 파트너십 다지기(키움) https://bbn.kiwoom.com/rfCR12514 에프에스티 : EUV 장비로 문 열고, 펠리클로 레벨업(유안타) https://buly.kr/1GMtCWS 디케이티: 세 개의 선물 보따리 - ESS, 전장, 휴머노이드(KB) https://bit.ly/4AnQ606 샘씨엔에스 : NAND의 빈자리를 채우고도 남을 DRAM(메리츠) https://buly.kr/28wg6s8 ▶️기사 사이버보안 센티넬원 '어닝서프' 20% 폭등…수주잔고 폭발적 증가 https://www.mediapen.com/news/view/1142607 바이넥스, 독일 머크와 손잡고 '생산+안전성시험' 통합…글로벌 CDMO 시장 공 https://www.medicopharma.co.kr/news/articleView.html?idxno=70809 '한국 찜했다' 1년 내내 준비하더니…中 틱톡 '초강수' https://n.news.n",neutral,False,False,False,False,False,True,False,multi-ticker link digest,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G053,109090bf9092696357e69d610eda6c8c04db51df,36e1081cf539276003817ca675f628ed,kr,retail_social,naver,KRX,035420.KS,2026-12-07 18:10:28.000000+05:30,PBR  0.85 PBR 0.85 기관들 연기금 대단하네 기관들이 공매도 치는건가 오늘 공매도10% 넘엇네 PBR이 1.0 도 안되는데 기괸 연기금이 다 팔고잇네 외국인들은 줍줍하고 잇는데 기관 연기금 참 한심하다,bullish,False,False,False,False,False,False,False,valuation defense (PBR 0.85 undervalued; foreigners accumulating despite shorting),human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G054,b4ec1aa4416bc9b923027da00f1e78580c2eb41f,c3bffb214e4a8f1a6ea443232a6687ea,kr,tg_or_news,exa_news,KRX,035720.KS,2026-12-01 02:40:00.000000+05:30,"김범수 무죄에도 싸늘한 투심…카카오 분할에 3.8조 증발 < 공시 < 기사본문 - 한스경제 ### 김범수 무죄에도 싸늘한 투심…카카오 분할에 3.8조 증발
 
 - 기자명 석주원 기자 
@@ -320,8 +320,8 @@ G054,b4ec1aa4416bc9b923027da00f1e78580c2eb41f,c3bffb214e4a8f1a6ea443232a6687ea,k
 
 | 서울=한스경제 석주원 기자 | 인적분할을 추진 중인 카카오가 시장의 냉담한 평가에 직면했다. 카카오는 복합기업 할인 해소와 인공지능(AI) 중심의 체질 전환을 목표로 인적분할을 추진 중이다. 그러나 지난 8월 21일 분할 계획 발표 이후 약 석 달간 카카오 주가는 뚜렷한 하향세를 그리고 있다.
 
-3분기 최대 실적과 1500억 원 규모 자사주 조기 소각, 창업자인 김범수 미래이니셔티브센터장의 항소심 무죄 선고 등 연이은 호재에도 반등 동력을 찾지 못하는 상황이다. ",bearish,False,False,False,False,False,False,False,split backlash (-22% / -3.8T KRW market cap lost); target cuts despite acquittal,human_annotator_1,rubric-v2,gold-75-v1
-G055,e126af8a9e1ae6ec6c3a4720bc89c347797bba26,0a5b09602917503bf8d8380c8095df9a,en,tg_or_news,telegram,KRX,035420.KS,2026-12-02 16:17:36.000000+05:30,https://naver.me/FUi4x7Ut,neutral,False,False,False,False,False,False,False,link only,human_annotator_1,rubric-v2,gold-75-v1
+3분기 최대 실적과 1500억 원 규모 자사주 조기 소각, 창업자인 김범수 미래이니셔티브센터장의 항소심 무죄 선고 등 연이은 호재에도 반등 동력을 찾지 못하는 상황이다. ",bearish,False,False,False,False,False,False,False,split backlash (-22% / -3.8T KRW market cap lost); target cuts despite acquittal,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G055,e126af8a9e1ae6ec6c3a4720bc89c347797bba26,0a5b09602917503bf8d8380c8095df9a,en,tg_or_news,telegram,KRX,035420.KS,2026-12-02 16:17:36.000000+05:30,https://naver.me/FUi4x7Ut,neutral,False,False,False,False,False,False,False,link only,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G056,021c318100f7f24f70b896c797fd0ee7642f7719,d0c2a9b0ee4d1bdec341751971f852f6,kr,tg_or_news,exa_news,KRX,035420.KS,2026-12-07 23:42:45.839123+05:30,"보도자료 l NAVER Corp. ## 보도자료
 
 2026.12.07
@@ -340,11 +340,11 @@ NAVER BAND Tops 10 Million Monthly Active Users outside Korea as Word of Mouth a
 
 ...
 
-네이버 밴드, 해외 MAU 1,000만",neutral,False,False,False,False,False,False,False,corporate press release index,human_annotator_1,rubric-v2,gold-75-v1
+네이버 밴드, 해외 MAU 1,000만",neutral,False,False,False,False,False,False,False,corporate press release index,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G057,9b571578b76ea1257e90e05652f1abbfa439715b,56217c76ac4a915e484b71f93891f2bd,zh,tg_or_news,exa_news,HKEX,1211.HK,2026-12-03 13:42:18.000000+05:30,"比亞迪(01211.HK)增加在匈牙利投資 加強與當地供應商的合作 # 比亞迪(01211.HK)增加在匈牙利投資 加強與當地供應商的合作
 AASTOCKS 2026年12月3日週四 上午3:12 [EST] 1 分鐘閱讀時間
-比亞迪(01211.HK)董事長王傳福與匈牙利總理馬札爾(Peter Magyar)在布達佩斯舉行會面，雙方討論比亞迪在當地的營運、供應鏈合作及擴張計劃，當其中包括擴大Komarom巴士工廠。比亞迪將增加對匈牙利的投資，並加強與當地供應商的合作，其位於Szeged的工廠計劃年產能為30萬輛，投產後預計將創造超過1萬個製造業就業機會，並將優先聘用當地員工。Szeged工廠預計於明年投產，該工廠建成後將成為歐洲最大的電動車工廠。馬札爾週三在Facebook上發文表示，自Szeged工廠動工以來，已有超過200間匈牙利供應商參與，當中約60%為中小企業，比亞亦計劃進一步擴大其本地供應商規模。比亞迪還計劃加快在歐洲快速充電網路的部署，目標是在明年底前在30多個國家建設3,000個充電站，其中包括匈牙利的50個。(mn/u)\~阿思達克財經新聞網址: www.aastocks.com",bullish,False,False,False,False,False,False,False,Hungary EV factory expansion + charging rollout catalyst,human_annotator_1,rubric-v2,gold-75-v1
-G058,70c45e9fb1c6358f103406c619c7cf9cad2526b6,8f5cbbfecc1868b962c3c213aa2864fc,zh,retail_social,lihkg,HKEX,9988.HK,2026-11-28 08:18:24.000000+05:30,呢次我跟,bullish,False,False,False,False,False,False,True,thread 4185504 confirms retail trader is copying Peter So's 9988.HK buy,human_annotator_1,rubric-v2,gold-75-v1
+比亞迪(01211.HK)董事長王傳福與匈牙利總理馬札爾(Peter Magyar)在布達佩斯舉行會面，雙方討論比亞迪在當地的營運、供應鏈合作及擴張計劃，當其中包括擴大Komarom巴士工廠。比亞迪將增加對匈牙利的投資，並加強與當地供應商的合作，其位於Szeged的工廠計劃年產能為30萬輛，投產後預計將創造超過1萬個製造業就業機會，並將優先聘用當地員工。Szeged工廠預計於明年投產，該工廠建成後將成為歐洲最大的電動車工廠。馬札爾週三在Facebook上發文表示，自Szeged工廠動工以來，已有超過200間匈牙利供應商參與，當中約60%為中小企業，比亞亦計劃進一步擴大其本地供應商規模。比亞迪還計劃加快在歐洲快速充電網路的部署，目標是在明年底前在30多個國家建設3,000個充電站，其中包括匈牙利的50個。(mn/u)\~阿思達克財經新聞網址: www.aastocks.com",bullish,False,False,False,False,False,False,False,Hungary EV factory expansion + charging rollout catalyst,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G058,70c45e9fb1c6358f103406c619c7cf9cad2526b6,8f5cbbfecc1868b962c3c213aa2864fc,zh,retail_social,lihkg,HKEX,9988.HK,2026-11-28 08:18:24.000000+05:30,呢次我跟,bullish,False,False,False,False,False,False,True,thread 4185504 confirms retail trader is copying Peter So's 9988.HK buy,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G059,7c1385d5a6d36933cc60390dae6112a456cde5e5,f3cffe100c5a240d5585588010483834,en,tg_or_news,exa_news,KRX,000660.KS,2026-12-04 08:20:21.000000+05:30,"Nomura Cuts Samsung (005930) and SK Hynix (000660) Price Targets, Keeps Buy Ratings GuruFocus News 12/03/2026 20:50 
 
 + GuruFocus.com on 
@@ -353,11 +353,11 @@ Nomura Securities has lowered its target prices for Samsung Electronics 005930 a
 
 The brokerage cut its Samsung Electronics target price from 670,000 won to 590,000 won. It also reduced its SK Hynix target from 4,700,000 won to 3,800,000 won. Nomura maintained Buy ratings on both stocks.
 
-Before this r",neutral,False,True,False,False,False,False,False,"mixed: Nomura cuts target (4.7M -> 3.8M), maintains Buy",human_annotator_1,rubric-v2,gold-75-v1
-G060,ec4b047ae4a69252d31916d9f8298881e86dd803,f1475cb84557e55ec94b07163014a29b,kr,retail_social,naver,KRX,000660.KS,2026-12-07 21:59:05.000000+05:30,오늘 작살나겟네 오늘 작살나겟네 반도체 반도체 빈나는노래 나도한번불러보자 짜자잔짜짜,bearish,False,False,False,False,False,False,False,Korean slang '작살나겟네' ('getting wrecked today') + gallows-humor song,human_annotator_1,rubric-v2,gold-75-v1
-G061,8c97e7bd5cb8bccf52e8216e745a7034463744c9,1f9486d2c27f8f82bbdcb8db90a1a1c6,zh,tg_or_news,telegram,HKEX,9988.HK,2026-12-07 11:24:51.000000+05:30,【电报解读】阿里云十万卡超节点单集群实例再添一地，采用平头哥自研GPU，机构看好看好阿里云自研芯片、模型、生态等竞争优势，这家公司称平头哥为其客户 #利扬芯片 #华勤技术,bullish,False,False,False,False,False,False,False,institutions bullish on Alibaba Cloud T-Head 100k-GPU supernode,human_annotator_1,rubric-v2,gold-75-v1
-G062,a49372868400b82f785754bd29be5fbeeee4456d,dc4428336c5331a22c6205489de220b8,zh,retail_social,lihkg,HKEX,1211.HK,2026-12-05 14:03:48.000000+05:30,"吊, 唔撚係啊化? 咁大間廠得一架車 燒?",neutral,False,False,True,False,False,True,True,sarcasm about BYD EV fire frequency in thread 4188357; product jab without price view,human_annotator_1,rubric-v2,gold-75-v1
-G063,09460ea8c13b263ec3c2463692f31515ddbf5dd7,25c985d7502d02d64f0b17480fa9b92b,zh,tg_or_news,exa_news,HKEX,3690.HK,2026-12-07 23:42:18.724374+05:30,"【里昂维持美团跑赢大市评级 第三季业绩胜预期】金十数据11月30日讯，里昂发表报告指，美团(03690.HK)第三季业绩胜预期，总收入按年升21.6%至1,156亿元人民币，经调整EBIT回升至44亿元人民币，较该行预期高23.9%，主要因新业务亏损进一步收窄至13亿元人民币。受外卖更理性竞争带动，核心本地商业收入按年加快增长16.8%，核心本地商业利润按季持稳。该行预期，第四季外卖单位经济效益将明显改善，但新业务亏损将因金融服务受规管影响扩大至约39亿元人民币，集团经调整EBIT料降至约22亿元人民币。公司将继续优先改善核心本地商业利润，2027年盈利改善料更为明显。该行下调2026及2027年经调整纯利预测9%及7%，维持跑赢大市评级及目标价115港元。 - 金十数据 【里昂维持美团跑赢大市评级 第三季业绩胜预期】金十数据11月30日讯，里昂发表报告指，美团(03690.HK)第三季业绩胜预期，总收入按年升21.6%至1,156亿元人民币，经调整EBIT回升至44亿元人民币，较该行预期高23.9%，主要因新业务亏损进一步收窄至13亿元人民币。受外卖更理性竞争带动，核心本地商业收入按年加快增长16.8%，核心本地商业利润按季持稳。该行预期，第四季外卖单位经济效益将明显改善，但新业务亏损将因金融服务受规管影响扩大至约39亿元人民币，集团经调整EBIT料降至约22亿元人民币。公司将继",bullish,False,False,False,False,False,False,False,CLSA reiterates Outperform & HK$115 target on Q3 beat,human_annotator_1,rubric-v2,gold-75-v1
+Before this r",neutral,False,True,False,False,False,False,False,"mixed: Nomura cuts target (4.7M -> 3.8M), maintains Buy",human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G060,ec4b047ae4a69252d31916d9f8298881e86dd803,f1475cb84557e55ec94b07163014a29b,kr,retail_social,naver,KRX,000660.KS,2026-12-07 21:59:05.000000+05:30,오늘 작살나겟네 오늘 작살나겟네 반도체 반도체 빈나는노래 나도한번불러보자 짜자잔짜짜,bearish,False,False,False,False,False,False,False,Korean slang '작살나겟네' ('getting wrecked today') + gallows-humor song,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G061,8c97e7bd5cb8bccf52e8216e745a7034463744c9,1f9486d2c27f8f82bbdcb8db90a1a1c6,zh,tg_or_news,telegram,HKEX,9988.HK,2026-12-07 11:24:51.000000+05:30,【电报解读】阿里云十万卡超节点单集群实例再添一地，采用平头哥自研GPU，机构看好看好阿里云自研芯片、模型、生态等竞争优势，这家公司称平头哥为其客户 #利扬芯片 #华勤技术,bullish,False,False,False,False,False,False,False,institutions bullish on Alibaba Cloud T-Head 100k-GPU supernode,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G062,a49372868400b82f785754bd29be5fbeeee4456d,dc4428336c5331a22c6205489de220b8,zh,retail_social,lihkg,HKEX,1211.HK,2026-12-05 14:03:48.000000+05:30,"吊, 唔撚係啊化? 咁大間廠得一架車 燒?",neutral,False,False,True,False,False,True,True,sarcasm about BYD EV fire frequency in thread 4188357; product jab without price view,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G063,09460ea8c13b263ec3c2463692f31515ddbf5dd7,25c985d7502d02d64f0b17480fa9b92b,zh,tg_or_news,exa_news,HKEX,3690.HK,2026-12-07 23:42:18.724374+05:30,"【里昂维持美团跑赢大市评级 第三季业绩胜预期】金十数据11月30日讯，里昂发表报告指，美团(03690.HK)第三季业绩胜预期，总收入按年升21.6%至1,156亿元人民币，经调整EBIT回升至44亿元人民币，较该行预期高23.9%，主要因新业务亏损进一步收窄至13亿元人民币。受外卖更理性竞争带动，核心本地商业收入按年加快增长16.8%，核心本地商业利润按季持稳。该行预期，第四季外卖单位经济效益将明显改善，但新业务亏损将因金融服务受规管影响扩大至约39亿元人民币，集团经调整EBIT料降至约22亿元人民币。公司将继续优先改善核心本地商业利润，2027年盈利改善料更为明显。该行下调2026及2027年经调整纯利预测9%及7%，维持跑赢大市评级及目标价115港元。 - 金十数据 【里昂维持美团跑赢大市评级 第三季业绩胜预期】金十数据11月30日讯，里昂发表报告指，美团(03690.HK)第三季业绩胜预期，总收入按年升21.6%至1,156亿元人民币，经调整EBIT回升至44亿元人民币，较该行预期高23.9%，主要因新业务亏损进一步收窄至13亿元人民币。受外卖更理性竞争带动，核心本地商业收入按年加快增长16.8%，核心本地商业利润按季持稳。该行预期，第四季外卖单位经济效益将明显改善，但新业务亏损将因金融服务受规管影响扩大至约39亿元人民币，集团经调整EBIT料降至约22亿元人民币。公司将继",bullish,False,False,False,False,False,False,False,CLSA reiterates Outperform & HK$115 target on Q3 beat,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G064,0ddd7792358e30fa10f632cee08fe102f9df8f9f,2c8b64792d04a91c2dc70ead48b08ebf,kr,tg_or_news,exa_news,KRX,035420.KS,2026-12-07 23:42:45.839123+05:30,"[기고] 국내 1위 포털···AIDC 서비스 개시 '주목' 입력 2026.12.06. 14:53 김혜진 기자 
 
 이상우 BVF 펀드 애널리스트 NAVER(035420)
@@ -378,8 +378,8 @@ NAVER(035420)는 국내 1위 인터넷 포털의 IT 테크 기업으로, 2008년
 
 2028년 말까지 200MW 규모의 설비가 순차적으로 구축될 예정인 만큼 네오클라우드 매출액은 2027년 1조 566억 원에서 2028년 3조 3천606억 원으로 급증할 전망이다.
 
-이에 연결 영업이익률 ",bullish,False,False,False,False,False,False,False,analyst highlights AI cloud revenue growth doubling 2027-2028,human_annotator_1,rubric-v2,gold-75-v1
-G065,34b54251f8f0d37c8b38372e2f8a4fa74b68456d,c8e60a1d91fcf928576f99e32888e4dd,kr,retail_social,naver,KRX,000660.KS,2026-12-07 22:08:59.000000+05:30,찬티들도 아는 거야 찬티들도 아는 거야 100만원 이번주 안에 당장이라도 갈 수 있다는 것을. 그래서 100만원으로 아무리 조롱해봤자 이미 마음의 준비를 하고 있기 때문에 타격을 안 받는 거야. 하지만? 하닉이 100만원을 깨고 80만원 50만원을 향해 달려간다면? 그때부터 정신줄 놓고 헬렐레 하고 돌아다니는 거야 20만원 찍는다면? 한강에 대기표 뽑고 줄서야지 어쩌겠어,bearish,False,False,True,False,False,True,False,000660 at 1.234M KRW; bear taunts bulls predicting drop below 1M to 800k/500k,human_annotator_1,rubric-v2,gold-75-v1
+이에 연결 영업이익률 ",bullish,False,False,False,False,False,False,False,analyst highlights AI cloud revenue growth doubling 2027-2028,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G065,34b54251f8f0d37c8b38372e2f8a4fa74b68456d,c8e60a1d91fcf928576f99e32888e4dd,kr,retail_social,naver,KRX,000660.KS,2026-12-07 22:08:59.000000+05:30,찬티들도 아는 거야 찬티들도 아는 거야 100만원 이번주 안에 당장이라도 갈 수 있다는 것을. 그래서 100만원으로 아무리 조롱해봤자 이미 마음의 준비를 하고 있기 때문에 타격을 안 받는 거야. 하지만? 하닉이 100만원을 깨고 80만원 50만원을 향해 달려간다면? 그때부터 정신줄 놓고 헬렐레 하고 돌아다니는 거야 20만원 찍는다면? 한강에 대기표 뽑고 줄서야지 어쩌겠어,bearish,False,False,True,False,False,True,False,000660 at 1.234M KRW; bear taunts bulls predicting drop below 1M to 800k/500k,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G066,83ca5d959303c0f9526e9f757ac043a8baf18ee0,4f74b39993af4df8081c074e072e9efa,en,tg_or_news,exa_news,KRX,005380.KS,2026-12-07 23:42:58.905072+05:30,"Hyundai Motor Q3 Net Falls 24.2 Pc On Production Disruptions, Weak Demand Mon, Dec 7, 2026 17:26(GMT)
 
 # Hyundai Motor Q3 Net Falls 24.2 Pc On Production Disruptions, Weak Demand
@@ -388,8 +388,8 @@ G066,83ca5d959303c0f9526e9f757ac043a8baf18ee0,4f74b39993af4df8081c074e072e9efa,e
 
 Net profit for the July-September period came to 1.93 trillion won (US$1.4 billion), down from 2.54 trillion won a year earlier, the automaker said in a regulatory filing.
 
-Operating profit rose 5.5 per cent on-year",bearish,False,False,False,False,False,False,False,Q3 net fell 24.2% missing analyst consensus,human_annotator_1,rubric-v2,gold-75-v1
-G067,c2de5f9130f9fcb7d377913a2f1717f5bfe525b3,39c083d2951e5b7227e451cf5cb610d7,zh,retail_social,lihkg,HKEX,9988.HK,2026-12-04 05:54:11.000000+05:30,阿里巴巴已經係國企嚟啦 小朋友,neutral,False,False,False,False,False,False,True,thread 4187805 political/ownership remark; not about price,human_annotator_1,rubric-v2,gold-75-v1
+Operating profit rose 5.5 per cent on-year",bearish,False,False,False,False,False,False,False,Q3 net fell 24.2% missing analyst consensus,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G067,c2de5f9130f9fcb7d377913a2f1717f5bfe525b3,39c083d2951e5b7227e451cf5cb610d7,zh,retail_social,lihkg,HKEX,9988.HK,2026-12-04 05:54:11.000000+05:30,阿里巴巴已經係國企嚟啦 小朋友,neutral,False,False,False,False,False,False,True,thread 4187805 political/ownership remark; not about price,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G068,7d31eb59949cf8f0ee1758363abedb383154ad10,8dc427f4dbc93eb59421985addc30e43,en,tg_or_news,exa_news,HKEX,1810.HK,2026-11-29 15:22:46.000000+05:30,"Xiaomi's Germany Debut Looms as DBS Trims Targets and Q3 Profit Slumps # Xiaomi's Germany Debut Looms as DBS Trims Targets and Q3 Profit Slumps
 
  Published on 11/29/2026 at 10:52 | Editorial boerse-global.de 
@@ -402,7 +402,7 @@ Xiaomi plans a German car market entry in H2 2027 as Q3 2026 adjusted net profit
 
 Xiaomi's Germany Debut Looms as DBS Trims Targets and Q3 Profit Slumps Illustration mit AI erstellt.
 
-Xiaomi has set its sights on entering the German car market in the second half of 2027, a strategic bet on Europe that land",bearish,False,False,False,False,False,False,False,Q3 profit slumped 57% & DBS trims target,human_annotator_1,rubric-v2,gold-75-v1
+Xiaomi has set its sights on entering the German car market in the second half of 2027, a strategic bet on Europe that land",bearish,False,False,False,False,False,False,False,Q3 profit slumped 57% & DBS trims target,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G069,e83da37255c26239074190321266073bfd056f29,8b243d8dd39f6eb4e89ea780eb7cdae2,en,tg_or_news,exa_news,HKEX,9988.HK,2026-12-03 23:45:03.000000+05:30,"Why Is Alibaba Stock Falling Despite Its Booming AI Business? | The Motley Fool By Lawrence Nga – Dec 3, 2026 at 1:15PM EST
 
 ## Key Points
@@ -415,7 +415,7 @@ Alibaba (BABA +1.90%) has a business that many technology companies would envy. 
 
 Yet its shares have fallen roughly 45% so far in 2026. Why are investors selling a company whose AI business appears to be taking off?
 
-The answer comes down to a d",bearish,False,False,False,False,False,True,False,explains why stock is down ~45% YTD & investor selling,human_annotator_1,rubric-v2,gold-75-v1
+The answer comes down to a d",bearish,False,False,False,False,False,True,False,explains why stock is down ~45% YTD & investor selling,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G070,e268cca547cabb0da1b8201759f526836fffad21,e135e3c9f0ac74da80ce00701e954c03,en,tg_or_news,exa_news,KRX,000660.KS,2026-12-02 01:05:22.000000+05:30,"SK Hynix Q3 DRAM revenue grows 43.4% QoQ, widening gap with Micron 2 min read | Published on 02 Dec 2026, 01:05 AM | Updated on 02 Dec 2026, 01:05 AM 
 
 Reviewed by
@@ -429,7 +429,7 @@ Key Highlights
 - Micron forecasts an adjusted gross margin of 86.25% despite shipment declines
 - New Idaho factory capacity from Micron is not expected until mid-2027
 
-SK Hynix’s quarterly DRAM revenue gap with Micron Technology widened sixfold to $",bullish,False,False,False,False,False,False,False,Q3 DRAM revenue +43.4% QoQ widening lead over Micron,human_annotator_1,rubric-v2,gold-75-v1
+SK Hynix’s quarterly DRAM revenue gap with Micron Technology widened sixfold to $",bullish,False,False,False,False,False,False,False,Q3 DRAM revenue +43.4% QoQ widening lead over Micron,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G071,308b752b97bcb7d562cbb3a06b2c0ef9531c52a0,501065037726fc30b352324013bc76a5,en,tg_or_news,exa_news,KRX,035720.KS,2026-12-07 23:42:52.660716+05:30,"Kakao, Platform-Driven Growth… Profit Margins 'Stagnate' Due to Rising Revenue-Linked Costs # Kakao, Platform-Driven Growth… Profit Margins 'Stagnate' Due to Rising Revenue-Linked Costs
 
 By Sungmin Park ([EMAIL])
@@ -438,8 +438,8 @@ By Sungmin Park ([EMAIL])
 
 Q3 Revenue of 2.0867 trillion won and operating profit of 240.3 billion won… Up 6.3% and 7.4%, respectively, from the same period last year. Media revenue rose 44.4%, but increased cost burden from direct purchasing… Operating profit margin fell 1.7%p QoQ
 
-Although Kakao increased both revenue and operating profit in the third quarter drive",neutral,False,True,False,False,False,False,False,mixed: revenue/profit up vs margin stagnation on rising costs,human_annotator_1,rubric-v2,gold-75-v1
-G072,cef8b868cf24953765a3abe19b70a2417037bfec,d4a512a3f04d27c962dd677110596cbd,zh,retail_social,lihkg,HKEX,1211.HK,2026-12-05 13:41:47.000000+05:30,【[补档]“锐评”大汉海报-嗶哩嗶哩】 https://b23.tv/KBdtBKV,neutral,False,False,False,False,False,False,True,unrelated parody video link in thread 4188357,human_annotator_1,rubric-v2,gold-75-v1
+Although Kakao increased both revenue and operating profit in the third quarter drive",neutral,False,True,False,False,False,False,False,mixed: revenue/profit up vs margin stagnation on rising costs,human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G072,cef8b868cf24953765a3abe19b70a2417037bfec,d4a512a3f04d27c962dd677110596cbd,zh,retail_social,lihkg,HKEX,1211.HK,2026-12-05 13:41:47.000000+05:30,【[补档]“锐评”大汉海报-嗶哩嗶哩】 https://b23.tv/KBdtBKV,neutral,False,False,False,False,False,False,True,unrelated parody video link in thread 4188357,human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G073,32b66e16e65cd35fbc4beb26e36a456e504f94f7,2b94caf6396064b8ec8f422fc2bb5f57,zh,tg_or_news,exa_news,HKEX,1810.HK,2026-11-30 15:27:35.000000+05:30,"小米遭土耳其反壟斷調查 股價曾跌逾6% 高層林斌擬賣逾百億元持股 # 小米遭土耳其反壟斷調查 美國施壓還是當地民生告急? 政府徵重稅卻盼中國手機減價 股價曾跌逾6% 高層林斌擬賣逾百億元持股 
 
 By Chant Zhao on 30 Nov 2026
@@ -448,7 +448,7 @@ By Chant Zhao on 30 Nov 2026
 
 ## 當年總統高調歡迎小米設廠 如今遭反壟斷調查涉美國施壓？
 
-土耳其競爭管理局今次調查涉及小米、Infinix及Güncel Dijital、Evofone和Mieko三家分銷商，主要針對相關企業有否干預零售商定價，以及交換敏感商業資料或串通定價，限制市場競爭。倘最終被裁定違法，涉事企業最高可被處以當局依法釐定的相關年度營業額10%的罰款。然而，翻查",bearish,False,False,False,False,False,True,False,"Turkish antitrust probe, shares drop >6% + founder Lin Bin stake-sale overhang",human_annotator_1,rubric-v2,gold-75-v1
+土耳其競爭管理局今次調查涉及小米、Infinix及Güncel Dijital、Evofone和Mieko三家分銷商，主要針對相關企業有否干預零售商定價，以及交換敏感商業資料或串通定價，限制市場競爭。倘最終被裁定違法，涉事企業最高可被處以當局依法釐定的相關年度營業額10%的罰款。然而，翻查",bearish,False,False,False,False,False,True,False,"Turkish antitrust probe, shares drop >6% + founder Lin Bin stake-sale overhang",human_verified_claude_draft,rubric-v2.1,gold-75-v1
 G074,8192ea164f2d3d412f833523467d70f399b11721,c1b591151ea88f31abdfbc30031e95d1,en,tg_or_news,exa_news,HKEX,9988.HK,2026-12-07 10:40:48.000000+05:30,"Alibaba (BABA) Nomura Keeps Buy Rating on Cloud AI Outlook GuruFocus News 12/06/2026 23:10
 
 ...
@@ -456,5 +456,5 @@ G074,8192ea164f2d3d412f833523467d70f399b11721,c1b591151ea88f31abdfbc30031e95d1,e
 On December 06, 2026, Nomura said it remains positive on Alibaba Group Holding Ltd (NYSE: BABA) after meeting management at a CEO forum in Tokyo. The broker maintains a Buy rating and a US$133 target price, which it says equals about 15 times fiscal 2028 forecast earnings. Here is how the stock screens on GuruFocus:
 
 - GF Value™ verdict: At $85.38, BABA trades 31.1% below its GF Value™ of $123.92, which GuruFocus classifies as Significantly Undervalued.
-- GF Score™: BABA scores 83/100, a strong rea",bullish,False,False,False,False,False,False,False,"Nomura Buy rating, US$133 target, significantly undervalued",human_annotator_1,rubric-v2,gold-75-v1
-G075,51fa5b5d81aa4cc4de1a3df7970dbd550a1df4ce,edc299d845693851202f67b7987976db,zh,retail_social,lihkg,HKEX,1211.HK,2026-12-05 14:06:09.000000+05:30,"咁燒得, 好事嚟喎! 應該要大肆宣傳啦!",bearish,False,False,True,False,False,False,True,heavy Cantonese sarcasm praising BYD EV fires in thread 4188357,human_annotator_1,rubric-v2,gold-75-v1
+- GF Score™: BABA scores 83/100, a strong rea",bullish,False,False,False,False,False,False,False,"Nomura Buy rating, US$133 target, significantly undervalued",human_verified_claude_draft,rubric-v2.1,gold-75-v1
+G075,51fa5b5d81aa4cc4de1a3df7970dbd550a1df4ce,edc299d845693851202f67b7987976db,zh,retail_social,lihkg,HKEX,1211.HK,2026-12-05 14:06:09.000000+05:30,"咁燒得, 好事嚟喎! 應該要大肆宣傳啦!",bearish,False,False,True,False,False,False,True,heavy Cantonese sarcasm praising BYD EV fires in thread 4188357,human_verified_claude_draft,rubric-v2.1,gold-75-v1

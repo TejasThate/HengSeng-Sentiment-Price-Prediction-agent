@@ -1,5 +1,5 @@
 {
-  "rubric_version": "rubric-v2",
+  "rubric_version": "rubric-v2.1",
   "dataset_version": "gold-75-v1",
   "n_evaluated": 73,
   "accuracy": 0.6712,

@@ -1,13 +1,15 @@
 {
   "dataset_version": "gold-75-v1",
-  "rubric_version": "rubric-v2",
-  "provenance_sha256": "a11ea078c4842d6a6a3ba198aa27044d16e9a927a600454382877c17a39b6e71",
+  "rubric_version": "rubric-v2.1",
+  "provenance_sha256": "127b610585b7def81f6f94a9d36e4a97a9f9e8cdb00f5841b2d4e68ce4f0fe69",
   "n_rows": 75,
   "annotator_protocol": {
     "n_annotators": 1,
-    "blinded_to_model_outputs": true,
+    "llm_assisted_drafting": true,
+    "human_verified_against_post_text": true,
+    "blinded_to_hf_predictions": true,
     "inter_annotator_kappa_available": false,
-    "limitation_note": "Single human annotator reviewed the 75-item stratified set. Double-annotation of KR/ambiguous items and expansion to >=100/lang + natural-prevalence holdout are required next."
+    "limitation_note": "Current 75-item sheet (gold-75-v1) was drafted with Claude Code assistance and verified against post text without viewing HF/FinBERT predictions. Reserve strict human-benchmark accuracy claims for a fresh, bare-URL-filtered >=100/lang holdout labeled purely by hand (ideally two independent raters for KR/edge cases)."
   },
   "stance_counts": {
     "neutral": 31,
