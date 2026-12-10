@@ -129,7 +129,7 @@ All tables synchronize through [`reports/generated/run_manifest.json`](reports/g
 | KRX | `035420.KS` | 161,300 | 159,572 (-1.08%) | 162,900 (+0.99%) | +3,328 | 2.04% | **MISS** | **IN** `[153,177 .. 166,234]` | **IN** |
 | KRX | `035720.KS` | 30,850 | 30,896 (+0.15%) | 31,250 (+1.29%) | +354 | 1.13% | **HIT** | **IN** `[29,830 .. 32,001]` | **IN** |
 
-- *Caveat: 10 tickers per session are single-day operational checks only; the 5-year purged walk-forward scorecard (`9,206` OOS observations across `46` folds) provides the statistical validation.*
+- *Caveat: 10 tickers per session are single-day operational checks only; the 5-year purged walk-forward scorecard (`9,216` OOS observations across `46` folds) provides the statistical validation.*
 
 ---
 
