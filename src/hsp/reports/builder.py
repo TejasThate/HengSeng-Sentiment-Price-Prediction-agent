@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import subprocess
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
@@ -13,7 +15,7 @@ from jinja2 import Template
 
 from hsp.core.time_utils import now_utc
 from hsp.sentiment.lexicon import stance_to_position, summarize_ticker_positions
-from hsp.storage.duckdb_store import DuckDBStore
+from hsp.storage.duckdb_store import VALID_SOCIAL_FILTER, DuckDBStore
 from hsp.universe.registry import UniverseRegistry
 
 _HTML_TEMPLATE = Template(
@@ -70,7 +72,7 @@ _HTML_TEMPLATE = Template(
       <thead>
         <tr>
           <th>Exchange</th><th>Ticker</th><th>Company</th><th>Close</th>
-          <th>Social (10d)</th><th>Retail Sentiment</th><th>Direction</th>
+          <th>Social (10d &amp; Cov)</th><th>Retail Sentiment</th><th>Direction</th>
           <th>Post Position</th><th>Signal Position</th>
           <th>Inst / News</th><th>S/R Levels</th>
           <th>n+1 Forecast (80% Band)</th><th>P(Up)</th>
@@ -83,7 +85,10 @@ _HTML_TEMPLATE = Template(
           <td><b>{{ r.ticker }}</b></td>
           <td>{{ r.asset_name }}</td>
           <td>{{ "{:,.2f}".format(r.current_price) if r.current_price else "N/A" }} {{ r.currency }}</td>
-          <td>{{ r.n_social_mentions }}</td>
+          <td>
+            {{ r.n_social_mentions }}
+            {% if r.coverage_label %}<br/><span class="note">{{ r.coverage_label }}</span>{% endif %}
+          </td>
           <td>{{ "{:+.3f}".format(r.sentiment_score) if r.sentiment_score is not none else "MISSING" }}</td>
           <td><span class="pill {{ r.dir_css }}">{{ r.direction }}</span></td>
           <td>
@@ -171,7 +176,7 @@ _HTML_TEMPLATE = Template(
       <h2>Model Out-of-Sample Walk-Forward & Ablation</h2>
       {% if scorecard_rows %}
       <table>
-        <thead><tr><th>Model</th><th>RMSE</th><th>R2_OS</th><th>Dir Acc</th><th>DM vs Zero (p)</th></tr></thead>
+        <thead><tr><th>Model</th><th>RMSE</th><th>R2_OS</th><th>Dir Acc</th><th>DM_clust (p)</th><th>BH q</th></tr></thead>
         <tbody>
           {% for m in scorecard_rows %}
           <tr>
@@ -179,7 +184,8 @@ _HTML_TEMPLATE = Template(
             <td>{{ "{:.5f}".format(m.rmse_logret) }}</td>
             <td>{{ "{:+.4f}".format(m.r2_oos_vs_zero) }}</td>
             <td>{{ "{:.1f}%".format(m.directional_acc * 100) }}</td>
-            <td>{{ "{:+.2f}".format(m.dm_vs_zero) }} ({{ "{:.3f}".format(m.dm_p_val) }})</td>
+            <td>{{ "{:+.2f}".format(m.get("dm_clustered_vs_zero", m.dm_vs_zero)) }} ({{ "{:.3f}".format(m.get("dm_clustered_p_val", m.dm_p_val)) }})</td>
+            <td>{{ "{:.3f}".format(m.get("p_adj_bh_zero", m.dm_p_val)) }}</td>
           </tr>
           {% endfor %}
         </tbody>
@@ -204,6 +210,41 @@ _HTML_TEMPLATE = Template(
       {% endif %}
     </div>
   </div>
+
+  {% if ticker_diag_rows %}
+  <div class="card" style="margin-bottom: 22px;">
+    <h2>Per-Ticker Walk-Forward &amp; Causal Conformal Interval Diagnostics</h2>
+    <p class="note" style="margin-top: 0;">
+      Calibrated strictly on rolling past residuals (<code>conformal_by_ticker</code>).
+      {% if val_test_summary %}
+        | Validation (70% earliest) RMSE=<code>{{ "{:.5f}".format(val_test_summary.val_rmse) }}</code> vs Untouched Test (30% latest) RMSE=<code>{{ "{:.5f}".format(val_test_summary.test_rmse) }}</code> (Dir Acc=<code>{{ "{:.1f}%".format(val_test_summary.test_dir * 100) }}</code>)
+      {% endif %}
+    </p>
+    <table>
+      <thead>
+        <tr>
+          <th>Ticker</th><th>OOS Obs</th><th>RMSE (LogRet)</th><th>R2_OS</th><th>MAPE%</th>
+          <th>Price MAE</th><th>Causal Cov80</th><th>Causal Cov90</th><th>Mean 80% Width%</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for td in ticker_diag_rows %}
+        <tr>
+          <td><b>{{ td.ticker }}</b></td>
+          <td>{{ td.n_obs }}</td>
+          <td>{{ "{:.5f}".format(td.rmse_logret) }}</td>
+          <td>{{ "{:+.4f}".format(td.r2_oos_vs_zero) }}</td>
+          <td>{{ "{:.2f}%".format(td.mape_pct) if td.mape_pct is not none else "-" }}</td>
+          <td>{{ "{:,.2f}".format(td.price_mae) if td.price_mae is not none else "-" }}</td>
+          <td>{{ "{:.1f}%".format(td.causal_cov80 * 100) if td.causal_cov80 is not none else "-" }}</td>
+          <td>{{ "{:.1f}%".format(td.causal_cov90 * 100) if td.causal_cov90 is not none else "-" }}</td>
+          <td>{{ "{:.2f}%".format(td.mean_width80_pct) if td.mean_width80_pct is not none else "-" }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
 
   <div class="card">
     <h2>Methodology, Creativity & Known Data Caveats</h2>
@@ -239,10 +280,13 @@ def build_exchange_rows(
     cur = store.conn.cursor()
     try:
         social_tot = cur.execute(
-            "SELECT matched_ticker, COUNT(*) FROM social_posts WHERE NOT is_spam AND is_cluster_rep GROUP BY matched_ticker"
+            f"SELECT matched_ticker, COUNT(*) FROM social_posts WHERE {VALID_SOCIAL_FILTER} GROUP BY matched_ticker"
         ).df()
         social_texts = cur.execute(
-            "SELECT matched_ticker, trim(coalesce(title, '') || ' ' || coalesce(text_clean, '')) AS txt FROM social_posts WHERE NOT is_spam AND is_cluster_rep"
+            f"SELECT matched_ticker, trim(coalesce(title, '') || ' ' || coalesce(text_clean, '')) AS txt FROM social_posts WHERE {VALID_SOCIAL_FILTER}"
+        ).df()
+        soc_days_df = cur.execute(
+            f"SELECT matched_ticker, COUNT(DISTINCT session_date) AS n_days FROM social_posts WHERE {VALID_SOCIAL_FILTER} GROUP BY matched_ticker"
         ).df()
         sb_df = cur.execute("SELECT * FROM sentiment_buckets ORDER BY session_date DESC").df()
         lv_df = cur.execute("SELECT * FROM levels ORDER BY session_date DESC").df()
@@ -252,6 +296,7 @@ def build_exchange_rows(
         cur.close()
 
     soc_map = {str(r["matched_ticker"]): int(r.iloc[1]) for _, r in social_tot.iterrows()} if not social_tot.empty else {}
+    days_map = {str(r["matched_ticker"]): int(r["n_days"]) for _, r in soc_days_df.iterrows()} if not soc_days_df.empty else {}
     pos_map: dict[str, dict[str, Any]] = {}
     if not social_texts.empty:
         for tk_key, grp in social_texts.groupby("matched_ticker"):
@@ -295,7 +340,14 @@ def build_exchange_rows(
         pr_sub = pred_df[pred_df["ticker"] == tk] if not pred_df.empty else pd.DataFrame()
         pr_row = pr_sub.iloc[0] if not pr_sub.empty and str(pr_sub.iloc[0]["status"]) == "OK" else None
 
-        n_mentions = max(n_social_raw, n_retail_posts)
+        n_mentions = soc_map.get(tk, n_retail_posts)
+        n_days = days_map.get(tk, 0)
+        has_trunc = bool(ret_sub.iloc[0]["has_truncated_source"]) if not ret_sub.empty and "has_truncated_source" in ret_sub.columns and pd.notna(ret_sub.iloc[0]["has_truncated_source"]) else False
+        cov_tag = f"{n_days}/8d"
+        if n_days < 3 or n_mentions < 10:
+            cov_tag += " (LOW)"
+        if has_trunc:
+            cov_tag += " TRUNC"
         rows.append(
             {
                 "exchange": asset.exchange,
@@ -304,6 +356,7 @@ def build_exchange_rows(
                 "currency": asset.currency,
                 "current_price": last_close,
                 "n_social_mentions": n_mentions,
+                "coverage_label": cov_tag,
                 "sentiment_score": s_retail,
                 "news_sentiment": s_news,
                 "disagreement": disagree,
@@ -517,12 +570,42 @@ def generate_visual_reports(
     ablation_n = (ablation_result or {}).get("n_sentiment_obs", 0)
     gen_at = now_utc().strftime("%Y-%m-%d %H:%M UTC")
 
+    diag_tks = ((wf_result or {}).get("diagnostics") or {}).get("by_ticker", {}) or {}
+    conf_tks = ((wf_result or {}).get("conformal") or {}).get("by_ticker", {}) or {}
+    vt_raw = (wf_result or {}).get("validation_vs_untouched_test") or {}
+    val_test_summary = None
+    if "validation_70pct" in vt_raw and "untouched_test_30pct" in vt_raw:
+        val_test_summary = {
+            "val_rmse": float(vt_raw["validation_70pct"]["PriceCore_Ensemble_v2"]["rmse_logret"]),
+            "test_rmse": float(vt_raw["untouched_test_30pct"]["PriceCore_Ensemble_v2"]["rmse_logret"]),
+            "test_dir": float(vt_raw["untouched_test_30pct"]["PriceCore_Ensemble_v2"]["directional_acc"]),
+        }
+
     outputs: dict[str, Path] = {}
     for scope in ("HKEX", "KRX", "ALL"):
         ex_filter: Literal["HKEX", "KRX"] | None = None if scope == "ALL" else scope  # type: ignore[assignment]
         rows = build_exchange_rows(store, registry, exchange=ex_filter)
         realized_rows = _load_realized_check_rows(store, ex_filter)
         c1, c2, c3 = _make_charts(rows)
+        scope_tickers = [a.ticker for a in registry.all_assets(ex_filter)]
+        ticker_diag_rows = []
+        for tk_s in scope_tickers:
+            dm = diag_tks.get(tk_s)
+            cm = conf_tks.get(tk_s, {})
+            if dm:
+                ticker_diag_rows.append(
+                    {
+                        "ticker": tk_s,
+                        "n_obs": dm.get("n_obs", 0),
+                        "rmse_logret": dm.get("rmse_logret", 0.0),
+                        "r2_oos_vs_zero": dm.get("r2_oos_vs_zero", 0.0),
+                        "mape_pct": dm.get("mape_pct"),
+                        "price_mae": dm.get("price_mae"),
+                        "causal_cov80": cm.get("causal_cov80"),
+                        "causal_cov90": cm.get("causal_cov90"),
+                        "mean_width80_pct": cm.get("mean_width80_pct"),
+                    }
+                )
         html = _HTML_TEMPLATE.render(
             title=f"HengSeng Sentiment Agent — {scope} Visual Report",
             scope_label=scope,
@@ -534,6 +617,8 @@ def generate_visual_reports(
             scorecard_rows=scorecard_rows,
             ablation_rows=ablation_rows,
             ablation_n=ablation_n,
+            ticker_diag_rows=ticker_diag_rows,
+            val_test_summary=val_test_summary,
             non_real_banner=non_real,
             data_origins=origins or ["real"],
             sentiment_backend=sent_backend,
@@ -545,3 +630,101 @@ def generate_visual_reports(
         outputs[scope] = out_path
 
     return outputs
+
+
+def generate_run_manifest(
+    store: DuckDBStore,
+    registry: UniverseRegistry,
+    reports_dir: Path,
+    *,
+    wf_result: dict[str, Any] | None = None,
+    ablation_result: dict[str, Any] | None = None,
+    quality_summary: dict[str, Any] | None = None,
+    gold_eval: dict[str, Any] | None = None,
+    base_dir: Path | None = None,
+) -> dict[str, Any]:
+    """Generate unified run_manifest.json reconciling pipeline counts, code/model versions & assertions."""
+    del registry
+    cur = store.conn.cursor()
+    try:
+        raw_cnt = int(cur.execute("SELECT COUNT(*) FROM social_posts").fetchone()[0])
+        valid_cnt = int(cur.execute(f"SELECT COUNT(*) FROM social_posts WHERE {VALID_SOCIAL_FILTER}").fetchone()[0])
+        by_src_rows = cur.execute(
+            f"SELECT source, COUNT(*) FROM social_posts WHERE {VALID_SOCIAL_FILTER} GROUP BY source ORDER BY source"
+        ).fetchall()
+        valid_by_source = {str(r[0]): int(r[1]) for r in by_src_rows}
+        news_tot = int(cur.execute("SELECT COUNT(*) FROM news_items").fetchone()[0])
+        news_hi = int(cur.execute("SELECT COUNT(*) FROM news_items WHERE date_confidence != 'low'").fetchone()[0])
+        bars_tot = int(cur.execute("SELECT COUNT(*) FROM price_bars").fetchone()[0])
+        sent_tot = int(cur.execute("SELECT COUNT(*) FROM sentiment_posts").fetchone()[0])
+        abs_tot = int(cur.execute("SELECT COUNT(*) FROM sentiment_posts WHERE COALESCE(is_abstained, FALSE)").fetchone()[0])
+        max_bar_d = cur.execute("SELECT MAX(session_date) FROM price_bars").fetchone()[0]
+    finally:
+        cur.close()
+
+    # Reconcile counts strictly (fail fast on mismatch)
+    if sum(valid_by_source.values()) != valid_cnt:
+        raise ValueError(f"Manifest source sum mismatch: {sum(valid_by_source.values())} != {valid_cnt}")
+    if quality_summary and "valid_unique_rows" in quality_summary:
+        dq_valid = int(quality_summary["valid_unique_rows"])
+        if dq_valid != valid_cnt:
+            raise ValueError(
+                f"Count reconciliation failure: data_quality valid_unique_rows ({dq_valid}) != DuckDB valid count ({valid_cnt})."
+            )
+
+    code_rev = "unknown"
+    try:
+        res = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"],
+            cwd=str(base_dir or Path.cwd()),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if res.returncode == 0 and res.stdout.strip():
+            code_rev = res.stdout.strip()
+    except Exception:
+        pass
+
+    snap_sig = f"soc={raw_cnt}/{valid_cnt}|news={news_tot}/{news_hi}|bars={bars_tot}/{max_bar_d}|sent={sent_tot}"
+    snapshot_id = hashlib.sha256(snap_sig.encode("utf-8")).hexdigest()[:16]
+
+    manifest = {
+        "manifest_version": "1.0",
+        "generated_at_utc": now_utc().isoformat(),
+        "code_revision": code_rev,
+        "data_snapshot_id": snapshot_id,
+        "latest_bar_session": str(max_bar_d) if max_bar_d else None,
+        "rubric_version": (gold_eval or {}).get("rubric_version", "rubric-v2"),
+        "gold_dataset_version": (gold_eval or {}).get("dataset_version", "gold-75-v1"),
+        "model_artifacts": {
+            "sentiment_en": "ProsusAI/finbert",
+            "sentiment_kr": "snunlp/KR-FinBert-SC",
+            "sentiment_zh": "hw2942/bert-base-chinese-finetuning-financial-news-sentiment-v2",
+            "forecasting_core": "PriceCore_Ensemble_v2_Conformal",
+        },
+        "overlay_policy": (ablation_result or {}).get("overlay_policy", {"news_enabled": False, "social_enabled": False}),
+        "stage_counts": {
+            "social_raw_count": raw_cnt,
+            "social_valid_unique_count": valid_cnt,
+            "social_valid_by_source": valid_by_source,
+            "sentiment_posts_scored": sent_tot,
+            "sentiment_posts_abstained": abs_tot,
+            "news_total_count": news_tot,
+            "news_high_med_conf_count": news_hi,
+            "price_bars_count": bars_tot,
+        },
+        "wf_summary": {
+            "n_folds": (wf_result or {}).get("n_folds", 0),
+            "oos_obs": (wf_result or {}).get("oos_obs", 0),
+            "n_trials_logged": (wf_result or {}).get("n_trials_logged", 0),
+        },
+        "gold_summary": {
+            "n_evaluated": (gold_eval or {}).get("n_evaluated", 0),
+            "evaluated_post_ids": (gold_eval or {}).get("evaluated_post_ids", []),
+        },
+    }
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    out_p = reports_dir / "run_manifest.json"
+    out_p.write_text(json.dumps(manifest, indent=2, default=str), encoding="utf-8")
+    return manifest

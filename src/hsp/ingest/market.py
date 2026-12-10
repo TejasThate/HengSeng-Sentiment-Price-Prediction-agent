@@ -53,11 +53,22 @@ def normalize_historical_actor_rows(
                 continue
             high_p = row.get("high")
             low_p = row.get("low")
+            flags: list[str] = []
+            clamped = False
+            if high_p is not None and float(high_p) < max(open_f, close_f) - 1e-9:
+                clamped = True
+                flags.append(f"HIGH_LT_BODY({high_p})")
+            if low_p is not None and float(low_p) > min(open_f, close_f) + 1e-9:
+                clamped = True
+                flags.append(f"LOW_GT_BODY({low_p})")
+            raw_vol = row.get("volume")
+            if raw_vol is not None and int(raw_vol) < 0:
+                flags.append(f"NEG_VOLUME({raw_vol})")
             high_f = max(float(high_p) if high_p is not None else close_f, open_f, close_f)
             low_f = min(float(low_p) if low_p is not None else close_f, open_f, close_f)
             adj_raw = row.get("adj_close") if row.get("adj_close") is not None else row.get("adjClose")
             adj_f = float(adj_raw) if adj_raw is not None else close_f
-            vol = int(row.get("volume") or 0)
+            vol = int(raw_vol or 0)
 
             bars.append(
                 PriceBar(
@@ -76,6 +87,8 @@ def normalize_historical_actor_rows(
                     currency=asset.currency,
                     source=source_name,
                     fetched_at_utc=fetched_at,
+                    ohlc_clamped=clamped,
+                    validation_flags="|".join(flags),
                     data_origin=data_origin,
                 )
             )
@@ -112,9 +125,22 @@ def normalize_krx_actor_rows(
         open_f, close_f = float(open_p), float(close_p)
         if open_f <= 0 or close_f <= 0:
             continue
-        high_f = max(float(row.get("high") or close_f), open_f, close_f)
-        low_f = min(float(row.get("low") or close_f), open_f, close_f)
-        vol = int(row.get("volume") or 0)
+        raw_h = row.get("high")
+        raw_l = row.get("low")
+        raw_v = row.get("volume")
+        flags_k: list[str] = []
+        clamped_k = False
+        if raw_h is not None and float(raw_h) < max(open_f, close_f) - 1e-9:
+            clamped_k = True
+            flags_k.append(f"HIGH_LT_BODY({raw_h})")
+        if raw_l is not None and float(raw_l) > min(open_f, close_f) + 1e-9:
+            clamped_k = True
+            flags_k.append(f"LOW_GT_BODY({raw_l})")
+        if raw_v is not None and int(raw_v) < 0:
+            flags_k.append(f"NEG_VOLUME({raw_v})")
+        high_f = max(float(raw_h or close_f), open_f, close_f)
+        low_f = min(float(raw_l or close_f), open_f, close_f)
+        vol = int(raw_v or 0)
 
         bars.append(
             PriceBar(
@@ -133,6 +159,8 @@ def normalize_krx_actor_rows(
                 currency=asset.currency,
                 source=source_name,
                 fetched_at_utc=fetched_at,
+                ohlc_clamped=clamped_k,
+                validation_flags="|".join(flags_k),
                 data_origin=data_origin,
             )
         )

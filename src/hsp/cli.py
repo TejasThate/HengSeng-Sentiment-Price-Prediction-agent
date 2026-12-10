@@ -658,10 +658,14 @@ def eval_gold(
     csv_path: Path = typer.Option(Path("data/gold/gold_blind_75.csv"), help="Labeled gold CSV path."),
     backend: str = typer.Option("hf_hybrid", help="Scored backend in DuckDB sentiment_posts to evaluate."),
 ) -> None:
-    """Evaluate stored model sentiment against labeled gold_stance (per-language Accuracy, Macro-F1 w/ 95% CIs)."""
+    """Evaluate stored model sentiment against labeled gold_stance w/ strict join checks, confusion matrix, & KR dev/holdout audit."""
     import json
     import pandas as pd
-    from hsp.sentiment import evaluate_sentiment_predictions
+    from hsp.sentiment import (
+        evaluate_korean_dev_vs_holdout,
+        evaluate_sentiment_predictions,
+        export_versioned_public_gold,
+    )
 
     settings, _, _, base, _, store, _ = _bootstrap()
     try:
@@ -670,21 +674,43 @@ def eval_gold(
             console.print(f"[red]Gold CSV not found: {full_csv}[/red]")
             raise typer.Exit(code=1)
         gdf = pd.read_csv(full_csv)
+        reports_dir = base / settings.project.reports_dir
+        reports_dir.mkdir(parents=True, exist_ok=True)
+        export_versioned_public_gold(
+            full_csv,
+            out_csv=reports_dir / "gold_eval_75_v1.csv",
+            manifest_json=reports_dir / "gold_eval_manifest.json",
+        )
+
         cur = store.conn.cursor()
         try:
             pred_df = cur.execute(
-                "SELECT post_id, ticker, backend, stance FROM sentiment_posts WHERE backend = ?",
+                """
+                SELECT post_id, ticker, backend, stance, prob_bullish, prob_neutral, prob_bearish, is_abstained, abstain_reason
+                FROM sentiment_posts
+                WHERE backend = ?
+                """,
                 [backend],
             ).df()
         finally:
             cur.close()
-        metrics = evaluate_sentiment_predictions(gdf, pred_df)
-        out_json = base / settings.project.reports_dir / "gold_evaluation.json"
-        out_json.parent.mkdir(parents=True, exist_ok=True)
+        metrics = evaluate_sentiment_predictions(gdf, pred_df, strict_complete=False)
+        out_json = reports_dir / "gold_evaluation.json"
         out_json.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
 
+        if not gdf[gdf.get("lang_bucket", pd.Series(dtype=str)) == "kr"].empty:
+            kr_report = evaluate_korean_dev_vs_holdout(
+                gdf,
+                store,
+                cache_path=base / "data" / "cache" / "sentiment_hf_cache.jsonl",
+                out_json=reports_dir / "korean_error_analysis.json",
+            )
+            console.print(
+                f"Saved Korean chronological dev/holdout error analysis ({kr_report.get('status')}) -> {reports_dir / 'korean_error_analysis.json'}"
+            )
+
         t = Table(title=f"Gold-Set Sentiment Evaluation ({backend}, n={metrics['n_evaluated']})")
-        for col in ("Slice", "n", "Accuracy (95% Wilson CI)", "Macro-F1 (95% Boot CI)", "Kappa"):
+        for col in ("Slice", "n", "Accuracy (95% Wilson CI)", "Macro-F1 (95% Boot CI)", "Kappa", "SelCov%"):
             t.add_column(col)
         t.add_row(
             "OVERALL",
@@ -692,6 +718,7 @@ def eval_gold(
             f"{metrics['accuracy']*100:.1f}% [{metrics['accuracy_ci95_lo']*100:.1f}%, {metrics['accuracy_ci95_hi']*100:.1f}%]",
             f"{metrics['macro_f1']:.3f} [{metrics['macro_f1_ci95_lo']:.3f}, {metrics['macro_f1_ci95_hi']:.3f}]",
             f"{metrics['cohens_kappa']:.3f}",
+            f"{metrics.get('coverage_rate', 1.0)*100:.1f}%",
         )
         for lang, d in sorted(metrics.get("by_language", {}).items()):
             t.add_row(
@@ -700,9 +727,10 @@ def eval_gold(
                 f"{d['accuracy']*100:.1f}% [{d['accuracy_ci95_lo']*100:.1f}%, {d['accuracy_ci95_hi']*100:.1f}%]",
                 f"{d['macro_f1']:.3f} [{d['macro_f1_ci95_lo']:.3f}, {d['macro_f1_ci95_hi']:.3f}]",
                 f"{d['cohens_kappa']:.3f}",
+                f"{d.get('coverage_rate', 1.0)*100:.1f}%",
             )
         console.print(t)
-        console.print(f"Saved metrics to {out_json}")
+        console.print(f"Saved metrics to {out_json} and public gold audit CSV to {reports_dir / 'gold_eval_75_v1.csv'}")
     finally:
         store.close()
 
@@ -783,10 +811,12 @@ def score_sentiment(
                     "Run `pip install -e .` or pass `--allow-fallback`."
                 )
 
+        from hsp.storage.duckdb_store import VALID_SOCIAL_FILTER
+
         cur = store.conn.cursor()
         try:
             s_df = cur.execute(
-                "SELECT post_id, matched_ticker, title, text_clean, created_at_utc, source, exchange FROM social_posts WHERE NOT is_spam AND is_cluster_rep"
+                f"SELECT post_id, matched_ticker, matched_via, title, text_clean, created_at_utc, source, exchange FROM social_posts WHERE {VALID_SOCIAL_FILTER}"
             ).df()
             n_df = cur.execute(
                 "SELECT news_id, matched_ticker, title, text_excerpt, highlights, available_at_utc FROM news_items"
@@ -805,8 +835,14 @@ def score_sentiment(
             )
             batch = []
             for _, r in s_df.iterrows():
-                txt = f"{r.get('title') or ''} {r.get('text_clean') or ''}".strip()
-                batch.append((str(r["post_id"]), str(r["matched_ticker"]), txt, r["created_at_utc"].to_pydatetime(), 0.85))
+                asset = registry.get_asset(str(r["matched_ticker"]))
+                title_s = str(r.get("title") or "")
+                body_s = str(r.get("text_clean") or "")
+                txt = f"{title_s} {body_s}".strip()
+                raw_rel = score_news_relevance(title_s, body_s, asset)
+                via = str(r.get("matched_via") or "")
+                eff_rel = max(0.65, raw_rel) if via == "board" else raw_rel
+                batch.append((str(r["post_id"]), str(r["matched_ticker"]), txt, r["created_at_utc"].to_pydatetime(), eff_rel))
             for _, r in n_df.iterrows():
                 asset = registry.get_asset(str(r["matched_ticker"]))
                 txt = f"{r.get('title') or ''} {r.get('highlights') or r.get('text_excerpt') or ''}".strip()
@@ -883,6 +919,11 @@ def score_sentiment(
         else:
             raise ConfigError(f"Unknown backend: {backend}")
 
+        cur = store.conn.cursor()
+        try:
+            cur.execute("DELETE FROM sentiment_posts WHERE backend = ?", [bucket_backend])
+        finally:
+            cur.close()
         n_posts_saved = store.upsert_sentiment_posts(results)
         buckets = aggregate_sentiment_buckets(
             store,
@@ -891,9 +932,10 @@ def score_sentiment(
             channels_config_path=base / "config" / "telegram_channels.yaml",
         )
         n_buckets_saved = store.upsert_sentiment_buckets(buckets)
+        n_abstained = sum(1 for res in results if getattr(res, "is_abstained", False))
         console.print(
-            f"Sentiment scoring ({bucket_backend}) complete: {n_posts_saved} posts/articles scored, "
-            f"{n_buckets_saved} session buckets persisted."
+            f"Sentiment scoring ({bucket_backend}) complete: {n_posts_saved} posts/articles scored "
+            f"(abstained={n_abstained}), {n_buckets_saved} session buckets persisted."
         )
 
         # Optional LLM gold-set cross-check comparison when GEMINI_API_KEY / OPENAI_API_KEY is present
@@ -985,16 +1027,25 @@ def train_eval(
         out_dir = base / settings.project.reports_dir
         out_dir.mkdir(parents=True, exist_ok=True)
         out_json = out_dir / "metrics.json"
-        save_payload = {
-            "status": wf.get("status"),
-            "n_folds": wf.get("n_folds"),
-            "oos_obs": wf.get("oos_obs"),
-            "n_trials_logged": wf.get("n_trials_logged"),
-            "conformal": wf.get("conformal"),
-            "scorecard": wf.get("scorecard"),
-            "ablation": ab,
-        }
-        out_json.write_text(json.dumps(save_payload, indent=2, default=str), encoding="utf-8")
+        out_json.write_text(
+            json.dumps(
+                {
+                    "status": wf.get("status"),
+                    "n_folds": wf.get("n_folds"),
+                    "oos_obs": wf.get("oos_obs"),
+                    "n_trials_logged": wf.get("n_trials_logged"),
+                    "multiple_testing": wf.get("multiple_testing"),
+                    "conformal": wf.get("conformal"),
+                    "validation_vs_untouched_test": wf.get("validation_vs_untouched_test"),
+                    "diagnostics": wf.get("diagnostics"),
+                    "scorecard": wf.get("scorecard"),
+                    "ablation": ab,
+                },
+                indent=2,
+                default=str,
+            ),
+            encoding="utf-8",
+        )
         console.print(f"Saved metrics & conformal calibration to {out_json}")
     finally:
         store.close()
@@ -1003,18 +1054,29 @@ def train_eval(
 @app.command("predict")
 def predict(
     allow_mock: bool = typer.Option(False, help="Allow predictions on mock/synthetic test data."),
+    allow_news_overlay: bool = typer.Option(False, help="Enable Exa/institutional news overlay despite negative ablation evidence."),
+    allow_unvalidated_social: bool = typer.Option(False, help="Allow social overlay even before statistically significant OOS validation."),
 ) -> None:
-    """Predict n+1 price + conformal 80%/90% intervals and append to hash-chained ledger (R-01, R-19)."""
+    """Predict n+1 price + conformal 80%/90% intervals w/ gated overlays and append to hash-chained ledger."""
     from hsp.features import build_asof_feature_matrix
-    from hsp.models import predict_next_session, run_purged_walk_forward, verify_ledger_chain
+    from hsp.models import evaluate_sentiment_ablation, predict_next_session, run_purged_walk_forward, verify_ledger_chain
 
     settings, _, _, base, registry, store, _ = _bootstrap()
     try:
         feat = build_asof_feature_matrix(store, registry, sr_tail_rows=30, export_parquet=True)
         wf = run_purged_walk_forward(feat)
+        ab = evaluate_sentiment_ablation(feat, wf)
         ledger_path = base / settings.project.reports_dir / "prediction_ledger.jsonl"
         recs = predict_next_session(
-            store, registry, feat, wf, ledger_path=ledger_path, allow_mock=allow_mock
+            store,
+            registry,
+            feat,
+            wf,
+            ledger_path=ledger_path,
+            allow_mock=allow_mock,
+            allow_news_overlay=allow_news_overlay,
+            allow_unvalidated_social=allow_unvalidated_social,
+            ablation_result=ab,
         )
         chain_ok, n_entries = verify_ledger_chain(ledger_path)
 
@@ -1093,18 +1155,37 @@ def score() -> None:
 
 @app.command("build-report")
 def build_report() -> None:
-    """Generate visual HTML reports per exchange (HKEX, KRX, ALL) sorted by mentions/sentiment/direction."""
+    """Generate visual HTML reports (HKEX, KRX, ALL) + reconciled run_manifest.json from consistent inputs."""
+    import json
     from hsp.features import build_asof_feature_matrix
     from hsp.models import evaluate_sentiment_ablation, run_purged_walk_forward
-    from hsp.reports import generate_visual_reports
+    from hsp.reports import generate_run_manifest, generate_visual_reports
+    from validation.data_quality import run_full_quality_audit
 
     settings, _, _, base, registry, store, _ = _bootstrap()
     try:
+        reports_dir = base / settings.project.reports_dir
+        dq = run_full_quality_audit(store, registry, reports_dir, lookback_days=settings.collection.lookback_days)
         feat = build_asof_feature_matrix(store, registry, sr_tail_rows=30, export_parquet=False)
         wf = run_purged_walk_forward(feat) if not feat.empty else {}
         ab = evaluate_sentiment_ablation(feat, wf) if not feat.empty else {}
-        reports_dir = base / settings.project.reports_dir
+
+        gold_json = reports_dir / "gold_evaluation.json"
+        gold_eval = json.loads(gold_json.read_text(encoding="utf-8")) if gold_json.exists() else None
+        manifest = generate_run_manifest(
+            store,
+            registry,
+            reports_dir,
+            wf_result=wf,
+            ablation_result=ab,
+            quality_summary=dq.to_dict(),
+            gold_eval=gold_eval,
+            base_dir=base,
+        )
         paths = generate_visual_reports(store, registry, reports_dir, wf_result=wf, ablation_result=ab)
+        console.print(
+            f"Run manifest reconciled (snapshot={manifest['data_snapshot_id']}, valid_social={manifest['stage_counts']['social_valid_unique_count']})"
+        )
         for scope, p in paths.items():
             console.print(f"Generated visual report [{scope}]: {p}")
     finally:

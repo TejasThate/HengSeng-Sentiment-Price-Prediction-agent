@@ -15,6 +15,11 @@ from pandera.pandas import Column, DataFrameSchema
 from hsp.core.errors import SchemaValidationError
 from hsp.storage.models import NewsItem, PriceBar, SocialPost, SourceRun
 
+VALID_SOCIAL_FILTER = (
+    "NOT is_spam AND is_cluster_rep "
+    "AND post_id NOT IN (SELECT post_id FROM quarantine_posts WHERE reason_code != 'DUPLICATE_POST')"
+)
+
 DDL_STATEMENTS = [
     """
     CREATE TABLE IF NOT EXISTS source_runs (
@@ -121,6 +126,8 @@ DDL_STATEMENTS = [
         currency TEXT,
         source TEXT,
         fetched_at_utc TIMESTAMPTZ,
+        ohlc_clamped BOOL,
+        validation_flags TEXT,
         data_origin TEXT,
         PRIMARY KEY (exchange, ticker, bar_interval, ts_utc, source)
     );
@@ -135,6 +142,14 @@ DDL_STATEMENTS = [
         stance TEXT,
         score DOUBLE,
         confidence DOUBLE,
+        prob_bullish DOUBLE,
+        prob_neutral DOUBLE,
+        prob_bearish DOUBLE,
+        entropy DOUBLE,
+        calibrated_confidence DOUBLE,
+        is_abstained BOOL,
+        abstain_reason TEXT,
+        text_hash TEXT,
         relevance DOUBLE,
         is_opinion BOOL,
         is_rumor BOOL,
@@ -162,6 +177,11 @@ DDL_STATEMENTS = [
         disagreement DOUBLE,
         mention_z DOUBLE,
         coverage_ok BOOL,
+        n_abstained INT,
+        days_with_posts INT,
+        coverage_score DOUBLE,
+        has_truncated_source BOOL,
+        effective_weight_scale DOUBLE,
         PRIMARY KEY (exchange, ticker, source, session_date)
     );
     """,
@@ -247,6 +267,20 @@ DDL_STATEMENTS = [
         checked_at_utc TIMESTAMPTZ
     );
     """,
+    """
+    CREATE TABLE IF NOT EXISTS quarantine_posts (
+        post_id TEXT,
+        source TEXT,
+        exchange TEXT,
+        matched_ticker TEXT,
+        reason_code TEXT,
+        created_at_utc TIMESTAMPTZ,
+        text_preview TEXT,
+        quarantined_at_utc TIMESTAMPTZ,
+        data_origin TEXT,
+        PRIMARY KEY (post_id, reason_code)
+    );
+    """,
 ]
 
 SOCIAL_PA_SCHEMA = DataFrameSchema(
@@ -317,10 +351,29 @@ class DuckDBStore:
         self.init_schema()
 
     def init_schema(self) -> None:
+        migrations = [
+            ("price_bars", "ohlc_clamped", "BOOL"),
+            ("price_bars", "validation_flags", "TEXT"),
+            ("sentiment_posts", "prob_bullish", "DOUBLE"),
+            ("sentiment_posts", "prob_neutral", "DOUBLE"),
+            ("sentiment_posts", "prob_bearish", "DOUBLE"),
+            ("sentiment_posts", "entropy", "DOUBLE"),
+            ("sentiment_posts", "calibrated_confidence", "DOUBLE"),
+            ("sentiment_posts", "is_abstained", "BOOL"),
+            ("sentiment_posts", "abstain_reason", "TEXT"),
+            ("sentiment_posts", "text_hash", "TEXT"),
+            ("sentiment_buckets", "n_abstained", "INT"),
+            ("sentiment_buckets", "days_with_posts", "INT"),
+            ("sentiment_buckets", "coverage_score", "DOUBLE"),
+            ("sentiment_buckets", "has_truncated_source", "BOOL"),
+            ("sentiment_buckets", "effective_weight_scale", "DOUBLE"),
+        ]
         cur = self.conn.cursor()
         try:
             for ddl in DDL_STATEMENTS:
                 cur.execute(ddl)
+            for tbl, col, dtype in migrations:
+                cur.execute(f"ALTER TABLE {tbl} ADD COLUMN IF NOT EXISTS {col} {dtype}")
         finally:
             cur.close()
 
@@ -329,10 +382,11 @@ class DuckDBStore:
 
     def _upsert_df(self, table: str, df: pd.DataFrame) -> None:
         tmp_name = f"_tmp_{table}"
+        cols = ", ".join(str(c) for c in df.columns)
         cur = self.conn.cursor()
         try:
             cur.register(tmp_name, df)
-            cur.execute(f"INSERT OR REPLACE INTO {table} SELECT * FROM {tmp_name}")
+            cur.execute(f"INSERT OR REPLACE INTO {table} ({cols}) SELECT {cols} FROM {tmp_name}")
             cur.unregister(tmp_name)
         finally:
             cur.close()

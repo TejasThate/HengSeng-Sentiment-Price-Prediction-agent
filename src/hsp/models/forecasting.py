@@ -21,7 +21,14 @@ from sklearn.preprocessing import StandardScaler
 
 from hsp.core.errors import ConfigError
 from hsp.core.time_utils import get_calendar, get_session_close_utc, now_utc
-from hsp.eval.metrics import conformal_coverage_check, diebold_mariano_hln, evaluate_forecast_series
+from hsp.eval.metrics import (
+    benjamini_hochberg_fdr,
+    compute_sliced_diagnostics,
+    conformal_coverage_check,
+    date_clustered_dm_hln,
+    diebold_mariano_hln,
+    evaluate_forecast_series,
+)
 from hsp.storage.duckdb_store import DuckDBStore
 from hsp.storage.models import DataOrigin, _require_tz_aware
 from hsp.universe.registry import UniverseRegistry
@@ -343,6 +350,61 @@ def _compute_conformal_quantiles(
     return round(q80, 4), round(q90, 4), cov80
 
 
+def _compute_conformal_by_ticker(
+    oos_df: pd.DataFrame,
+    *,
+    pred_col: str,
+    window: int = 252,
+    min_history: int = 40,
+    default_q80: float = 1.2816,
+    default_q90: float = 1.6449,
+) -> dict[str, dict[str, Any]]:
+    """Causal rolling per-ticker conformal calibration using strictly past residuals only."""
+    out: dict[str, dict[str, Any]] = {}
+    if oos_df.empty or pred_col not in oos_df.columns:
+        return out
+
+    for tk, grp in oos_df.sort_values("session_date").groupby("ticker"):
+        yt = grp["y_true"].to_numpy(dtype=float)
+        yp = grp[pred_col].to_numpy(dtype=float)
+        sc = np.maximum(grp["scale"].to_numpy(dtype=float), 0.005)
+        res = np.abs(yt - yp) / sc
+        n = len(res)
+
+        in80: list[bool] = []
+        in90: list[bool] = []
+        w80_list: list[float] = []
+        for i in range(min_history, n):
+            past = res[max(0, i - window) : i]
+            np_i = len(past)
+            q80_i = float(np.quantile(past, min(1.0, math.ceil((np_i + 1) * 0.80) / np_i)))
+            q90_i = float(np.quantile(past, min(1.0, math.ceil((np_i + 1) * 0.90) / np_i)))
+            lo8, hi8 = yp[i] - q80_i * sc[i], yp[i] + q80_i * sc[i]
+            lo9, hi9 = yp[i] - q90_i * sc[i], yp[i] + q90_i * sc[i]
+            in80.append(bool(lo8 <= yt[i] <= hi8))
+            in90.append(bool(lo9 <= yt[i] <= hi9))
+            w80_list.append(float((hi8 - lo8) * 100.0))
+
+        tail = res[-window:]
+        nt = len(tail)
+        if nt >= min_history:
+            q80_fin = float(np.quantile(tail, min(1.0, math.ceil((nt + 1) * 0.80) / nt)))
+            q90_fin = float(np.quantile(tail, min(1.0, math.ceil((nt + 1) * 0.90) / nt)))
+        else:
+            q80_fin, q90_fin = default_q80, default_q90
+
+        out[str(tk)] = {
+            "n_obs": int(n),
+            "n_causal_eval": int(len(in80)),
+            "q80": round(q80_fin, 4),
+            "q90": round(q90_fin, 4),
+            "causal_cov80": round(float(np.mean(in80)), 4) if in80 else None,
+            "causal_cov90": round(float(np.mean(in90)), 4) if in90 else None,
+            "mean_width80_pct": round(float(np.mean(w80_list)), 3) if w80_list else None,
+        }
+    return out
+
+
 def run_purged_walk_forward(
     feat_df: pd.DataFrame,
     *,
@@ -371,6 +433,8 @@ def run_purged_walk_forward(
     oos_scales: list[float] = []
     oos_dates: list[date] = []
     oos_tickers: list[str] = []
+    oos_exchanges: list[str] = []
+    oos_vols: list[float] = []
 
     X_all = supervised[CORE_FEATURE_COLS].copy()
     y_all = supervised["target_next_logret"].to_numpy(dtype=float)
@@ -414,6 +478,8 @@ def run_purged_walk_forward(
         oos_scales.extend(sc_arr.tolist())
         oos_dates.extend(te_df["session_date"].tolist())
         oos_tickers.extend(te_df["ticker"].tolist())
+        oos_exchanges.extend(te_df["exchange"].tolist())
+        oos_vols.extend(te_df["realized_vol_20d"].fillna(0.02).tolist())
 
     yt = np.asarray(oos_true, dtype=float)
     lc = np.asarray(oos_close, dtype=float)
@@ -422,12 +488,22 @@ def run_purged_walk_forward(
     scorecard: list[dict[str, Any]] = []
     for m in model_names:
         yp = np.asarray(oos_preds[m], dtype=float)
-        metrics = evaluate_forecast_series(yt, yp, last_close=lc)
+        metrics = evaluate_forecast_series(yt, yp, last_close=lc, session_dates=oos_dates)
         metrics["model"] = m
         dm_ar1 = diebold_mariano_hln(yt, yp, np.asarray(oos_preds["AR1"], dtype=float), h=1)
+        dc_ar1 = date_clustered_dm_hln(yt, yp, np.asarray(oos_preds["AR1"], dtype=float), oos_dates, h=1)
         metrics["dm_vs_ar1"] = dm_ar1["dm_stat"]
         metrics["dm_vs_ar1_p"] = dm_ar1["p_value"]
+        metrics["dm_clustered_vs_ar1"] = dc_ar1["dm_stat"]
+        metrics["dm_clustered_vs_ar1_p"] = dc_ar1["p_value"]
         scorecard.append(metrics)
+
+    # Multiple-testing FDR adjustment across candidate models
+    bh_zero = benjamini_hochberg_fdr([float(r.get("dm_clustered_p_val", r["dm_p_val"])) for r in scorecard])
+    bh_ar1 = benjamini_hochberg_fdr([float(r.get("dm_clustered_vs_ar1_p", r["dm_vs_ar1_p"])) for r in scorecard])
+    for r, q_z, q_a in zip(scorecard, bh_zero, bh_ar1):
+        r["p_adj_bh_zero"] = q_z
+        r["p_adj_bh_ar1"] = q_a
 
     q80, q90, emp_cov80 = _compute_conformal_quantiles(yt, np.asarray(oos_preds["PriceCore_Ensemble_v2"]), sc)
     cov90 = conformal_coverage_check(
@@ -436,27 +512,81 @@ def run_purged_walk_forward(
         np.asarray(oos_preds["PriceCore_Ensemble_v2"])[-252:] + q90 * sc[-252:],
     )
 
+    oos_frame = pd.DataFrame(
+        {
+            "session_date": oos_dates,
+            "exchange": oos_exchanges,
+            "ticker": oos_tickers,
+            "last_close": lc,
+            "realized_vol_20d": oos_vols,
+            "y_true": yt,
+            "scale": sc,
+            **{f"pred_{m}": oos_preds[m] for m in model_names},
+        }
+    )
+
+    by_ticker_conf = _compute_conformal_by_ticker(
+        oos_frame, pred_col="pred_PriceCore_Ensemble_v2", default_q80=q80, default_q90=q90
+    )
+    q80_map = {tk: d["q80"] for tk, d in by_ticker_conf.items()}
+    q90_map = {tk: d["q90"] for tk, d in by_ticker_conf.items()}
+    diagnostics = compute_sliced_diagnostics(
+        oos_frame,
+        pred_col="pred_PriceCore_Ensemble_v2",
+        q80_map=q80_map,
+        q90_map=q90_map,
+        default_q80=q80,
+        default_q90=q90,
+    )
+
+    # Validation (earliest 70% OOS dates) vs Frozen Untouched Final Test (latest 30% OOS dates)
+    u_dates = sorted(pd.to_datetime(oos_frame["session_date"]).dt.date.unique().tolist())
+    split_d = u_dates[max(1, int(len(u_dates) * 0.70))] if len(u_dates) >= 4 else u_dates[-1]
+    val_sub = oos_frame[pd.to_datetime(oos_frame["session_date"]).dt.date < split_d]
+    test_sub = oos_frame[pd.to_datetime(oos_frame["session_date"]).dt.date >= split_d]
+    val_vs_test: dict[str, Any] = {"split_date": str(split_d)}
+    for split_name, sub_df in (("validation_70pct", val_sub), ("untouched_test_30pct", test_sub)):
+        if sub_df.empty:
+            continue
+        yt_s = sub_df["y_true"].to_numpy(dtype=float)
+        lc_s = sub_df["last_close"].to_numpy(dtype=float)
+        sd_s = sub_df["session_date"].tolist()
+        ens_s = sub_df["pred_PriceCore_Ensemble_v2"].to_numpy(dtype=float)
+        ar1_s = sub_df["pred_AR1"].to_numpy(dtype=float)
+        zero_s = np.zeros_like(yt_s)
+        ens_m = evaluate_forecast_series(yt_s, ens_s, last_close=lc_s, session_dates=sd_s)
+        dc_ar = date_clustered_dm_hln(yt_s, ens_s, ar1_s, sd_s, h=1)
+        ens_m["dm_clustered_vs_ar1"] = dc_ar["dm_stat"]
+        ens_m["dm_clustered_vs_ar1_p"] = dc_ar["p_value"]
+        val_vs_test[split_name] = {
+            "n_obs": int(len(sub_df)),
+            "n_dates": int(sub_df["session_date"].nunique()),
+            "PriceCore_Ensemble_v2": ens_m,
+            "ZeroReturn": evaluate_forecast_series(yt_s, zero_s, last_close=lc_s, session_dates=sd_s),
+            "AR1": evaluate_forecast_series(yt_s, ar1_s, last_close=lc_s, session_dates=sd_s),
+        }
+
     return {
         "status": "OK",
         "n_folds": len(splits),
         "n_trials_logged": len(model_names),
         "oos_obs": len(yt),
+        "multiple_testing": {
+            "n_candidates": len(model_names),
+            "method": "Benjamini-Hochberg FDR + Bonferroni threshold noted",
+            "bonferroni_alpha_0_05": round(0.05 / max(1, len(model_names)), 5),
+        },
         "conformal": {
             "q80": q80,
             "q90": q90,
             "empirical_cov80_last252": emp_cov80,
             "empirical_cov90_last252": cov90,
+            "by_ticker": by_ticker_conf,
         },
+        "validation_vs_untouched_test": val_vs_test,
+        "diagnostics": diagnostics,
         "scorecard": sorted(scorecard, key=lambda r: r["rmse_logret"]),
-        "oos_frame": pd.DataFrame(
-            {
-                "session_date": oos_dates,
-                "ticker": oos_tickers,
-                "y_true": yt,
-                "scale": sc,
-                **{f"pred_{m}": oos_preds[m] for m in model_names},
-            }
-        ),
+        "oos_frame": oos_frame,
     }
 
 
@@ -516,6 +646,7 @@ def evaluate_sentiment_ablation(feat_df: pd.DataFrame, wf_result: dict[str, Any]
     preds: dict[str, list[float]] = {v: [] for v in variants}
     y_eval: list[float] = []
     close_eval: list[float] = []
+    date_eval: list[date] = []
 
     for i in range(1, len(dates)):
         tr_sub = sent_rows[sent_rows["session_date"] < dates[i]]
@@ -525,7 +656,6 @@ def evaluate_sentiment_ablation(feat_df: pd.DataFrame, wf_result: dict[str, Any]
 
         soc_pipe = _fit_residual_overlay(tr_sub, SOCIAL_OVERLAY_COLS, "retail_sentiment_missing")
         news_pipe = _fit_residual_overlay(tr_sub, NEWS_OVERLAY_COLS, None)
-        both_cols = [c for c in SOCIAL_OVERLAY_COLS + NEWS_OVERLAY_COLS if c in tr_sub.columns]
 
         core_te = te_sub["core_pred"].to_numpy(dtype=float)
         soc_delta = np.zeros(len(te_sub), dtype=float)
@@ -533,7 +663,11 @@ def evaluate_sentiment_ablation(feat_df: pd.DataFrame, wf_result: dict[str, Any]
             valid_soc = [c for c in SOCIAL_OVERLAY_COLS if c in tr_sub.columns and (~tr_sub["retail_sentiment_missing"]).any()]
             avail = ~te_sub["retail_sentiment_missing"].to_numpy()
             if valid_soc and np.any(avail):
-                soc_delta[avail] = np.clip(soc_pipe.predict(te_sub.loc[avail, valid_soc]), -0.02, 0.02)
+                raw_sd = np.clip(soc_pipe.predict(te_sub.loc[avail, valid_soc]), -0.02, 0.02)
+                if "retail_effective_weight_scale" in te_sub.columns:
+                    scales = te_sub.loc[avail, "retail_effective_weight_scale"].fillna(0.5).to_numpy(dtype=float)
+                    raw_sd = raw_sd * np.clip(scales, 0.0, 1.0)
+                soc_delta[avail] = raw_sd
 
         news_delta = np.zeros(len(te_sub), dtype=float)
         if news_pipe is not None:
@@ -548,26 +682,52 @@ def evaluate_sentiment_ablation(feat_df: pd.DataFrame, wf_result: dict[str, Any]
         preds["PlusBoth"].extend((core_te + 0.5 * (soc_delta + news_delta)).tolist())
         y_eval.extend(te_sub["target_next_logret"].tolist())
         close_eval.extend(te_sub["close"].tolist())
+        date_eval.extend(te_sub["session_date"].tolist())
 
     if not y_eval:
-        return {"status": "INSUFFICIENT_REALIZED_SESSIONS", "ablation": []}
+        return {"status": "INSUFFICIENT_REALIZED_SESSIONS", "ablation": [], "social_overlay_validated": False, "news_overlay_validated": False}
 
     yt = np.asarray(y_eval, dtype=float)
     lc = np.asarray(close_eval, dtype=float)
     ablation = []
     for v in variants:
         yp = np.asarray(preds[v], dtype=float)
-        m = evaluate_forecast_series(yt, yp, last_close=lc)
+        m = evaluate_forecast_series(yt, yp, last_close=lc, session_dates=date_eval)
         m["variant"] = v
         dm = diebold_mariano_hln(yt, yp, np.asarray(preds["PriceOnly"], dtype=float), h=1)
+        dc_dm = date_clustered_dm_hln(yt, yp, np.asarray(preds["PriceOnly"], dtype=float), date_eval, h=1)
         m["dm_vs_price_only"] = dm["dm_stat"]
         m["dm_vs_price_only_p"] = dm["p_value"]
+        m["dm_clustered_vs_price_only"] = dc_dm["dm_stat"]
+        m["dm_clustered_vs_price_only_p"] = dc_dm["p_value"]
         ablation.append(m)
+
+    by_var = {a["variant"]: a for a in ablation}
+    p_only = by_var.get("PriceOnly", {})
+    p_soc = by_var.get("PlusSocial", {})
+    p_news = by_var.get("PlusNews", {})
+    soc_valid = bool(
+        len(yt) >= 50
+        and p_soc.get("rmse_logret", 9e9) < p_only.get("rmse_logret", 0.0)
+        and p_soc.get("dm_clustered_vs_price_only_p", 1.0) < 0.10
+    )
+    news_valid = bool(
+        len(yt) >= 50
+        and p_news.get("rmse_logret", 9e9) < p_only.get("rmse_logret", 0.0)
+        and p_news.get("dm_clustered_vs_price_only_p", 1.0) < 0.10
+    )
 
     return {
         "status": "OK",
         "n_sentiment_obs": int(len(yt)),
         "n_sentiment_sessions": len(dates) - 1,
+        "social_overlay_validated": soc_valid,
+        "news_overlay_validated": news_valid,
+        "overlay_policy": {
+            "news_enabled": news_valid,
+            "social_enabled": soc_valid,
+            "note": "Overlays stay gated/disabled in production unless OOS validation demonstrates statistically significant improvement over PriceOnly.",
+        },
         "ablation": ablation,
     }
 
@@ -624,8 +784,13 @@ def predict_next_session(
     *,
     ledger_path: Path,
     allow_mock: bool = False,
+    allow_news_overlay: bool = False,
+    allow_unvalidated_social: bool = False,
+    ablation_result: dict[str, Any] | None = None,
+    min_social_days: int = 3,
+    min_social_posts: int = 10,
 ) -> list[PredictionRecord]:
-    """Train final frozen PriceCore + Conformal bands cleanly and output n+1 forecasts."""
+    """Train frozen PriceCore + Conformal bands cleanly with gated sentiment overlays and append n+1 forecasts."""
     if feat_df.empty:
         return []
 
@@ -645,19 +810,23 @@ def predict_next_session(
     core_pipe = _CoreEnsembleV2()
     core_pipe.fit(train_df[CORE_FEATURE_COLS], train_df["target_next_logret"].to_numpy(dtype=float))
 
-    # Fit optional regularized sentiment & news overlays strictly on non-missing observations ONLY
+    # Gate unvalidated overlays per empirical accuracy policy (A2): News disabled by default, Social gated by validation + coverage
+    social_validated = bool((ablation_result or {}).get("social_overlay_validated", False)) or allow_unvalidated_social
+    news_validated = bool((ablation_result or {}).get("news_overlay_validated", False)) and allow_news_overlay
+
     soc_df = train_df[~train_df["retail_sentiment_missing"]].copy()
-    if not soc_df.empty:
+    if social_validated and not soc_df.empty:
         soc_df["residual"] = soc_df["target_next_logret"] - core_pipe.predict(soc_df[CORE_FEATURE_COLS])
-    soc_overlay = _fit_residual_overlay(soc_df, SOCIAL_OVERLAY_COLS, None) if len(soc_df) >= 8 else None
+    soc_overlay = _fit_residual_overlay(soc_df, SOCIAL_OVERLAY_COLS, None) if (social_validated and len(soc_df) >= 8) else None
 
     news_df = train_df[(~train_df["news_sentiment_missing"]) | (~train_df["inst_tg_missing"])].copy()
-    if not news_df.empty:
+    if news_validated and not news_df.empty:
         news_df["residual"] = news_df["target_next_logret"] - core_pipe.predict(news_df[CORE_FEATURE_COLS])
-    news_overlay = _fit_residual_overlay(news_df, NEWS_OVERLAY_COLS, None) if len(news_df) >= 8 else None
+    news_overlay = _fit_residual_overlay(news_df, NEWS_OVERLAY_COLS, None) if (news_validated and len(news_df) >= 8) else None
 
-    q80 = float(wf_result.get("conformal", {}).get("q80", 1.2816))
-    q90 = float(wf_result.get("conformal", {}).get("q90", 1.6449))
+    pooled_q80 = float(wf_result.get("conformal", {}).get("q80", 1.2816))
+    pooled_q90 = float(wf_result.get("conformal", {}).get("q90", 1.6449))
+    by_ticker_conf = wf_result.get("conformal", {}).get("by_ticker", {}) or {}
     feat_hash = hashlib.sha1("|".join(CORE_FEATURE_COLS + SOCIAL_OVERLAY_COLS + NEWS_OVERLAY_COLS).encode("utf-8")).hexdigest()[:12]
 
     records: list[PredictionRecord] = []
@@ -706,19 +875,43 @@ def predict_next_session(
 
         pred_lr = float(core_pipe.predict(latest[CORE_FEATURE_COLS])[0])
         soc_delta = 0.0
-        if soc_overlay is not None and not bool(latest["retail_sentiment_missing"].iloc[0]):
+        cov_ok_row = (
+            bool(latest["retail_coverage_ok"].iloc[0])
+            if "retail_coverage_ok" in latest.columns
+            else True
+        )
+        days_ok = (
+            int(latest["retail_days_with_posts"].iloc[0] or 0) >= min_social_days
+            if "retail_days_with_posts" in latest.columns
+            else True
+        )
+        # Note: daily `retail_n_posts` can be >=1 while 10d window `retail_coverage_ok` enforces cumulative posts >= min_social_posts
+        has_enough_soc = cov_ok_row and days_ok and (not bool(latest["retail_sentiment_missing"].iloc[0]))
+        if soc_overlay is not None and has_enough_soc:
             valid_soc = [c for c in SOCIAL_OVERLAY_COLS if c in latest.columns and soc_df[c].notna().any()]
             if valid_soc:
-                soc_delta = float(np.clip(soc_overlay.predict(latest[valid_soc])[0], -0.02, 0.02))
+                scale_f = (
+                    float(latest["retail_effective_weight_scale"].iloc[0])
+                    if "retail_effective_weight_scale" in latest.columns and pd.notna(latest["retail_effective_weight_scale"].iloc[0])
+                    else 1.0
+                )
+                soc_delta = float(np.clip(soc_overlay.predict(latest[valid_soc])[0], -0.02, 0.02) * min(1.0, max(0.0, scale_f)))
+
         news_delta = 0.0
-        if news_overlay is not None and (not bool(latest["news_sentiment_missing"].iloc[0]) or not bool(latest["inst_tg_missing"].iloc[0])):
+        if news_overlay is not None and news_validated and (not bool(latest["news_sentiment_missing"].iloc[0]) or not bool(latest["inst_tg_missing"].iloc[0])):
             valid_news = [c for c in NEWS_OVERLAY_COLS if c in latest.columns and news_df[c].notna().any()]
             if valid_news:
                 news_delta = float(np.clip(news_overlay.predict(latest[valid_news])[0], -0.02, 0.02))
-        if not bool(latest["retail_sentiment_missing"].iloc[0]) and news_delta != 0.0:
+
+        overlay_used = (soc_delta != 0.0) or (news_delta != 0.0)
+        if soc_delta != 0.0 and news_delta != 0.0:
             pred_lr += 0.65 * soc_delta + 0.35 * news_delta
         else:
             pred_lr += soc_delta + 0.5 * news_delta
+
+        tk_conf = by_ticker_conf.get(asset.ticker, {})
+        q80 = float(tk_conf.get("q80", pooled_q80))
+        q90 = float(tk_conf.get("q90", pooled_q90))
 
         atr_pct = float(latest["atr_pct"].iloc[0]) if pd.notna(latest["atr_pct"].iloc[0]) else 0.02
         rvol = float(latest["realized_vol_20d"].iloc[0]) if pd.notna(latest["realized_vol_20d"].iloc[0]) else 0.02
@@ -747,7 +940,7 @@ def predict_next_session(
                 lo_90=round(lo_90, 4),
                 hi_90=round(hi_90, 4),
                 p_up=round(p_up, 4),
-                model_id="Hybrid_Ensemble_v2_Conformal",
+                model_id="Hybrid_Ensemble_v2_Conformal" if overlay_used else "PriceCore_Ensemble_v2_Conformal",
                 feature_hash=feat_hash,
                 status="OK",
                 data_origin=bar_origin,

@@ -66,7 +66,33 @@ def aggregate_sentiment_buckets(
     active_roles = load_channel_roles(channels_config_path, vetted_only=True) if channels_config_path else {}
 
     cur = store.conn.cursor()
+    truncated_providers: set[str] = set()
     try:
+        try:
+            trunc_rows = cur.execute(
+                "SELECT DISTINCT provider FROM source_runs WHERE status = 'TRUNCATED'"
+            ).fetchall()
+            truncated_providers = {str(r[0]) for r in trunc_rows if r and r[0]}
+        except Exception:
+            truncated_providers = set()
+
+        try:
+            abstained_soc = cur.execute(
+                """
+                SELECT p.matched_ticker, p.source, p.available_at_utc
+                FROM social_posts p
+                JOIN sentiment_posts s
+                  ON p.post_id = s.post_id AND p.matched_ticker = s.ticker
+                WHERE s.backend = ?
+                  AND NOT p.is_spam
+                  AND p.is_cluster_rep
+                  AND COALESCE(s.is_abstained, FALSE)
+                """,
+                [backend],
+            ).df()
+        except Exception:
+            abstained_soc = pd.DataFrame()
+
         social_df = cur.execute(
             """
             SELECT p.post_id, p.source, p.exchange, p.native_id, p.matched_ticker,
@@ -74,7 +100,8 @@ def aggregate_sentiment_buckets(
                    p.likes, p.views, p.likes_missing, p.views_missing,
                    p.author_hash, p.holder_verified, p.is_forward, p.is_spam,
                    p.cluster_size, p.is_cluster_rep,
-                   s.score, s.confidence, s.relevance, s.is_promo
+                   s.score, COALESCE(s.calibrated_confidence, s.confidence) AS confidence,
+                   s.relevance, s.is_promo
             FROM social_posts p
             JOIN sentiment_posts s
               ON p.post_id = s.post_id AND p.matched_ticker = s.ticker
@@ -82,6 +109,10 @@ def aggregate_sentiment_buckets(
               AND NOT p.is_spam
               AND p.is_cluster_rep
               AND NOT COALESCE(s.is_promo, FALSE)
+              AND NOT COALESCE(s.is_abstained, FALSE)
+              AND p.post_id NOT IN (
+                  SELECT post_id FROM quarantine_posts WHERE reason_code != 'DUPLICATE_POST'
+              )
             """,
             [backend],
         ).df()
@@ -90,12 +121,14 @@ def aggregate_sentiment_buckets(
             """
             SELECT n.news_id AS post_id, 'exa_news' AS source, n.matched_ticker,
                    n.date_confidence, n.available_at_utc,
-                   s.score, s.confidence, s.relevance, s.is_promo
+                   s.score, COALESCE(s.calibrated_confidence, s.confidence) AS confidence,
+                   s.relevance, s.is_promo
             FROM news_items n
             JOIN sentiment_posts s
               ON n.news_id = s.post_id AND n.matched_ticker = s.ticker
             WHERE s.backend = ?
               AND NOT COALESCE(s.is_promo, FALSE)
+              AND NOT COALESCE(s.is_abstained, FALSE)
             """,
             [backend],
         ).df()
@@ -234,6 +267,23 @@ def aggregate_sentiment_buckets(
     if not records:
         return []
 
+    abstain_counts: dict[tuple[str, str, date], int] = {}
+    if not abstained_soc.empty:
+        for _, ar in abstained_soc.iterrows():
+            tk_a = str(ar["matched_ticker"])
+            src_a = str(ar["source"])
+            try:
+                asset_a = registry.get_asset(tk_a)
+                av_a = pd.Timestamp(ar["available_at_utc"]).to_pydatetime()
+                if av_a.tzinfo is None:
+                    av_a = av_a.replace(tzinfo=UTC)
+                sd_a, _ = align_to_session_bucket(av_a, asset_a.calendar_code)
+            except Exception:
+                continue
+            abstain_counts[(tk_a, src_a, sd_a)] = abstain_counts.get((tk_a, src_a, sd_a), 0) + 1
+            if src_a in ("lihkg", "naver"):
+                abstain_counts[(tk_a, "ALL_RETAIL", sd_a)] = abstain_counts.get((tk_a, "ALL_RETAIL", sd_a), 0) + 1
+
     rec_df = pd.DataFrame(records)
     # Build per-stream groups PLUS strict retail-only composite ALL_RETAIL
     retail_df = rec_df[rec_df["is_retail"]].copy()
@@ -243,12 +293,26 @@ def aggregate_sentiment_buckets(
     else:
         combined = rec_df
 
+    naver_truncated = "apify_naver" in truncated_providers
     buckets: list[BucketSentiment] = []
     for (ex, ticker, stream), grp_all in combined.groupby(["exchange", "ticker", "stream"]):
-        # Sort by session_date so mention_z uses expanding CAUSAL history only (zero lookahead!)
+        # Sort by session_date so mention_z & coverage metrics use expanding CAUSAL history only!
         by_day = []
         hist_counts: list[float] = []
+        cum_days: set[date] = set()
+        cum_posts = 0
+        trunc_flag = naver_truncated and (
+            str(stream) == "naver" or (str(stream) == "ALL_RETAIL" and str(ex) == "KRX")
+        )
         for sess_date, dgrp in grp_all.sort_values("session_date").groupby("session_date"):
+            cum_days.add(sess_date)
+            cum_posts += int(len(dgrp))
+            n_days_so_far = len(cum_days)
+            cov_score = min(1.0, n_days_so_far / 8.0)
+            sparse_scale = min(1.0, n_days_so_far / 3.0) * min(1.0, cum_posts / 10.0)
+            eff_scale = round(max(0.15, sparse_scale * (0.75 if trunc_flag else 1.0)), 4)
+            eff_tau = shrinkage_tau / max(0.2, eff_scale)
+
             scores = dgrp["score"].to_numpy(dtype=float)
             weights = dgrp["weight"].to_numpy(dtype=float)
             w_sum = float(np.sum(weights))
@@ -257,7 +321,7 @@ def aggregate_sentiment_buckets(
 
             s_raw = float(np.mean(scores))
             s_weighted = float(np.sum(weights * scores) / w_sum) if w_sum > 0 else s_raw
-            s_shrunk = float((n_eff * s_weighted) / (n_eff + shrinkage_tau))
+            s_shrunk = float((n_eff * s_weighted) / (n_eff + eff_tau))
 
             n_bull = int(np.sum(scores >= 0.15))
             n_bear = int(np.sum(scores <= -0.15))
@@ -277,6 +341,9 @@ def aggregate_sentiment_buckets(
             if close_utc.tzinfo is None:
                 close_utc = close_utc.replace(tzinfo=UTC)
 
+            n_abs_day = abstain_counts.get((str(ticker), str(stream), sess_date), 0)
+            cov_ok = (n_days_so_far >= 3 and cum_posts >= 10) if str(stream) == "ALL_RETAIL" else (len(dgrp) >= 1)
+
             by_day.append(
                 BucketSentiment(
                     exchange=ex,  # type: ignore[arg-type]
@@ -293,7 +360,12 @@ def aggregate_sentiment_buckets(
                     bullishness=round(bullishness, 4),
                     disagreement=round(disagreement, 4),
                     mention_z=round(mention_z, 4),
-                    coverage_ok=len(dgrp) >= 1,
+                    coverage_ok=cov_ok,
+                    n_abstained=n_abs_day,
+                    days_with_posts=n_days_so_far,
+                    coverage_score=round(cov_score, 3),
+                    has_truncated_source=trunc_flag,
+                    effective_weight_scale=eff_scale,
                 )
             )
         buckets.extend(by_day)

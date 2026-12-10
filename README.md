@@ -14,68 +14,78 @@ Modular Python pipeline predicting **`n+1` (next trading-session close)** return
 1. **Default Runtime (`--backend auto` → `hf_hybrid`, Zero Extra API Keys):**
    Requires **only `APIFY_TOKEN` and `EXA_API_KEY`**. Automatically routes every post & news article by script on GPU (CUDA) or CPU:
    - English → `ProsusAI/finbert`
-   - Korean → `snunlp/KR-FinBert-SC`
+   - Korean → `snunlp/KR-FinBert-SC` + general Naver technical/slang tie-breaker (`hf-v2+kr-lex`, rescuing hard-neutral collapses on forum terms like `데드크로스`, `하락장`, `작살`, `저평가`, `줍줍`)
    - Chinese / Cantonese / Mixed → `hw2942/bert-base-chinese-finetuning-financial-news-sentiment-v2` + Finance Lexicon tie-breaker (`hf-v2+zh-lex` rescues neutral collapse on Cantonese forum terms like `加倉`, `看好`, `升`, `大跌`; chosen at 409 MB over 1.11 GB `cardiffnlp/twitter-xlm-roberta-base-sentiment-multilingual` due to local `C:` disk space constraints).
-   - Deterministic fallback (`--allow-fallback`) → Multilingual Finance Lexicon (`lexicon-v1`, used in offline fallback only).
+   - **Calibration, Probability Logging & Abstention:** All transformer predictions persist temperature-scaled 3-class probabilities (`prob_bullish`, `prob_neutral`, `prob_bearish`), Shannon `entropy`, `calibrated_confidence`, URL-free entity `relevance`, and normalized `text_hash`, plus a rule/uncertainty abstention gate (`is_abstained`: low entity relevance `< 0.45`, sarcasm markers, `entropy > 1.04`, or `calibrated_confidence < 0.42`; `231 / 1,265` live items abstained rather than injecting noisy polarity).
+   - Deterministic fallback (`--allow-fallback`) → Multilingual Finance Lexicon (`lexicon-v2`, used in offline fallback only).
 2. **Position Extraction ("Position if any"):**
    Every ticker exposes two explicit `long` / `short` / `none` signals in the reports:
    - **Post Position:** Mined directly from post bodies across EN/KR/ZH/Cantonese (e.g., `"I'm long"`, `"buying"`, `"shorting"`, `매수`/`홀딩`/`공매도`, `買入`/`加倉`/`沽空` with explicit negation guards like `"not buying"` / `"唔會買"`), reporting net stance + `L/S` counts.
    - **Signal Position:** Derived causally from Support/Resistance geometry, 20/50d trend regime, and Bayesian-shrunk sentiment (`LONG_BIAS` → `long`, `SHORT_BIAS` → `short`, `FLAT` → `none`).
-3. **Optional Gemini LLM Cross-Check (`GEMINI_API_KEY`):**
+3. **Overlay Gating Policy:**
+   Per out-of-sample ablation evidence, `PlusNews` is **disabled by default** (`allow_news_overlay=False`, as news degraded 7-session RMSE with `DM p = 0.035`), and `PlusSocial` is **gated off** in production `hsp predict` unless coverage meets `>= 3` active sessions and `>= 10` valid posts without truncation *and* OOS ablation proves significant RMSE reduction over `PriceOnly`.
+4. **Optional Gemini LLM Cross-Check (`GEMINI_API_KEY`):**
    If `GEMINI_API_KEY` (or `OPENAI_API_KEY`) is set in `.env`, pass `--compare-llm` or `--backend llm` to run `gemini-2.5-flash` (`temperature=0`, `<untrusted_post>` prompt boundary) against the same inputs.
-4. **Gold-Set Labeling Protocol:**
-   - Export a blinded stratified EN/KR/ZH dataset (hiding all model predictions to avoid anchoring bias): `hsp gold-blind` (`data/gold/gold_blind_75.csv`).
-   - **Labeling rule:** Annotate `gold_stance` (`bullish` / `neutral` / `bearish`) based on expected directional impact toward the stock's price, not the poster's general emotional mood, noting sarcasm or ambiguous posts in `gold_notes`.
-   - Evaluate accuracy & Macro-F1 per language with 95% Wilson / bootstrap CIs via `hsp eval-gold` ([`reports/generated/gold_evaluation.json`](reports/generated/gold_evaluation.json)). *(See verified 75-item blinded evaluation results below.)*
+5. **Auditable Gold-Set Protocol (`rubric-v2`, Public Sanitized Export):**
+   - Formal 5-rule protocol documented in [`docs/LABELING_RUBRIC.md`](docs/LABELING_RUBRIC.md), exporting a privacy-safe public dataset [`reports/generated/gold_eval_75_v1.csv`](reports/generated/gold_eval_75_v1.csv) and SHA-256 provenance manifest [`reports/generated/gold_eval_manifest.json`](reports/generated/gold_eval_manifest.json).
+   - Evaluates with strict 1-to-1 `(post_id, ticker)` uniqueness assertions, per-class P/R/F1, 3x3 confusion matrices, ECE/Brier calibration, selective accuracy/coverage, 95% Wilson/bootstrap CIs, and a chronological KR dev vs untouched holdout split via `hsp eval-gold` ([`reports/generated/gold_evaluation.json`](reports/generated/gold_evaluation.json), [`reports/generated/korean_error_analysis.json`](reports/generated/korean_error_analysis.json)).
 
 ---
 
 ## Empirical Results & Known Data Limitations (Honest Assessment)
 
-### 1. Purged Walk-Forward & 10-Day Sentiment Ablation (`v2`, `reports/generated/metrics.json`)
-Upgraded the pipeline from `v1` (`18` core features, un-winsorized `Ridge(250)`) to **`v2` (`35` causal microstructure/candlestick/Bollinger/range/volatility-adjusted features, `2%/98%` in-fold target winsorization, and `PriceCore_Ensemble_v2` = `0.45 RF + 0.30 ExtraTrees + 0.25 Ridge(10000)` + sentiment momentum/EWMA/post-position overlay)** across `46` purged expanding folds (`embargo = 1`, `9,206` OOS observations, 5y history):
+### 1. Purged Walk-Forward, Panel Inference & 10-Day Sentiment Ablation (`reports/generated/metrics.json`)
+Evaluated across `46` purged expanding folds (`embargo = 1`, `9,216` OOS observations, `10` candidate models) with **date-clustered panel standard errors** (eliminating cross-sectional dependence across the 10 correlated stocks) and **Benjamini-Hochberg FDR multiple-testing correction**:
 
-| Model (5y Price-Core `v2`) | RMSE (LogRet) | $R^2_{\text{OS}}$ vs Zero | Dir Acc | Binom $p$ | DM vs Zero ($p$-val) | DM vs AR1 ($p$-val) |
-|---|---:|---:|---:|---:|---:|---:|
-| **`PriceCore_RandomForest`** *(v2)* | **0.028631** | **+0.00184** | 51.65% | 0.0009 | +0.68 (0.499) | +1.87 (0.062) |
-| **`PriceCore_Ensemble_v2`** *(deployed)* | **0.028631** | **+0.00182** | **51.32%** | **0.0065** | **+0.85 (0.398)** | **+2.36 (0.018)** |
-| `PriceCore_HistGB` *(v2)* | 0.028645 | +0.00089 | 50.90% | 0.0446 | +0.69 (0.491) | +2.45 (0.014) |
-| `PriceCore_ExtraTrees` *(v2)* | 0.028647 | +0.00073 | **51.78%** | **0.0004** | +0.38 (0.705) | +2.06 (0.039) |
-| `PriceCore_Ridge` ($\alpha=10^4$, v2) | 0.028656 | +0.00014 | 51.10% | 0.0188 | +0.07 (0.940) | +1.74 (0.081) |
-| `ZeroReturn` | 0.028658 | +0.00000 | — | 1.000 | +0.00 (1.000) | +1.94 (0.053) |
-| `HistoricalMean` | 0.028678 | -0.00145 | 50.30% | 0.288 | -1.83 (0.068) | +1.21 (0.226) |
-| `PriceCore_ElasticNet` *(v2)* | 0.028685 | -0.00189 | 50.51% | 0.168 | -0.91 (0.363) | +0.52 (0.602) |
-| `AR1` | 0.028700 | -0.00295 | 50.96% | 0.035 | -1.94 (0.053) | 0.00 (1.000) |
-| `EWMADrift` | 0.029122 | -0.03271 | 51.08% | 0.021 | -5.25 (0.000) | -4.73 (0.000) |
+| Model (5y Price-Core `v2`) | RMSE | $R^2_{\text{OS}}$ vs Zero | Dir Acc (Date-Clust $p$) | DM_clust vs Zero ($p$, BH $q$) | DM_clust vs AR1 ($p$, BH $q$) |
+|---|---:|---:|---:|---:|---:|
+| **`PriceCore_RandomForest`** | **0.028621** | **+0.00184** | 51.6% (`0.024`) | +0.30 (`0.763`, `1.000`) | +1.17 (`0.244`, `0.358`) |
+| **`PriceCore_Ensemble_v2`** *(deployed)* | **0.028621** | **+0.00183** | 51.3% (`0.056`) | +0.33 (`0.740`, `1.000`) | +1.47 (`0.142`, `0.354`) |
+| `PriceCore_HistGB` | 0.028635 | +0.00089 | 50.9% (`0.128`) | +0.29 (`0.768`, `1.000`) | +1.85 (`0.065`, `0.291`) |
+| `PriceCore_ExtraTrees` | 0.028637 | +0.00073 | **51.8%** (`0.017`) | -0.02 (`0.987`, `1.000`) | +1.22 (`0.224`, `0.358`) |
+| `PriceCore_Ridge` ($\alpha=10^4$) | 0.028645 | +0.00016 | 51.1% (`0.114`) | -0.21 (`0.837`, `1.000`) | +1.07 (`0.287`, `0.358`) |
+| `ZeroReturn` | 0.028648 | +0.00000 | — | 0.00 (`1.000`, `1.000`) | +1.71 (`0.087`, `0.291`) |
+| `HistoricalMean` | 0.028669 | -0.00146 | 50.3% (`0.416`) | -1.44 (`0.151`, `0.504`) | +1.14 (`0.254`, `0.358`) |
+| `PriceCore_ElasticNet` | 0.028674 | -0.00185 | 50.5% (`0.322`) | -0.79 (`0.428`, `1.000`) | +0.15 (`0.881`, `0.979`) |
+| `AR1` | 0.028690 | -0.00295 | 51.0% (`0.057`) | -1.71 (`0.087`, `0.437`) | 0.00 (`1.000`, `1.000`) |
+| `EWMADrift` | 0.029111 | -0.03259 | 51.1% (`0.039`) | -3.72 (`0.000`, `0.002`) | -3.38 (`0.001`, `0.008`) |
 
-- **10-Day Sentiment Overlay Ablation (`53` observations across `6` recent sessions):**
-  - `PriceOnly` (`PriceCore_Ensemble_v2`): RMSE **`0.023015`**, $R^2_{\text{OS}}$ **`+0.0366`**, DM vs Zero `+2.71` (`p = 0.0092`), Dir Acc `52.8%`
-  - `PlusSocial` (`v2` w/ momentum, EWMA-3d, post position): RMSE `0.023305`, $R^2_{\text{OS}}$ `+0.0122`, Dir Acc **`56.6%`**, DM vs `PriceOnly` `-0.63` (`p = 0.529`)
-  - `PlusNews`: RMSE `0.024224`, $R^2_{\text{OS}}$ `-0.0672`, Dir Acc `52.8%`, DM `-2.39` (`p = 0.020`)
-  - `PlusBoth`: RMSE `0.023627`, $R^2_{\text{OS}}$ `-0.0153`, Dir Acc `52.8%`, DM `-1.54` (`p = 0.129`)
-- **Plain Assessment:** `v2` flips 5-year out-of-sample $R^2_{\text{OS}}$ **positive** (`+0.00182` vs `-0.00778` in `v1`), beats both `ZeroReturn` in RMSE and `AR1` statistically (`DM = +2.36`, `p = 0.018`), and achieves significant directional accuracy (`51.32%–51.78%`, `p < 0.007`). Over the 6-session sentiment window (`n=53`), `PlusSocial` pushes directional accuracy to `56.6%`, though its RMSE difference vs `PriceOnly` remains **non-significant** (`p = 0.529`). Trailing 252-day conformal quantiles (`q80=1.2195`, `q90=1.6901`) calibrated at `80.56%` (`80%` target) and `90.48%` (`90%` target).
+- **Validation vs Untouched Final Test (`split = 2025-10-02`):**
+  - *Validation (earliest 70%, `6,450` obs / `671` dates):* `PriceCore_Ensemble_v2` `RMSE = 0.025239`, $R^2_{\text{OS}} = -0.00543$ vs `ZeroReturn` `0.025171`.
+  - *Untouched Test (latest 30%, `2,766` obs / `288` dates):* `PriceCore_Ensemble_v2` `RMSE = 0.035270`, $R^2_{\text{OS}} = +0.01036$, Dir Acc `52.4%` (`dir_clust p = 0.033`, `dm_clust vs AR1 = +1.87, p = 0.063`) vs `ZeroReturn` `0.035454`.
+- **Per-Ticker Causal Conformal Intervals (`conformal.by_ticker`, 878–884 past-only steps/ticker):** Re-calibrating strictly on rolling past residuals yields `80.0%–81.5%` empirical 80% coverage (`9.80%` mean width on volatile `000660.KS` down to `4.99%` on `0700.HK`) and `90.0%–91.6%` 90% coverage across all 10 stocks.
+- **10-Day Sentiment Overlay Ablation (`59` observations across `7` sessions):**
+  - `PriceOnly`: RMSE **`0.022534`**, $R^2_{\text{OS}}$ **`+0.0369`**, Dir Acc **`54.2%`**, DM_clust vs Zero `+2.27` (`p = 0.064`)
+  - `PlusSocial`: RMSE `0.023138`, $R^2_{\text{OS}}$ `-0.0154`, Dir Acc `52.5%`, DM_clust vs `PriceOnly` `-1.48` (`p = 0.190`)
+  - `PlusNews`: RMSE `0.023579`, $R^2_{\text{OS}}$ `-0.0545`, Dir Acc `50.8%`, DM vs `PriceOnly` `-2.16` (`p = 0.035`)
+  - `PlusBoth`: RMSE `0.023235`, $R^2_{\text{OS}}$ `-0.0240`, Dir Acc `52.5%`, DM vs `PriceOnly` `-2.11` (`p = 0.039`)
+- **Plain Assessment:** While naive i.i.d. tests suggested significant gains over `AR1`, under strict **date-clustered panel tests and BH FDR adjustment**, `PriceCore_Ensemble_v2` does **not** establish a statistically significant RMSE improvement over `ZeroReturn` (`p = 0.740`) or `AR1` (`BH q = 0.354`). Furthermore, in the 7-session sentiment slice, `PriceOnly` outperformed all sentiment overlays—justifying keeping `PlusNews` disabled and `PlusSocial` gated off until a longer holdout shows a statistically verified improvement.
 
-### 2. Blinded Gold-Set Sentiment Validation (`reports/generated/gold_evaluation.json`, `n = 75`)
-Evaluated on `75` blinded, thread-verified items (`25 EN`, `25 KR`, `25 ZH` balanced across retail social & Telegram/Exa news; `31 neutral`, `25 bullish`, `19 bearish`) after integrating the `hf-v2+zh-lex` Cantonese/finance tie-breaker:
+### 2. Auditable Gold Validation (`gold_eval_75_v1.csv`, `n = 73` Matched) & Korean Dev/Holdout Analysis
+Evaluated strictly via 1-to-1 `(post_id, ticker)` joins ([`reports/generated/gold_eval_75_v1.csv`](reports/generated/gold_eval_75_v1.csv), [`reports/generated/gold_eval_manifest.json`](reports/generated/gold_eval_manifest.json)). Two of the 75 blind rows (`2e73c5f4...`, `369995ed...` on `1211.HK`) failed the `EMPTY_MESSAGE` data-quality quarantine and are excluded cleanly (`n_matched = 73`, `n_unmatched = 2`):
 
-| Slice (`hf_hybrid` + ZH rescue) | $n$ | Accuracy (95% Wilson CI) | Macro-F1 (95% Boot CI) | Cohen's $\kappa$ | Lexicon Baseline (Acc / Macro-F1) |
+| Slice (`hf_hybrid` + Abstain + Rescue) | $n$ | Accuracy (95% Wilson CI) | Macro-F1 (95% Boot CI) | Cohen's $\kappa$ | SelCov% / ECE |
 |---|---:|---|---|---:|---:|
-| **OVERALL** | **75** | **64.0%** `[52.7%, 73.9%]` | **0.634** `[0.523, 0.738]` | **0.446** | 61.3% / 0.576 |
-| `lang = en` (`ProsusAI/finbert`) | 25 | **68.0%** `[48.4%, 82.8%]` | **0.682** `[0.476, 0.856]` | 0.519 | 52.0% / 0.478 |
-| `lang = zh` (`hw2942` + ZH lex rescue) | 25 | **72.0%** `[52.4%, 85.7%]` | **0.699** `[0.476, 0.869]` | **0.569** | 84.0% / 0.824 |
-| `lang = kr` (`KR-FinBert-SC`) | 25 | **52.0%** `[33.5%, 70.0%]` | **0.476** `[0.265, 0.646]` | 0.240 | 48.0% / 0.434 |
+| **OVERALL** | **73** | **67.1%** `[55.7%, 76.8%]` | **0.671** `[0.556, 0.776]` | **0.503** | 75.3% / 0.206 |
+| `lang = en` (`ProsusAI/finbert`) | 25 | **68.0%** `[48.4%, 82.8%]` | **0.682** `[0.476, 0.856]` | 0.519 | 80.0% / 0.181 |
+| `lang = kr` (`KR-FinBert-SC` + KR rescue) | 25 | **64.0%** `[44.5%, 79.8%]` | **0.636** `[0.420, 0.804]` | **0.458** | 80.0% / 0.235 |
+| `lang = zh` (`hw2942` + ZH rescue) | 23 | **69.6%** `[49.1%, 84.4%]` | **0.683** `[0.448, 0.858]` | 0.535 | 65.2% / 0.291 |
 
-- **By Source:** `telegram` **`90.0%`** (`n=10`), `lihkg` **`75.0%`** (`n=12`, up from `66.7%`, Macro-F1 `0.503` vs `0.267`), `exa_news` **`63.4%`** (`n=41`, Macro-F1 `0.606`), `naver` `33.3%` (`n=12`, Macro-F1 `0.333`).
-- **Remaining Errors (`27/75`; wide CIs on `n=25` slices):** Rescuing Simplified-Chinese news BERT neutral collapses on ZH forum terms boosted ZH accuracy `+16pp` (`56% -> 72%`) and lifted overall Macro-F1 past the lexicon baseline (`0.634` vs `0.576`). Remaining errors concentrate in Korean `KR-FinBert-SC` defaulting to `neutral` on Naver slang (`작살나겟네`, `한강`) and sarcastic/thread-dependent posts (`김범수 무죄` irony; `咁燒得, 好事嚟喎!`), where optional LLM comparison (`--compare-llm`) helps.
+- **By Source:** `telegram` **`90.0%`** (`n=10`, ECE `0.173`), `lihkg` **`70.0%`** (`n=10`), `naver` **`66.7%`** (`n=12`, up from `33.3%`, Macro-F1 **`0.676`**), `exa_news` **`61.0%`** (`n=41`, Macro-F1 `0.570`).
+- **Chronological Korean Dev vs Untouched Holdout ([`reports/generated/korean_error_analysis.json`](reports/generated/korean_error_analysis.json)):**
+  - `kr_finbert_raw`: `60.0%` (`0.579` F1, `ECE = 0.385`) on earlier dev (`n = 15`) → **`30.0%`** (`0.288` F1, `ECE = 0.626`) on untouched later holdout (`n = 10`).
+  - `kr_finbert_plus_lex_abstain`: `66.7%` (`0.615` F1, `ECE = 0.288`, `80%` cov) on dev → **`50.0%`** (`0.467` F1, `ECE = 0.391`, `100%` cov) on untouched holdout (full-KR `60.0% / 0.595`, `ECE = 0.227`).
+- **Annotation Limitations (`rubric-v2`):** Single human annotator (no fabricated inter-annotator $\kappa$), `3` off-target items flagged in metadata (`G021`, `G022` `premium.naver.com` URL-match bug now patched via URL stripping, `G041`), and wide CIs on `n=25` slices; expanding to $\ge 100$/language with two independent labelers and a natural-prevalence holdout is documented in [`docs/LABELING_RUBRIC.md`](docs/LABELING_RUBRIC.md).
 
-### 3. Xiaomi (`1810.HK`) & Source Field Completeness
-- **`1810.HK` (Xiaomi) Social Exclusion:** Live LIHKG keyword + Finance-category (`catIds=["15"]`) scrapes yielded `0` standalone retail threads for `1810.HK`, and HK public retail Telegram groups failed actor accessibility checks (`INCOMPATIBLE`). Only institutional channel `@clsvip` (`1` post, categorized as `telegram_research_news`) and Exa News (`19` articles, score `-0.175`) matched `1810.HK`. Per our **zero-imputation invariant**, `1810.HK` is reported as `MISSING / INSUFFICIENT_SOCIAL` and masked from social overlays rather than fabricated as `0.0`.
-- **Naver Truncation Limit:** Verified via actor `inputSchema` that `hgservices/naver-stock-discussion-scraper` supports newest-first `maxResults` only (no page/cursor pagination).
-- **Per-Source Post Metadata Availability (Verified across `910` valid unique `social_posts` rows; missing values explicitly flagged via `*_missing` booleans):**
+### 3. Reconciled Pipeline Counts (`run_manifest.json`), Data Invariants & `1810.HK` Exclusion
+All tables synchronize through [`reports/generated/run_manifest.json`](reports/generated/run_manifest.json) (`data_snapshot_id = 456cec03029672eb`) and [`reports/generated/data_quality_report.json`](reports/generated/data_quality_report.json):
+- **Reconciled Social Funnel:** `939` raw rows − `11` duplicates − `18` spam − `4` quarantined `EMPTY_MESSAGE` (`1 HIGH_SPAM_SCORE` overlaps spam) = **`906` valid unique social posts** (`58 lihkg + 677 naver + 171 telegram == 906`), paired with **`359` Exa news** (`249` high-confidence, `110` low-confidence excluded from primary signals) = **`1,265` scored items** (`231` abstained).
+- **Market Bar Validation Invariants (`12,261` bars):** `0` duplicate `(ticker, session_date, interval, source)` keys, `0` non-session calendar rows, `0` naive timestamps, `0` OHLC-ordering violations or clamped vendor rows, `0` negative volumes, `0` unadjusted split jumps (`106` historical zero-volume bars logged).
+- **`1810.HK` (Xiaomi) Social Exclusion & Naver Truncation:** Live LIHKG scrapes yielded `0` standalone retail threads for `1810.HK`, and HK Telegram groups failed accessibility checks; `1810.HK` remains `MISSING / INSUFFICIENT_SOCIAL`. Naver scraper (`hgservices/naver-stock-discussion-scraper`) is verified newest-first `maxResults` without cursor pagination (`500`-item `TRUNCATED` flag sets `has_truncated_source = True`).
 
 | Source | Valid Posts | UTC Timestamps | Likes | Views | Reposts | Author Followers |
 |---|---:|---:|---:|---:|---:|---:|
-| `lihkg` | 62 | 62 / 62 (100%) | 62 / 62 (100%) | 0 / 62 (N/A) | 0 / 62 (N/A) | 0 / 62 (N/A) |
+| `lihkg` | 58 | 58 / 58 (100%) | 58 / 58 (100%) | 0 / 58 (N/A) | 0 / 58 (N/A) | 0 / 58 (N/A) |
 | `naver` | 677 | 677 / 677 (100%) | 677 / 677 (100%) | 677 / 677 (100%) | 0 / 677 (N/A) | 0 / 677 (N/A) |
 | `telegram` | 171 | 171 / 171 (100%) | 171 / 171 (100%) | 171 / 171 (100%) | 0 / 171 (N/A) | 171 / 171 *(channel subscribers)* |
 
@@ -142,14 +152,14 @@ Evaluated on `75` blinded, thread-verified items (`25 EN`, `25 KR`, `25 ZH` bala
 
 ## Quickstart & CLI Reference
 
-1. **Install & test offline suite (`pytest` mocks HF inference for speed; live 1,269-item transformer scoring was verified separately via `hsp run-pipeline`):**
+1. **Install & test offline suite (`pytest` mocks HF inference for speed; live 1,265-item transformer scoring was verified separately via `hsp score-sentiment`):**
    ```powershell
    .\.venv\Scripts\Activate.ps1
    pip install -e ".[dev]"
    pytest -v
    ```
 2. **Inspect sanitized offline outputs without API keys:**
-   - Open [`reports/generated/report_HKEX.html`](reports/generated/report_HKEX.html), [`reports/generated/report_KRX.html`](reports/generated/report_KRX.html), [`reports/generated/report_all.html`](reports/generated/report_all.html), [`reports/generated/metrics.json`](reports/generated/metrics.json), [`reports/generated/prediction_ledger.jsonl`](reports/generated/prediction_ledger.jsonl), and [`data/sample/`](data/sample/).
+   - Open [`reports/generated/report_HKEX.html`](reports/generated/report_HKEX.html), [`reports/generated/report_KRX.html`](reports/generated/report_KRX.html), [`reports/generated/report_all.html`](reports/generated/report_all.html), [`reports/generated/run_manifest.json`](reports/generated/run_manifest.json), [`reports/generated/metrics.json`](reports/generated/metrics.json), [`reports/generated/gold_eval_75_v1.csv`](reports/generated/gold_eval_75_v1.csv), [`reports/generated/gold_evaluation.json`](reports/generated/gold_evaluation.json), [`reports/generated/korean_error_analysis.json`](reports/generated/korean_error_analysis.json), [`reports/generated/prediction_ledger.jsonl`](reports/generated/prediction_ledger.jsonl), and [`data/sample/`](data/sample/).
 3. **Full live reproduction (requires `.env` with `APIFY_TOKEN` and `EXA_API_KEY`):**
    ```powershell
    hsp doctor
@@ -160,7 +170,7 @@ Evaluated on `75` blinded, thread-verified items (`25 EN`, `25 KR`, `25 ZH` bala
    hsp run-pipeline          # score-sentiment -> build-levels -> build-features -> train-eval -> predict -> score -> build-report
    hsp score                 # safe post-close finalized-bar audit into realized_checks.jsonl
    hsp gold-blind            # blinded 75-item EN/KR/ZH CSV (no model outputs) for manual labeling
-   hsp eval-gold             # accuracy + Macro-F1 w/ 95% CIs per language after labeling
+   hsp eval-gold             # strict join check, public gold CSV/manifest, KR dev/holdout audit, confusion matrix & CIs
    ```
 
-See [docs/SECURITY.md](docs/SECURITY.md) and [docs/REPRODUCE.md](docs/REPRODUCE.md) for privacy rules, cost caps, and full runbook details.
+See [docs/SECURITY.md](docs/SECURITY.md), [docs/LABELING_RUBRIC.md](docs/LABELING_RUBRIC.md), and [docs/REPRODUCE.md](docs/REPRODUCE.md) for privacy rules, annotation guidelines, cost caps, and full runbook details.

@@ -181,8 +181,9 @@ class UniverseRegistry:
 
 
 def _strip_excluded_context(text: str, exclude_terms: list[str]) -> str:
-    """Remove sibling-company or non-stock phrases before matching ambiguous terms."""
-    cleaned = re.sub(r"\s+", " ", text)
+    """Remove URLs and sibling-company/non-stock phrases before matching ticker aliases."""
+    no_urls = re.sub(r"https?://\S+", " ", text or "")
+    cleaned = re.sub(r"\s+", " ", no_urls).strip()
     if not exclude_terms:
         return cleaned
     for term in exclude_terms:

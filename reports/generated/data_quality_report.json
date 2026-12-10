@@ -1,9 +1,15 @@
 {
   "total_social_rows": 939,
   "valid_unique_rows": 906,
+  "valid_by_source": {
+    "lihkg": 58,
+    "naver": 677,
+    "telegram": 171
+  },
   "duplicate_rows": 11,
   "spam_rows": 18,
   "quarantined_rows": 5,
+  "quarantined_non_dup_rows": 5,
   "rejection_counts": {
     "EMPTY_MESSAGE": 4,
     "DUPLICATE_POST": 11,
@@ -45,6 +51,88 @@
   "naver_actor_notes": "Confirmed via Apify actor inputSchema (hgservices/naver-stock-discussion-scraper): supports only stocks, dateFrom, maxResults newest-first; no page/cursor/dateTo pagination.",
   "news_total_rows": 359,
   "news_low_confidence_rows": 110,
+  "market_validation": {
+    "total_price_bars": 12261,
+    "unique_key_violations": 0,
+    "calendar_invalid_rows": 0,
+    "tz_aware_ok": true,
+    "ohlc_ordering_violations": 0,
+    "ohlc_clamped_vendor_flags": 0,
+    "nonpositive_price_rows": 0,
+    "negative_volume_rows": 0,
+    "zero_volume_rows": 106,
+    "corp_action_adj_ratio_jumps": 0,
+    "missing_sessions_by_ticker": {
+      "0700.HK": {
+        "bars": 1231,
+        "expected_sessions": 1231,
+        "missing_sessions": 0,
+        "latest_session": "2026-12-09"
+      },
+      "9988.HK": {
+        "bars": 1231,
+        "expected_sessions": 1231,
+        "missing_sessions": 0,
+        "latest_session": "2026-12-09"
+      },
+      "1810.HK": {
+        "bars": 1231,
+        "expected_sessions": 1231,
+        "missing_sessions": 0,
+        "latest_session": "2026-12-09"
+      },
+      "3690.HK": {
+        "bars": 1231,
+        "expected_sessions": 1231,
+        "missing_sessions": 0,
+        "latest_session": "2026-12-09"
+      },
+      "1211.HK": {
+        "bars": 1229,
+        "expected_sessions": 1231,
+        "missing_sessions": 2,
+        "latest_session": "2026-12-09"
+      },
+      "005930.KS": {
+        "bars": 1220,
+        "expected_sessions": 1226,
+        "missing_sessions": 6,
+        "latest_session": "2026-12-09"
+      },
+      "000660.KS": {
+        "bars": 1222,
+        "expected_sessions": 1226,
+        "missing_sessions": 4,
+        "latest_session": "2026-12-09"
+      },
+      "035420.KS": {
+        "bars": 1222,
+        "expected_sessions": 1226,
+        "missing_sessions": 4,
+        "latest_session": "2026-12-09"
+      },
+      "035720.KS": {
+        "bars": 1222,
+        "expected_sessions": 1226,
+        "missing_sessions": 4,
+        "latest_session": "2026-12-09"
+      },
+      "005380.KS": {
+        "bars": 1222,
+        "expected_sessions": 1226,
+        "missing_sessions": 4,
+        "latest_session": "2026-12-09"
+      }
+    },
+    "cross_source_discrepancies": {}
+  },
+  "news_validation": {
+    "total_news_rows": 359,
+    "high_conf_rows": 249,
+    "medium_conf_rows": 0,
+    "low_conf_excluded_from_primary": 110,
+    "published_after_available_violations": 0
+  },
   "coverage_rows": [
     {
       "exchange": "HKEX",
@@ -52,9 +140,9 @@
       "source": "lihkg",
       "total_posts": 3,
       "valid_unique_posts": 3,
-      "days_with_valid_posts": 1,
-      "total_trading_days": 8,
-      "coverage_score": 0.125
+      "days_with_valid_posts": 0,
+      "total_trading_days": 9,
+      "coverage_score": 0.0
     },
     {
       "exchange": "HKEX",
@@ -63,8 +151,8 @@
       "total_posts": 2,
       "valid_unique_posts": 2,
       "days_with_valid_posts": 1,
-      "total_trading_days": 8,
-      "coverage_score": 0.125
+      "total_trading_days": 9,
+      "coverage_score": 0.111
     },
     {
       "exchange": "HKEX",
@@ -72,9 +160,9 @@
       "source": "ALL",
       "total_posts": 5,
       "valid_unique_posts": 5,
-      "days_with_valid_posts": 2,
-      "total_trading_days": 8,
-      "coverage_score": 0.25
+      "days_with_valid_posts": 1,
+      "total_trading_days": 9,
+      "coverage_score": 0.111
     },
     {
       "exchange": "HKEX",
@@ -82,9 +170,9 @@
       "source": "lihkg",
       "total_posts": 31,
       "valid_unique_posts": 30,
-      "days_with_valid_posts": 4,
-      "total_trading_days": 8,
-      "coverage_score": 0.5
+      "days_with_valid_posts": 3,
+      "total_trading_days": 9,
+      "coverage_score": 0.333
     },
     {
       "exchange": "HKEX",
@@ -93,8 +181,8 @@
       "total_posts": 2,
       "valid_unique_posts": 2,
       "days_with_valid_posts": 2,
-      "total_trading_days": 8,
-      "coverage_score": 0.25
+      "total_trading_days": 9,
+      "coverage_score": 0.222
     },
     {
       "exchange": "HKEX",
@@ -102,9 +190,9 @@
       "source": "ALL",
       "total_posts": 33,
       "valid_unique_posts": 32,
-      "days_with_valid_posts": 6,
-      "total_trading_days": 8,
-      "coverage_score": 0.75
+      "days_with_valid_posts": 5,
+      "total_trading_days": 9,
+      "coverage_score": 0.556
     },
     {
       "exchange": "HKEX",
@@ -113,8 +201,8 @@
       "total_posts": 1,
       "valid_unique_posts": 1,
       "days_with_valid_posts": 1,
-      "total_trading_days": 8,
-      "coverage_score": 0.125
+      "total_trading_days": 9,
+      "coverage_score": 0.111
     },
     {
       "exchange": "HKEX",
@@ -123,8 +211,8 @@
       "total_posts": 1,
       "valid_unique_posts": 1,
       "days_with_valid_posts": 1,
-      "total_trading_days": 8,
-      "coverage_score": 0.125
+      "total_trading_days": 9,
+      "coverage_score": 0.111
     },
     {
       "exchange": "HKEX",
@@ -132,9 +220,9 @@
       "source": "lihkg",
       "total_posts": 3,
       "valid_unique_posts": 3,
-      "days_with_valid_posts": 2,
-      "total_trading_days": 8,
-      "coverage_score": 0.25
+      "days_with_valid_posts": 1,
+      "total_trading_days": 9,
+      "coverage_score": 0.111
     },
     {
       "exchange": "HKEX",
@@ -143,8 +231,8 @@
       "total_posts": 1,
       "valid_unique_posts": 1,
       "days_with_valid_posts": 1,
-      "total_trading_days": 8,
-      "coverage_score": 0.125
+      "total_trading_days": 9,
+      "coverage_score": 0.111
     },
     {
       "exchange": "HKEX",
@@ -152,9 +240,9 @@
       "source": "ALL",
       "total_posts": 4,
       "valid_unique_posts": 4,
-      "days_with_valid_posts": 2,
-      "total_trading_days": 8,
-      "coverage_score": 0.25
+      "days_with_valid_posts": 1,
+      "total_trading_days": 9,
+      "coverage_score": 0.111
     },
     {
       "exchange": "HKEX",
@@ -163,8 +251,8 @@
       "total_posts": 27,
       "valid_unique_posts": 22,
       "days_with_valid_posts": 1,
-      "total_trading_days": 8,
-      "coverage_score": 0.125
+      "total_trading_days": 9,
+      "coverage_score": 0.111
     },
     {
       "exchange": "HKEX",
@@ -173,8 +261,8 @@
       "total_posts": 1,
       "valid_unique_posts": 1,
       "days_with_valid_posts": 1,
-      "total_trading_days": 8,
-      "coverage_score": 0.125
+      "total_trading_days": 9,
+      "coverage_score": 0.111
     },
     {
       "exchange": "HKEX",
@@ -183,8 +271,8 @@
       "total_posts": 28,
       "valid_unique_posts": 23,
       "days_with_valid_posts": 2,
-      "total_trading_days": 8,
-      "coverage_score": 0.25
+      "total_trading_days": 9,
+      "coverage_score": 0.222
     },
     {
       "exchange": "KRX",
@@ -193,8 +281,8 @@
       "total_posts": 101,
       "valid_unique_posts": 101,
       "days_with_valid_posts": 1,
-      "total_trading_days": 8,
-      "coverage_score": 0.125
+      "total_trading_days": 9,
+      "coverage_score": 0.111
     },
     {
       "exchange": "KRX",
@@ -203,8 +291,8 @@
       "total_posts": 57,
       "valid_unique_posts": 43,
       "days_with_valid_posts": 6,
-      "total_trading_days": 8,
-      "coverage_score": 0.75
+      "total_trading_days": 9,
+      "coverage_score": 0.667
     },
     {
       "exchange": "KRX",
@@ -213,8 +301,8 @@
       "total_posts": 158,
       "valid_unique_posts": 144,
       "days_with_valid_posts": 6,
-      "total_trading_days": 8,
-      "coverage_score": 0.75
+      "total_trading_days": 9,
+      "coverage_score": 0.667
     },
     {
       "exchange": "KRX",
@@ -223,8 +311,8 @@
       "total_posts": 100,
       "valid_unique_posts": 100,
       "days_with_valid_posts": 1,
-      "total_trading_days": 8,
-      "coverage_score": 0.125
+      "total_trading_days": 9,
+      "coverage_score": 0.111
     },
     {
       "exchange": "KRX",
@@ -233,8 +321,8 @@
       "total_posts": 19,
       "valid_unique_posts": 16,
       "days_with_valid_posts": 3,
-      "total_trading_days": 8,
-      "coverage_score": 0.375
+      "total_trading_days": 9,
+      "coverage_score": 0.333
     },
     {
       "exchange": "KRX",
@@ -243,8 +331,8 @@
       "total_posts": 119,
       "valid_unique_posts": 116,
       "days_with_valid_posts": 3,
-      "total_trading_days": 8,
-      "coverage_score": 0.375
+      "total_trading_days": 9,
+      "coverage_score": 0.333
     },
     {
       "exchange": "KRX",
@@ -253,8 +341,8 @@
       "total_posts": 100,
       "valid_unique_posts": 100,
       "days_with_valid_posts": 1,
-      "total_trading_days": 8,
-      "coverage_score": 0.125
+      "total_trading_days": 9,
+      "coverage_score": 0.111
     },
     {
       "exchange": "KRX",
@@ -263,8 +351,8 @@
       "total_posts": 100,
       "valid_unique_posts": 94,
       "days_with_valid_posts": 7,
-      "total_trading_days": 8,
-      "coverage_score": 0.875
+      "total_trading_days": 9,
+      "coverage_score": 0.778
     },
     {
       "exchange": "KRX",
@@ -273,8 +361,8 @@
       "total_posts": 200,
       "valid_unique_posts": 194,
       "days_with_valid_posts": 7,
-      "total_trading_days": 8,
-      "coverage_score": 0.875
+      "total_trading_days": 9,
+      "coverage_score": 0.778
     },
     {
       "exchange": "KRX",
@@ -283,8 +371,8 @@
       "total_posts": 190,
       "valid_unique_posts": 189,
       "days_with_valid_posts": 3,
-      "total_trading_days": 8,
-      "coverage_score": 0.375
+      "total_trading_days": 9,
+      "coverage_score": 0.333
     },
     {
       "exchange": "KRX",
@@ -293,8 +381,8 @@
       "total_posts": 190,
       "valid_unique_posts": 189,
       "days_with_valid_posts": 3,
-      "total_trading_days": 8,
-      "coverage_score": 0.375
+      "total_trading_days": 9,
+      "coverage_score": 0.333
     },
     {
       "exchange": "KRX",
@@ -303,8 +391,8 @@
       "total_posts": 190,
       "valid_unique_posts": 187,
       "days_with_valid_posts": 2,
-      "total_trading_days": 8,
-      "coverage_score": 0.25
+      "total_trading_days": 9,
+      "coverage_score": 0.222
     },
     {
       "exchange": "KRX",
@@ -313,8 +401,8 @@
       "total_posts": 11,
       "valid_unique_posts": 11,
       "days_with_valid_posts": 4,
-      "total_trading_days": 8,
-      "coverage_score": 0.5
+      "total_trading_days": 9,
+      "coverage_score": 0.444
     },
     {
       "exchange": "KRX",
@@ -323,17 +411,17 @@
       "total_posts": 201,
       "valid_unique_posts": 198,
       "days_with_valid_posts": 4,
-      "total_trading_days": 8,
-      "coverage_score": 0.5
+      "total_trading_days": 9,
+      "coverage_score": 0.444
     }
   ],
   "warnings": [
     "Run apify_naver_20261207T184700Z_e5852f36 (apify_naver) flagged TRUNCATED at 500 items.",
-    "Low 10d trading-day coverage for 0700.HK (2/8 sessions, 5 posts).",
-    "Low 10d trading-day coverage for 1810.HK (1/8 sessions, 1 posts).",
-    "Low 10d trading-day coverage for 3690.HK (2/8 sessions, 4 posts).",
-    "Low 10d trading-day coverage for 1211.HK (2/8 sessions, 23 posts).",
-    "Low 10d trading-day coverage for 000660.KS (3/8 sessions, 116 posts).",
-    "Low 10d trading-day coverage for 035720.KS (3/8 sessions, 189 posts)."
+    "Low 10d trading-day coverage for 0700.HK (1/9 sessions, 5 posts).",
+    "Low 10d trading-day coverage for 1810.HK (1/9 sessions, 1 posts).",
+    "Low 10d trading-day coverage for 3690.HK (1/9 sessions, 4 posts).",
+    "Low 10d trading-day coverage for 1211.HK (2/9 sessions, 23 posts).",
+    "Low 10d trading-day coverage for 000660.KS (3/9 sessions, 116 posts).",
+    "Low 10d trading-day coverage for 035720.KS (3/9 sessions, 189 posts)."
   ]
 }

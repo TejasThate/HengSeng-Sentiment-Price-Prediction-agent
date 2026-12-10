@@ -1,0 +1,38 @@
+{
+  "dataset_version": "gold-75-v1",
+  "rubric_version": "rubric-v2",
+  "provenance_sha256": "a11ea078c4842d6a6a3ba198aa27044d16e9a927a600454382877c17a39b6e71",
+  "n_rows": 75,
+  "annotator_protocol": {
+    "n_annotators": 1,
+    "blinded_to_model_outputs": true,
+    "inter_annotator_kappa_available": false,
+    "limitation_note": "Single human annotator reviewed the 75-item stratified set. Double-annotation of KR/ambiguous items and expansion to >=100/lang + natural-prevalence holdout are required next."
+  },
+  "stance_counts": {
+    "neutral": 31,
+    "bullish": 25,
+    "bearish": 19
+  },
+  "language_counts": {
+    "en": 25,
+    "zh": 25,
+    "kr": 25
+  },
+  "source_counts": {
+    "exa_news": 41,
+    "naver": 12,
+    "lihkg": 12,
+    "telegram": 10
+  },
+  "context_flag_counts": {
+    "is_wrong_entity": 3,
+    "is_uncertain": 9,
+    "has_sarcasm": 5,
+    "has_negation": 0,
+    "has_quote": 0,
+    "is_conditional": 12,
+    "depends_on_parent": 11
+  },
+  "public_csv_path": "C:\\Users\\Asus\\.gemini\\antigravity\\scratch\\hengseng-sentiment-agent\\reports\\generated\\gold_eval_75_v1.csv"
+}

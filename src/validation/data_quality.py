@@ -11,10 +11,13 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo
 
+import numpy as np
 import pandas as pd
 
 from hsp.core.time_utils import get_calendar, now_utc
+from hsp.ingest.market import reconcile_price_streams
 from hsp.storage.duckdb_store import DuckDBStore
+from hsp.storage.models import PriceBar
 from hsp.universe.registry import UniverseRegistry
 
 _SPAM_URL_RE = re.compile(r"(https?://|t\.me/|bit\.ly|tinyurl\.com)", flags=re.IGNORECASE)
@@ -83,9 +86,11 @@ def compute_spam_score(text: str, is_forward: bool = False) -> float:
 class DataQualitySummary:
     total_social_rows: int = 0
     valid_unique_rows: int = 0
+    valid_by_source: dict[str, int] = field(default_factory=dict)
     duplicate_rows: int = 0
     spam_rows: int = 0
     quarantined_rows: int = 0
+    quarantined_non_dup_rows: int = 0
     rejection_counts: dict[str, int] = field(default_factory=dict)
     missing_field_rates: dict[str, dict[str, float]] = field(default_factory=dict)
     truncated_runs: list[dict[str, Any]] = field(default_factory=list)
@@ -96,6 +101,8 @@ class DataQualitySummary:
     )
     news_total_rows: int = 0
     news_low_confidence_rows: int = 0
+    market_validation: dict[str, Any] = field(default_factory=dict)
+    news_validation: dict[str, Any] = field(default_factory=dict)
     coverage_rows: list[dict[str, Any]] = field(default_factory=list)
     warnings: list[str] = field(default_factory=list)
 
@@ -103,9 +110,11 @@ class DataQualitySummary:
         return {
             "total_social_rows": self.total_social_rows,
             "valid_unique_rows": self.valid_unique_rows,
+            "valid_by_source": self.valid_by_source,
             "duplicate_rows": self.duplicate_rows,
             "spam_rows": self.spam_rows,
             "quarantined_rows": self.quarantined_rows,
+            "quarantined_non_dup_rows": self.quarantined_non_dup_rows,
             "rejection_counts": self.rejection_counts,
             "missing_field_rates": self.missing_field_rates,
             "truncated_runs": self.truncated_runs,
@@ -113,6 +122,8 @@ class DataQualitySummary:
             "naver_actor_notes": self.naver_actor_notes,
             "news_total_rows": self.news_total_rows,
             "news_low_confidence_rows": self.news_low_confidence_rows,
+            "market_validation": self.market_validation,
+            "news_validation": self.news_validation,
             "coverage_rows": self.coverage_rows,
             "warnings": self.warnings,
         }
@@ -236,9 +247,13 @@ def audit_and_clean_social_posts(
     cur = store.conn.cursor()
     try:
         clean_df = cur.execute("SELECT * FROM social_posts").df()
-        summary.valid_unique_rows = int(
-            ((~clean_df["is_spam"]) & (clean_df["is_cluster_rep"]) & (~clean_df["post_id"].isin(quarantine_ids))).sum()
-        )
+        valid_mask = (~clean_df["is_spam"]) & (clean_df["is_cluster_rep"]) & (~clean_df["post_id"].isin(quarantine_ids))
+        valid_df = clean_df[valid_mask]
+        summary.valid_unique_rows = int(len(valid_df))
+        summary.quarantined_non_dup_rows = int(len(quarantine_ids))
+        summary.valid_by_source = {
+            str(src): int(cnt) for src, cnt in valid_df["source"].value_counts().sort_index().items()
+        }
     finally:
         cur.close()
     store._export_parquet_by_exchange("social_posts", clean_df)
@@ -270,6 +285,7 @@ def audit_and_clean_social_posts(
         ).fetchone()
         summary.news_total_rows = int(news_stats[0] or 0)
         summary.news_low_confidence_rows = int(news_stats[1] or 0)
+        summary.market_validation, summary.news_validation = audit_market_and_news_invariants(store, registry)
     finally:
         cur.close()
 
@@ -284,6 +300,131 @@ def audit_and_clean_social_posts(
             )
 
     return summary
+
+
+def audit_market_and_news_invariants(
+    store: DuckDBStore,
+    registry: UniverseRegistry,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Verify full DuckDB OHLCV & Exa news invariants (duplicates, calendar, tz, OHLC ordering, splits, close diffs)."""
+    cur = store.conn.cursor()
+    try:
+        bars_df = cur.execute("SELECT * FROM price_bars ORDER BY ticker, session_date, source").df()
+        news_df = cur.execute("SELECT * FROM news_items").df()
+    finally:
+        cur.close()
+
+    mkt_report: dict[str, Any] = {
+        "total_price_bars": int(len(bars_df)),
+        "unique_key_violations": 0,
+        "calendar_invalid_rows": 0,
+        "tz_aware_ok": True,
+        "ohlc_ordering_violations": 0,
+        "ohlc_clamped_vendor_flags": 0,
+        "nonpositive_price_rows": 0,
+        "negative_volume_rows": 0,
+        "zero_volume_rows": 0,
+        "corp_action_adj_ratio_jumps": 0,
+        "missing_sessions_by_ticker": {},
+        "cross_source_discrepancies": {},
+    }
+    if not bars_df.empty:
+        bars_df["session_date_d"] = pd.to_datetime(bars_df["session_date"]).dt.date
+        mkt_report["unique_key_violations"] = int(
+            bars_df.duplicated(subset=["ticker", "session_date_d", "bar_interval", "source"]).sum()
+        )
+        ts_ser = bars_df["ts_utc"]
+        mkt_report["tz_aware_ok"] = bool(isinstance(ts_ser.dtype, pd.DatetimeTZDtype) or ts_ser.dropna().apply(lambda x: getattr(x, "tzinfo", None) is not None).all())
+        mkt_report["nonpositive_price_rows"] = int(((bars_df["open"] <= 0) | (bars_df["close"] <= 0) | (bars_df["high"] <= 0) | (bars_df["low"] <= 0)).sum())
+        mkt_report["ohlc_ordering_violations"] = int(
+            ((bars_df["high"] + 1e-9 < bars_df[["open", "close"]].max(axis=1)) | (bars_df["low"] - 1e-9 > bars_df[["open", "close"]].min(axis=1))).sum()
+        )
+        if "ohlc_clamped" in bars_df.columns:
+            mkt_report["ohlc_clamped_vendor_flags"] = int(bars_df["ohlc_clamped"].fillna(False).astype(bool).sum())
+        mkt_report["negative_volume_rows"] = int((bars_df["volume"] < 0).sum())
+        mkt_report["zero_volume_rows"] = int((bars_df["volume"] == 0).sum())
+
+        cal_bad = 0
+        adj_jumps = 0
+        miss_by_tk: dict[str, Any] = {}
+        disc_by_tk: dict[str, Any] = {}
+
+        primary = bars_df[bars_df["source"] == "apify_historical_prices"] if (bars_df["source"] == "apify_historical_prices").any() else bars_df
+        for asset in registry.all_assets():
+            cal = get_calendar(asset.calendar_code)
+            sub_all = bars_df[bars_df["ticker"] == asset.ticker]
+            if not sub_all.empty:
+                for sd in sub_all["session_date_d"].unique():
+                    if not cal.is_session(pd.Timestamp(sd)):
+                        cal_bad += 1
+
+            sub_p = primary[primary["ticker"] == asset.ticker].sort_values("session_date_d")
+            if len(sub_p) >= 2:
+                expected = [ts.date() for ts in cal.sessions_in_range(sub_p["session_date_d"].iloc[0], sub_p["session_date_d"].iloc[-1])]
+                missing = sorted(set(expected) - set(sub_p["session_date_d"]))
+                miss_by_tk[asset.ticker] = {
+                    "bars": int(len(sub_p)),
+                    "expected_sessions": int(len(expected)),
+                    "missing_sessions": int(len(missing)),
+                    "latest_session": str(sub_p["session_date_d"].iloc[-1]),
+                }
+                ratio = (sub_p["adj_close"] / np.maximum(sub_p["close"], 1e-9)).to_numpy(dtype=float)
+                diff_r = np.abs(np.diff(np.log(np.maximum(ratio, 1e-9))))
+                adj_jumps += int(np.sum(diff_r > 0.08))
+
+            # Cross-source discrepancy check when secondary market actor is present (e.g. KRX)
+            srcs = sub_all["source"].unique().tolist()
+            if len(srcs) >= 2:
+                p_sub = sub_all[sub_all["source"] == srcs[0]]
+                s_sub = sub_all[sub_all["source"] == srcs[1]]
+                p_bars_obj = [
+                    PriceBar(
+                        exchange=asset.exchange, ticker=asset.ticker, asset_name=asset.asset_name, bar_interval="1d",
+                        ts_utc=pd.Timestamp(r["ts_utc"], tz="UTC").to_pydatetime() if pd.Timestamp(r["ts_utc"]).tzinfo is None else pd.Timestamp(r["ts_utc"]).to_pydatetime(),
+                        session_date=r["session_date_d"], open=float(r["open"]), high=float(r["high"]), low=float(r["low"]),
+                        close=float(r["close"]), adj_close=float(r["adj_close"]), volume=int(r["volume"]),
+                        currency=asset.currency, source=str(r["source"]),
+                        fetched_at_utc=now_utc(),
+                    )
+                    for _, r in p_sub.iterrows()
+                ]
+                s_bars_obj = [
+                    PriceBar(
+                        exchange=asset.exchange, ticker=asset.ticker, asset_name=asset.asset_name, bar_interval="1d",
+                        ts_utc=pd.Timestamp(r["ts_utc"], tz="UTC").to_pydatetime() if pd.Timestamp(r["ts_utc"]).tzinfo is None else pd.Timestamp(r["ts_utc"]).to_pydatetime(),
+                        session_date=r["session_date_d"], open=float(r["open"]), high=float(r["high"]), low=float(r["low"]),
+                        close=float(r["close"]), adj_close=float(r["adj_close"]), volume=int(r["volume"]),
+                        currency=asset.currency, source=str(r["source"]),
+                        fetched_at_utc=now_utc(),
+                    )
+                    for _, r in s_sub.iterrows()
+                ]
+                disc_by_tk[asset.ticker] = reconcile_price_streams(p_bars_obj, s_bars_obj)
+
+        mkt_report["calendar_invalid_rows"] = int(cal_bad)
+        mkt_report["corp_action_adj_ratio_jumps"] = int(adj_jumps)
+        mkt_report["missing_sessions_by_ticker"] = miss_by_tk
+        mkt_report["cross_source_discrepancies"] = disc_by_tk
+
+    news_report: dict[str, Any] = {
+        "total_news_rows": int(len(news_df)),
+        "high_conf_rows": 0,
+        "medium_conf_rows": 0,
+        "low_conf_excluded_from_primary": 0,
+        "published_after_available_violations": 0,
+    }
+    if not news_df.empty:
+        dc = news_df["date_confidence"].astype(str)
+        news_report["high_conf_rows"] = int((dc == "high").sum())
+        news_report["medium_conf_rows"] = int((dc == "medium").sum())
+        news_report["low_conf_excluded_from_primary"] = int((dc == "low").sum())
+        both_ts = news_df[news_df["published_at_utc"].notna() & news_df["available_at_utc"].notna()]
+        if not both_ts.empty:
+            pub_dt = pd.to_datetime(both_ts["published_at_utc"], utc=True)
+            avail_dt = pd.to_datetime(both_ts["available_at_utc"], utc=True)
+            news_report["published_after_available_violations"] = int((pub_dt > avail_dt).sum())
+
+    return mkt_report, news_report
 
 
 def compute_ticker_source_coverage(

@@ -14,7 +14,7 @@ from hsp.core.errors import LeakageError
 from hsp.core.time_utils import align_to_session_bucket
 from hsp.levels.sr_levels import compute_atr, compute_level_set
 from hsp.sentiment.lexicon import extract_post_position
-from hsp.storage.duckdb_store import DuckDBStore
+from hsp.storage.duckdb_store import VALID_SOCIAL_FILTER, DuckDBStore
 from hsp.universe.registry import UniverseRegistry
 
 
@@ -174,11 +174,11 @@ def build_asof_feature_matrix(
         ).df()
         buckets_df = cur.execute("SELECT * FROM sentiment_buckets").df()
         pos_posts_df = cur.execute(
-            """
+            f"""
             SELECT matched_ticker, source, available_at_utc,
                    trim(coalesce(title, '') || ' ' || coalesce(text_clean, '')) AS txt
             FROM social_posts
-            WHERE NOT is_spam AND is_cluster_rep AND source IN ('lihkg', 'naver', 'telegram')
+            WHERE {VALID_SOCIAL_FILTER} AND source IN ('lihkg', 'naver', 'telegram')
             """
         ).df()
     finally:
@@ -235,6 +235,11 @@ def build_asof_feature_matrix(
     feat["retail_pos_net"] = np.nan
     feat["retail_news_div"] = np.nan
     feat["retail_sentiment_missing"] = True
+    feat["retail_coverage_ok"] = False
+    feat["retail_days_with_posts"] = 0
+    feat["retail_coverage_score"] = 0.0
+    feat["retail_has_truncated"] = False
+    feat["retail_effective_weight_scale"] = 0.0
 
     feat["inst_tg_s_shrunk"] = np.nan
     feat["inst_tg_n_posts"] = 0
@@ -270,7 +275,18 @@ def build_asof_feature_matrix(
                 feat.loc[mask, "retail_bullishness"] = float(brow["bullishness"]) if pd.notna(brow["bullishness"]) else np.nan
                 feat.loc[mask, "retail_disagreement"] = float(brow["disagreement"]) if pd.notna(brow["disagreement"]) else np.nan
                 feat.loc[mask, "retail_mention_z"] = float(brow["mention_z"]) if pd.notna(brow["mention_z"]) else np.nan
-                feat.loc[mask, "retail_sentiment_missing"] = int(brow["n_posts"] or 0) == 0
+                n_p = int(brow["n_posts"] or 0)
+                feat.loc[mask, "retail_sentiment_missing"] = n_p == 0
+                days_p = int(brow["days_with_posts"] or 0) if "days_with_posts" in brow and pd.notna(brow["days_with_posts"]) else 1
+                cov_ok = bool(brow["coverage_ok"]) if "coverage_ok" in brow and pd.notna(brow["coverage_ok"]) else (n_p >= 1)
+                cov_sc = float(brow["coverage_score"]) if "coverage_score" in brow and pd.notna(brow["coverage_score"]) else (1.0 if n_p > 0 else 0.0)
+                has_tr = bool(brow["has_truncated_source"]) if "has_truncated_source" in brow and pd.notna(brow["has_truncated_source"]) else False
+                eff_sc = float(brow["effective_weight_scale"]) if "effective_weight_scale" in brow and pd.notna(brow["effective_weight_scale"]) else (1.0 if n_p > 0 else 0.0)
+                feat.loc[mask, "retail_coverage_ok"] = cov_ok
+                feat.loc[mask, "retail_days_with_posts"] = days_p
+                feat.loc[mask, "retail_coverage_score"] = cov_sc
+                feat.loc[mask, "retail_has_truncated"] = has_tr
+                feat.loc[mask, "retail_effective_weight_scale"] = eff_sc
             elif src == "telegram_research_news":
                 feat.loc[mask, "inst_tg_s_shrunk"] = float(brow["s_shrunk"]) if pd.notna(brow["s_shrunk"]) else np.nan
                 feat.loc[mask, "inst_tg_n_posts"] = int(brow["n_posts"] or 0)

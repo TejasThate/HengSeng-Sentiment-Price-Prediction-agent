@@ -1,0 +1,3995 @@
+{
+  "status": "OK",
+  "split_protocol": "chronological_60_dev_40_untouched_holdout",
+  "error_breakdown": {
+    "total_kr": 25,
+    "dev_n": 15,
+    "holdout_n": 10,
+    "dev_cutoff_utc": "2026-12-07 06:33:46+00:00",
+    "raw_error_count": 13,
+    "raw_error_by_source": {
+      "naver": 8,
+      "exa_news": 3,
+      "telegram": 2
+    },
+    "raw_false_neutral_count": 9,
+    "error_examples": [
+      {
+        "blind_id": "G024",
+        "source": "exa_news",
+        "ticker": "000660.KS",
+        "split": "dev",
+        "gold_stance": "neutral",
+        "pred_stance": "bearish",
+        "text_hash": "375e7f18d2578361d5e64777d1882bd3",
+        "evidence_rationale": "mixed: doubled daily buyback (+7.9%) vs DRAM downcycle warnings"
+      },
+      {
+        "blind_id": "G021",
+        "source": "exa_news",
+        "ticker": "035720.KS",
+        "split": "dev",
+        "gold_stance": "neutral",
+        "pred_stance": "bullish",
+        "text_hash": "3181ab009cab213e4cd71c829f923367",
+        "evidence_rationale": "not about stock"
+      },
+      {
+        "blind_id": "G025",
+        "source": "telegram",
+        "ticker": "005930.KS",
+        "split": "dev",
+        "gold_stance": "bullish",
+        "pred_stance": "neutral",
+        "text_hash": "6f00311a04354df0adf0339da8a59f28",
+        "evidence_rationale": "market-wide rally; #1 institutional/foreign net buy (+2.8%)"
+      },
+      {
+        "blind_id": "G035",
+        "source": "naver",
+        "ticker": "035720.KS",
+        "split": "dev",
+        "gold_stance": "bearish",
+        "pred_stance": "neutral",
+        "text_hash": "b4ef00a05b3243297be6d0aa9c88b3bb",
+        "evidence_rationale": "sarcasm attacking bulls & Kim Beom-su; says better for short sellers crashing stock"
+      },
+      {
+        "blind_id": "G012",
+        "source": "exa_news",
+        "ticker": "005930.KS",
+        "split": "dev",
+        "gold_stance": "neutral",
+        "pred_stance": "bullish",
+        "text_hash": "680aa9bf275a33a3fdb444ccd9d54872",
+        "evidence_rationale": "deal talks unfinalized; breakdown risk noted"
+      },
+      {
+        "blind_id": "G026",
+        "source": "naver",
+        "ticker": "035720.KS",
+        "split": "dev",
+        "gold_stance": "bullish",
+        "pred_stance": "neutral",
+        "text_hash": "cd36d74efc21a94f8f4a5325b2d8953b",
+        "evidence_rationale": "6-year decline bottom + KRW 150B share cancellation"
+      },
+      {
+        "blind_id": "G030",
+        "source": "naver",
+        "ticker": "005380.KS",
+        "split": "holdout",
+        "gold_stance": "bearish",
+        "pred_stance": "neutral",
+        "text_hash": "b227ad384f306164a21cbd0be1c88fe7",
+        "evidence_rationale": "hostile consumer boycott ('never buy Hyundai')"
+      },
+      {
+        "blind_id": "G022",
+        "source": "telegram",
+        "ticker": "035420.KS",
+        "split": "holdout",
+        "gold_stance": "neutral",
+        "pred_stance": "bullish",
+        "text_hash": "0a2c02bbef4933f7dc589712ef7722bc",
+        "evidence_rationale": "off-target: discusses Higen R&M; matched NAVER via premium.naver.com URL only"
+      },
+      {
+        "blind_id": "G053",
+        "source": "naver",
+        "ticker": "035420.KS",
+        "split": "holdout",
+        "gold_stance": "bullish",
+        "pred_stance": "neutral",
+        "text_hash": "36e1081cf539276003817ca675f628ed",
+        "evidence_rationale": "valuation defense (PBR 0.85 undervalued; foreigners accumulating despite shorting)"
+      },
+      {
+        "blind_id": "G045",
+        "source": "naver",
+        "ticker": "000660.KS",
+        "split": "holdout",
+        "gold_stance": "bearish",
+        "pred_stance": "neutral",
+        "text_hash": "5fe3a888ac96d07b6398adf6b04d84b2",
+        "evidence_rationale": "technical bearish (monthly dead cross, MACD/BB bear market start)"
+      },
+      {
+        "blind_id": "G060",
+        "source": "naver",
+        "ticker": "000660.KS",
+        "split": "holdout",
+        "gold_stance": "bearish",
+        "pred_stance": "neutral",
+        "text_hash": "f1475cb84557e55ec94b07163014a29b",
+        "evidence_rationale": "Korean slang '\uc791\uc0b4\ub098\uac9f\ub124' ('getting wrecked today') + gallows-humor song"
+      },
+      {
+        "blind_id": "G065",
+        "source": "naver",
+        "ticker": "000660.KS",
+        "split": "holdout",
+        "gold_stance": "bearish",
+        "pred_stance": "neutral",
+        "text_hash": "c8e60a1d91fcf928576f99e32888e4dd",
+        "evidence_rationale": "000660 at 1.234M KRW; bear taunts bulls predicting drop below 1M to 800k/500k"
+      },
+      {
+        "blind_id": "G051",
+        "source": "naver",
+        "ticker": "000660.KS",
+        "split": "holdout",
+        "gold_stance": "bearish",
+        "pred_stance": "neutral",
+        "text_hash": "f67a7ce8aac92c2b57d2a47ed88082a8",
+        "evidence_rationale": "pessimistic rant predicting Samsung/Hynix collapse"
+      }
+    ]
+  },
+  "candidates": {
+    "kr_finbert_raw": {
+      "chronological_dev": {
+        "rubric_version": "rubric-v2",
+        "dataset_version": "gold-75-v1",
+        "n_evaluated": 15,
+        "accuracy": 0.6,
+        "accuracy_ci95_lo": 0.3575,
+        "accuracy_ci95_hi": 0.8018,
+        "macro_f1": 0.5794,
+        "macro_f1_ci95_lo": 0.2689,
+        "macro_f1_ci95_hi": 0.8301,
+        "cohens_kappa": 0.3382,
+        "per_class": {
+          "bullish": {
+            "precision": 0.6667,
+            "recall": 0.6667,
+            "f1": 0.6667,
+            "support": 6
+          },
+          "neutral": {
+            "precision": 0.5714,
+            "recall": 0.5714,
+            "f1": 0.5714,
+            "support": 7
+          },
+          "bearish": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5,
+            "support": 2
+          }
+        },
+        "confusion_matrix": {
+          "bullish": {
+            "bullish": 4,
+            "neutral": 2,
+            "bearish": 0
+          },
+          "neutral": {
+            "bullish": 2,
+            "neutral": 4,
+            "bearish": 1
+          },
+          "bearish": {
+            "bullish": 0,
+            "neutral": 1,
+            "bearish": 1
+          }
+        },
+        "coverage_rate": 1.0,
+        "n_abstained": 0,
+        "selective_accuracy": 0.6,
+        "selective_macro_f1": 0.5794,
+        "calibration": {
+          "n_prob_rows": 15,
+          "brier_score": 0.7709,
+          "ece_10bin": 0.3854
+        },
+        "join_audit": {
+          "n_gold_total": 15,
+          "n_unlabeled": 0,
+          "n_wrong_entity": 0,
+          "n_uncertain": 0,
+          "n_eligible": 15,
+          "n_matched": 15,
+          "n_unmatched": 0,
+          "unmatched_keys": [],
+          "gold_class_counts": {
+            "neutral": 7,
+            "bullish": 6,
+            "bearish": 2
+          }
+        },
+        "evaluated_post_ids": [
+          "0a4cfdac5209dd3d1fff141274a95d2d409ecdd4",
+          "1d84c87deb3cef18209f017f1d60f2456ebd0432",
+          "5457013eca777fe0f1453816ac75fb2b3c55bea0",
+          "5ea3aedd4e7e91ec46f49514aaae3df2f035c1a2",
+          "7175a5b06889854f5db66a8a99db337cf1f28106",
+          "7fb93122e6786d3ad7b1f3c1907c74853b608591",
+          "8ea446a356eba3678ae253bd72b5458c2f9496fa",
+          "98ded55a795c88606191875262c7a4534843407f",
+          "9ee812f42692c159ffb62f19885682b809838a98",
+          "afeb752259fe8004d2c39d04b9fe10a0a329307b",
+          "b4ec1aa4416bc9b923027da00f1e78580c2eb41f",
+          "ba12b6a2855b3364a67961ad6825565732226e7b",
+          "bddc45643a35825a1e889d2a9cfb670b38b4bd59",
+          "bfe95e2835899de50b788f998adbc4f0a2079f84",
+          "d4064b07a501317ea84014621f3bc1d6076b33a0"
+        ],
+        "by_language": {
+          "kr": {
+            "n": 15,
+            "accuracy": 0.6,
+            "accuracy_ci95_lo": 0.3575,
+            "accuracy_ci95_hi": 0.8018,
+            "macro_f1": 0.5794,
+            "macro_f1_ci95_lo": 0.2689,
+            "macro_f1_ci95_hi": 0.8301,
+            "cohens_kappa": 0.3382,
+            "per_class": {
+              "bullish": {
+                "precision": 0.6667,
+                "recall": 0.6667,
+                "f1": 0.6667,
+                "support": 6
+              },
+              "neutral": {
+                "precision": 0.5714,
+                "recall": 0.5714,
+                "f1": 0.5714,
+                "support": 7
+              },
+              "bearish": {
+                "precision": 0.5,
+                "recall": 0.5,
+                "f1": 0.5,
+                "support": 2
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 4,
+                "neutral": 2,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 2,
+                "neutral": 4,
+                "bearish": 1
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 1
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.6,
+            "selective_macro_f1": 0.5794,
+            "calibration": {
+              "n_prob_rows": 15,
+              "brier_score": 0.7709,
+              "ece_10bin": 0.3854
+            }
+          }
+        },
+        "by_source": {
+          "exa_news": {
+            "n": 6,
+            "accuracy": 0.5,
+            "accuracy_ci95_lo": 0.1876,
+            "accuracy_ci95_hi": 0.8124,
+            "macro_f1": 0.5222,
+            "macro_f1_ci95_lo": 0.0952,
+            "macro_f1_ci95_hi": 0.8413,
+            "cohens_kappa": 0.3333,
+            "per_class": {
+              "bullish": {
+                "precision": 0.3333,
+                "recall": 1.0,
+                "f1": 0.5,
+                "support": 1
+              },
+              "neutral": {
+                "precision": 1.0,
+                "recall": 0.25,
+                "f1": 0.4,
+                "support": 4
+              },
+              "bearish": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6667,
+                "support": 1
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 1,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 2,
+                "neutral": 1,
+                "bearish": 1
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 1
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.5,
+            "selective_macro_f1": 0.5222,
+            "calibration": {
+              "n_prob_rows": 6,
+              "brier_score": 0.9065,
+              "ece_10bin": 0.4214
+            }
+          },
+          "naver": {
+            "n": 5,
+            "accuracy": 0.6,
+            "accuracy_ci95_lo": 0.2307,
+            "accuracy_ci95_hi": 0.8824,
+            "macro_f1": 0.4333,
+            "macro_f1_ci95_lo": 0.1111,
+            "macro_f1_ci95_hi": 0.6667,
+            "cohens_kappa": 0.375,
+            "per_class": {
+              "bullish": {
+                "precision": 1.0,
+                "recall": 0.6667,
+                "f1": 0.8,
+                "support": 3
+              },
+              "neutral": {
+                "precision": 0.3333,
+                "recall": 1.0,
+                "f1": 0.5,
+                "support": 1
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 2,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.6,
+            "selective_macro_f1": 0.4333,
+            "calibration": {
+              "n_prob_rows": 5,
+              "brier_score": 0.8244,
+              "ece_10bin": 0.463
+            }
+          },
+          "telegram": {
+            "n": 4,
+            "accuracy": 0.75,
+            "accuracy_ci95_lo": 0.3006,
+            "accuracy_ci95_hi": 0.9544,
+            "macro_f1": 0.4889,
+            "macro_f1_ci95_lo": 0.1333,
+            "macro_f1_ci95_hi": 0.6667,
+            "cohens_kappa": 0.5,
+            "per_class": {
+              "bullish": {
+                "precision": 1.0,
+                "recall": 0.5,
+                "f1": 0.6667,
+                "support": 2
+              },
+              "neutral": {
+                "precision": 0.6667,
+                "recall": 1.0,
+                "f1": 0.8,
+                "support": 2
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 1,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 0,
+                "neutral": 2,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.75,
+            "selective_macro_f1": 0.4889,
+            "calibration": {
+              "n_prob_rows": 4,
+              "brier_score": 0.5006,
+              "ece_10bin": 0.2342
+            }
+          }
+        }
+      },
+      "chronological_holdout": {
+        "rubric_version": "rubric-v2",
+        "dataset_version": "gold-75-v1",
+        "n_evaluated": 10,
+        "accuracy": 0.3,
+        "accuracy_ci95_lo": 0.1078,
+        "accuracy_ci95_hi": 0.6032,
+        "macro_f1": 0.2879,
+        "macro_f1_ci95_lo": 0.0,
+        "macro_f1_ci95_hi": 0.5,
+        "cohens_kappa": 0.0278,
+        "per_class": {
+          "bullish": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5,
+            "support": 2
+          },
+          "neutral": {
+            "precision": 0.25,
+            "recall": 0.6667,
+            "f1": 0.3636,
+            "support": 3
+          },
+          "bearish": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 5
+          }
+        },
+        "confusion_matrix": {
+          "bullish": {
+            "bullish": 1,
+            "neutral": 1,
+            "bearish": 0
+          },
+          "neutral": {
+            "bullish": 1,
+            "neutral": 2,
+            "bearish": 0
+          },
+          "bearish": {
+            "bullish": 0,
+            "neutral": 5,
+            "bearish": 0
+          }
+        },
+        "coverage_rate": 1.0,
+        "n_abstained": 0,
+        "selective_accuracy": 0.3,
+        "selective_macro_f1": 0.2879,
+        "calibration": {
+          "n_prob_rows": 10,
+          "brier_score": 1.2849,
+          "ece_10bin": 0.6255
+        },
+        "join_audit": {
+          "n_gold_total": 10,
+          "n_unlabeled": 0,
+          "n_wrong_entity": 0,
+          "n_uncertain": 0,
+          "n_eligible": 10,
+          "n_matched": 10,
+          "n_unmatched": 0,
+          "unmatched_keys": [],
+          "gold_class_counts": {
+            "bearish": 5,
+            "neutral": 3,
+            "bullish": 2
+          }
+        },
+        "evaluated_post_ids": [
+          "021c318100f7f24f70b896c797fd0ee7642f7719",
+          "0ddd7792358e30fa10f632cee08fe102f9df8f9f",
+          "109090bf9092696357e69d610eda6c8c04db51df",
+          "2178215f6384c39098f1c396659350e585036fa3",
+          "34b54251f8f0d37c8b38372e2f8a4fa74b68456d",
+          "4c05103ab9b11c1bf0457e948d42c1f9c137bca6",
+          "84f4fedebc3d70b60219ecc4da8bdb72611c9d78",
+          "ac0cab2952b05a5dd93421f3e7248298fffb6137",
+          "db319b35b684e39c91290708d3f2aa27782e85d1",
+          "ec4b047ae4a69252d31916d9f8298881e86dd803"
+        ],
+        "by_language": {
+          "kr": {
+            "n": 10,
+            "accuracy": 0.3,
+            "accuracy_ci95_lo": 0.1078,
+            "accuracy_ci95_hi": 0.6032,
+            "macro_f1": 0.2879,
+            "macro_f1_ci95_lo": 0.0,
+            "macro_f1_ci95_hi": 0.5,
+            "cohens_kappa": 0.0278,
+            "per_class": {
+              "bullish": {
+                "precision": 0.5,
+                "recall": 0.5,
+                "f1": 0.5,
+                "support": 2
+              },
+              "neutral": {
+                "precision": 0.25,
+                "recall": 0.6667,
+                "f1": 0.3636,
+                "support": 3
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 5
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 1,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 1,
+                "neutral": 2,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 5,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.3,
+            "selective_macro_f1": 0.2879,
+            "calibration": {
+              "n_prob_rows": 10,
+              "brier_score": 1.2849,
+              "ece_10bin": 0.6255
+            }
+          }
+        },
+        "by_source": {
+          "exa_news": {
+            "n": 2,
+            "accuracy": 1.0,
+            "accuracy_ci95_lo": 0.3424,
+            "accuracy_ci95_hi": 1.0,
+            "macro_f1": 0.6667,
+            "macro_f1_ci95_lo": 0.6667,
+            "macro_f1_ci95_hi": 0.6667,
+            "cohens_kappa": 1.0,
+            "per_class": {
+              "bullish": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 1
+              },
+              "neutral": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 1
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 1,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 1.0,
+            "selective_macro_f1": 0.6667,
+            "calibration": {
+              "n_prob_rows": 2,
+              "brier_score": 0.068,
+              "ece_10bin": 0.1471
+            }
+          },
+          "naver": {
+            "n": 7,
+            "accuracy": 0.1429,
+            "accuracy_ci95_lo": 0.0257,
+            "accuracy_ci95_hi": 0.5131,
+            "macro_f1": 0.0833,
+            "macro_f1_ci95_lo": 0.0,
+            "macro_f1_ci95_hi": 0.2,
+            "cohens_kappa": 0.0,
+            "per_class": {
+              "bullish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "neutral": {
+                "precision": 0.1429,
+                "recall": 1.0,
+                "f1": 0.25,
+                "support": 1
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 5
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 5,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.1429,
+            "selective_macro_f1": 0.0833,
+            "calibration": {
+              "n_prob_rows": 7,
+              "brier_score": 1.6224,
+              "ece_10bin": 0.83
+            }
+          },
+          "telegram": {
+            "n": 1,
+            "accuracy": 0.0,
+            "accuracy_ci95_lo": 0.0,
+            "accuracy_ci95_hi": 0.7935,
+            "macro_f1": 0.0,
+            "macro_f1_ci95_lo": 0.0,
+            "macro_f1_ci95_hi": 0.0,
+            "cohens_kappa": 0.0,
+            "per_class": {
+              "bullish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "neutral": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 1,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.0,
+            "selective_macro_f1": 0.0,
+            "calibration": {
+              "n_prob_rows": 1,
+              "brier_score": 1.3559,
+              "ece_10bin": 0.7392
+            }
+          }
+        }
+      },
+      "full_kr": {
+        "rubric_version": "rubric-v2",
+        "dataset_version": "gold-75-v1",
+        "n_evaluated": 25,
+        "accuracy": 0.48,
+        "accuracy_ci95_lo": 0.3003,
+        "accuracy_ci95_hi": 0.665,
+        "macro_f1": 0.4424,
+        "macro_f1_ci95_lo": 0.2564,
+        "macro_f1_ci95_hi": 0.6289,
+        "cohens_kappa": 0.1814,
+        "per_class": {
+          "bullish": {
+            "precision": 0.625,
+            "recall": 0.625,
+            "f1": 0.625,
+            "support": 8
+          },
+          "neutral": {
+            "precision": 0.4,
+            "recall": 0.6,
+            "f1": 0.48,
+            "support": 10
+          },
+          "bearish": {
+            "precision": 0.5,
+            "recall": 0.1429,
+            "f1": 0.2222,
+            "support": 7
+          }
+        },
+        "confusion_matrix": {
+          "bullish": {
+            "bullish": 5,
+            "neutral": 3,
+            "bearish": 0
+          },
+          "neutral": {
+            "bullish": 3,
+            "neutral": 6,
+            "bearish": 1
+          },
+          "bearish": {
+            "bullish": 0,
+            "neutral": 6,
+            "bearish": 1
+          }
+        },
+        "coverage_rate": 1.0,
+        "n_abstained": 0,
+        "selective_accuracy": 0.48,
+        "selective_macro_f1": 0.4424,
+        "calibration": {
+          "n_prob_rows": 25,
+          "brier_score": 0.9765,
+          "ece_10bin": 0.4814
+        },
+        "join_audit": {
+          "n_gold_total": 25,
+          "n_unlabeled": 0,
+          "n_wrong_entity": 0,
+          "n_uncertain": 0,
+          "n_eligible": 25,
+          "n_matched": 25,
+          "n_unmatched": 0,
+          "unmatched_keys": [],
+          "gold_class_counts": {
+            "neutral": 10,
+            "bullish": 8,
+            "bearish": 7
+          }
+        },
+        "evaluated_post_ids": [
+          "021c318100f7f24f70b896c797fd0ee7642f7719",
+          "0a4cfdac5209dd3d1fff141274a95d2d409ecdd4",
+          "0ddd7792358e30fa10f632cee08fe102f9df8f9f",
+          "109090bf9092696357e69d610eda6c8c04db51df",
+          "1d84c87deb3cef18209f017f1d60f2456ebd0432",
+          "2178215f6384c39098f1c396659350e585036fa3",
+          "34b54251f8f0d37c8b38372e2f8a4fa74b68456d",
+          "4c05103ab9b11c1bf0457e948d42c1f9c137bca6",
+          "5457013eca777fe0f1453816ac75fb2b3c55bea0",
+          "5ea3aedd4e7e91ec46f49514aaae3df2f035c1a2",
+          "7175a5b06889854f5db66a8a99db337cf1f28106",
+          "7fb93122e6786d3ad7b1f3c1907c74853b608591",
+          "84f4fedebc3d70b60219ecc4da8bdb72611c9d78",
+          "8ea446a356eba3678ae253bd72b5458c2f9496fa",
+          "98ded55a795c88606191875262c7a4534843407f",
+          "9ee812f42692c159ffb62f19885682b809838a98",
+          "ac0cab2952b05a5dd93421f3e7248298fffb6137",
+          "afeb752259fe8004d2c39d04b9fe10a0a329307b",
+          "b4ec1aa4416bc9b923027da00f1e78580c2eb41f",
+          "ba12b6a2855b3364a67961ad6825565732226e7b",
+          "bddc45643a35825a1e889d2a9cfb670b38b4bd59",
+          "bfe95e2835899de50b788f998adbc4f0a2079f84",
+          "d4064b07a501317ea84014621f3bc1d6076b33a0",
+          "db319b35b684e39c91290708d3f2aa27782e85d1",
+          "ec4b047ae4a69252d31916d9f8298881e86dd803"
+        ],
+        "by_language": {
+          "kr": {
+            "n": 25,
+            "accuracy": 0.48,
+            "accuracy_ci95_lo": 0.3003,
+            "accuracy_ci95_hi": 0.665,
+            "macro_f1": 0.4424,
+            "macro_f1_ci95_lo": 0.2564,
+            "macro_f1_ci95_hi": 0.6289,
+            "cohens_kappa": 0.1814,
+            "per_class": {
+              "bullish": {
+                "precision": 0.625,
+                "recall": 0.625,
+                "f1": 0.625,
+                "support": 8
+              },
+              "neutral": {
+                "precision": 0.4,
+                "recall": 0.6,
+                "f1": 0.48,
+                "support": 10
+              },
+              "bearish": {
+                "precision": 0.5,
+                "recall": 0.1429,
+                "f1": 0.2222,
+                "support": 7
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 5,
+                "neutral": 3,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 3,
+                "neutral": 6,
+                "bearish": 1
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 6,
+                "bearish": 1
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.48,
+            "selective_macro_f1": 0.4424,
+            "calibration": {
+              "n_prob_rows": 25,
+              "brier_score": 0.9765,
+              "ece_10bin": 0.4814
+            }
+          }
+        },
+        "by_source": {
+          "exa_news": {
+            "n": 8,
+            "accuracy": 0.625,
+            "accuracy_ci95_lo": 0.3057,
+            "accuracy_ci95_hi": 0.8632,
+            "macro_f1": 0.6349,
+            "macro_f1_ci95_lo": 0.2222,
+            "macro_f1_ci95_hi": 0.9048,
+            "cohens_kappa": 0.4545,
+            "per_class": {
+              "bullish": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6667,
+                "support": 2
+              },
+              "neutral": {
+                "precision": 1.0,
+                "recall": 0.4,
+                "f1": 0.5714,
+                "support": 5
+              },
+              "bearish": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6667,
+                "support": 1
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 2,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 2,
+                "neutral": 2,
+                "bearish": 1
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 1
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.625,
+            "selective_macro_f1": 0.6349,
+            "calibration": {
+              "n_prob_rows": 8,
+              "brier_score": 0.6968,
+              "ece_10bin": 0.3454
+            }
+          },
+          "naver": {
+            "n": 12,
+            "accuracy": 0.3333,
+            "accuracy_ci95_lo": 0.1381,
+            "accuracy_ci95_hi": 0.6094,
+            "macro_f1": 0.3333,
+            "macro_f1_ci95_lo": 0.0513,
+            "macro_f1_ci95_hi": 0.5152,
+            "cohens_kappa": 0.1724,
+            "per_class": {
+              "bullish": {
+                "precision": 1.0,
+                "recall": 0.5,
+                "f1": 0.6667,
+                "support": 4
+              },
+              "neutral": {
+                "precision": 0.2,
+                "recall": 1.0,
+                "f1": 0.3333,
+                "support": 2
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 6
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 2,
+                "neutral": 2,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 0,
+                "neutral": 2,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 6,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.3333,
+            "selective_macro_f1": 0.3333,
+            "calibration": {
+              "n_prob_rows": 12,
+              "brier_score": 1.2899,
+              "ece_10bin": 0.6771
+            }
+          },
+          "telegram": {
+            "n": 5,
+            "accuracy": 0.6,
+            "accuracy_ci95_lo": 0.2307,
+            "accuracy_ci95_hi": 0.8824,
+            "macro_f1": 0.3889,
+            "macro_f1_ci95_lo": 0.1111,
+            "macro_f1_ci95_hi": 0.6667,
+            "cohens_kappa": 0.1667,
+            "per_class": {
+              "bullish": {
+                "precision": 0.5,
+                "recall": 0.5,
+                "f1": 0.5,
+                "support": 2
+              },
+              "neutral": {
+                "precision": 0.6667,
+                "recall": 0.6667,
+                "f1": 0.6667,
+                "support": 3
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 1,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 1,
+                "neutral": 2,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.6,
+            "selective_macro_f1": 0.3889,
+            "calibration": {
+              "n_prob_rows": 5,
+              "brier_score": 0.6716,
+              "ece_10bin": 0.3352
+            }
+          }
+        }
+      }
+    },
+    "kr_finbert_calibrated_abstain": {
+      "chronological_dev": {
+        "rubric_version": "rubric-v2",
+        "dataset_version": "gold-75-v1",
+        "n_evaluated": 15,
+        "accuracy": 0.6,
+        "accuracy_ci95_lo": 0.3575,
+        "accuracy_ci95_hi": 0.8018,
+        "macro_f1": 0.5794,
+        "macro_f1_ci95_lo": 0.2689,
+        "macro_f1_ci95_hi": 0.8301,
+        "cohens_kappa": 0.3382,
+        "per_class": {
+          "bullish": {
+            "precision": 0.6667,
+            "recall": 0.6667,
+            "f1": 0.6667,
+            "support": 6
+          },
+          "neutral": {
+            "precision": 0.5714,
+            "recall": 0.5714,
+            "f1": 0.5714,
+            "support": 7
+          },
+          "bearish": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5,
+            "support": 2
+          }
+        },
+        "confusion_matrix": {
+          "bullish": {
+            "bullish": 4,
+            "neutral": 2,
+            "bearish": 0
+          },
+          "neutral": {
+            "bullish": 2,
+            "neutral": 4,
+            "bearish": 1
+          },
+          "bearish": {
+            "bullish": 0,
+            "neutral": 1,
+            "bearish": 1
+          }
+        },
+        "coverage_rate": 0.8,
+        "n_abstained": 3,
+        "selective_accuracy": 0.5833,
+        "selective_macro_f1": 0.594,
+        "calibration": {
+          "n_prob_rows": 15,
+          "brier_score": 0.7709,
+          "ece_10bin": 0.3854
+        },
+        "join_audit": {
+          "n_gold_total": 15,
+          "n_unlabeled": 0,
+          "n_wrong_entity": 0,
+          "n_uncertain": 0,
+          "n_eligible": 15,
+          "n_matched": 15,
+          "n_unmatched": 0,
+          "unmatched_keys": [],
+          "gold_class_counts": {
+            "neutral": 7,
+            "bullish": 6,
+            "bearish": 2
+          }
+        },
+        "evaluated_post_ids": [
+          "0a4cfdac5209dd3d1fff141274a95d2d409ecdd4",
+          "1d84c87deb3cef18209f017f1d60f2456ebd0432",
+          "5457013eca777fe0f1453816ac75fb2b3c55bea0",
+          "5ea3aedd4e7e91ec46f49514aaae3df2f035c1a2",
+          "7175a5b06889854f5db66a8a99db337cf1f28106",
+          "7fb93122e6786d3ad7b1f3c1907c74853b608591",
+          "8ea446a356eba3678ae253bd72b5458c2f9496fa",
+          "98ded55a795c88606191875262c7a4534843407f",
+          "9ee812f42692c159ffb62f19885682b809838a98",
+          "afeb752259fe8004d2c39d04b9fe10a0a329307b",
+          "b4ec1aa4416bc9b923027da00f1e78580c2eb41f",
+          "ba12b6a2855b3364a67961ad6825565732226e7b",
+          "bddc45643a35825a1e889d2a9cfb670b38b4bd59",
+          "bfe95e2835899de50b788f998adbc4f0a2079f84",
+          "d4064b07a501317ea84014621f3bc1d6076b33a0"
+        ],
+        "by_language": {
+          "kr": {
+            "n": 15,
+            "accuracy": 0.6,
+            "accuracy_ci95_lo": 0.3575,
+            "accuracy_ci95_hi": 0.8018,
+            "macro_f1": 0.5794,
+            "macro_f1_ci95_lo": 0.2689,
+            "macro_f1_ci95_hi": 0.8301,
+            "cohens_kappa": 0.3382,
+            "per_class": {
+              "bullish": {
+                "precision": 0.6667,
+                "recall": 0.6667,
+                "f1": 0.6667,
+                "support": 6
+              },
+              "neutral": {
+                "precision": 0.5714,
+                "recall": 0.5714,
+                "f1": 0.5714,
+                "support": 7
+              },
+              "bearish": {
+                "precision": 0.5,
+                "recall": 0.5,
+                "f1": 0.5,
+                "support": 2
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 4,
+                "neutral": 2,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 2,
+                "neutral": 4,
+                "bearish": 1
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 1
+              }
+            },
+            "coverage_rate": 0.8,
+            "n_abstained": 3,
+            "selective_accuracy": 0.5833,
+            "selective_macro_f1": 0.594,
+            "calibration": {
+              "n_prob_rows": 15,
+              "brier_score": 0.7709,
+              "ece_10bin": 0.3854
+            }
+          }
+        },
+        "by_source": {
+          "exa_news": {
+            "n": 6,
+            "accuracy": 0.5,
+            "accuracy_ci95_lo": 0.1876,
+            "accuracy_ci95_hi": 0.8124,
+            "macro_f1": 0.5222,
+            "macro_f1_ci95_lo": 0.0952,
+            "macro_f1_ci95_hi": 0.8413,
+            "cohens_kappa": 0.3333,
+            "per_class": {
+              "bullish": {
+                "precision": 0.3333,
+                "recall": 1.0,
+                "f1": 0.5,
+                "support": 1
+              },
+              "neutral": {
+                "precision": 1.0,
+                "recall": 0.25,
+                "f1": 0.4,
+                "support": 4
+              },
+              "bearish": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6667,
+                "support": 1
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 1,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 2,
+                "neutral": 1,
+                "bearish": 1
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 1
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.5,
+            "selective_macro_f1": 0.5222,
+            "calibration": {
+              "n_prob_rows": 6,
+              "brier_score": 0.9065,
+              "ece_10bin": 0.4214
+            }
+          },
+          "naver": {
+            "n": 5,
+            "accuracy": 0.6,
+            "accuracy_ci95_lo": 0.2307,
+            "accuracy_ci95_hi": 0.8824,
+            "macro_f1": 0.4333,
+            "macro_f1_ci95_lo": 0.1111,
+            "macro_f1_ci95_hi": 0.6667,
+            "cohens_kappa": 0.375,
+            "per_class": {
+              "bullish": {
+                "precision": 1.0,
+                "recall": 0.6667,
+                "f1": 0.8,
+                "support": 3
+              },
+              "neutral": {
+                "precision": 0.3333,
+                "recall": 1.0,
+                "f1": 0.5,
+                "support": 1
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 2,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 0.4,
+            "n_abstained": 3,
+            "selective_accuracy": 0.5,
+            "selective_macro_f1": 0.2222,
+            "calibration": {
+              "n_prob_rows": 5,
+              "brier_score": 0.8244,
+              "ece_10bin": 0.463
+            }
+          },
+          "telegram": {
+            "n": 4,
+            "accuracy": 0.75,
+            "accuracy_ci95_lo": 0.3006,
+            "accuracy_ci95_hi": 0.9544,
+            "macro_f1": 0.4889,
+            "macro_f1_ci95_lo": 0.1333,
+            "macro_f1_ci95_hi": 0.6667,
+            "cohens_kappa": 0.5,
+            "per_class": {
+              "bullish": {
+                "precision": 1.0,
+                "recall": 0.5,
+                "f1": 0.6667,
+                "support": 2
+              },
+              "neutral": {
+                "precision": 0.6667,
+                "recall": 1.0,
+                "f1": 0.8,
+                "support": 2
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 1,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 0,
+                "neutral": 2,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.75,
+            "selective_macro_f1": 0.4889,
+            "calibration": {
+              "n_prob_rows": 4,
+              "brier_score": 0.5006,
+              "ece_10bin": 0.2342
+            }
+          }
+        }
+      },
+      "chronological_holdout": {
+        "rubric_version": "rubric-v2",
+        "dataset_version": "gold-75-v1",
+        "n_evaluated": 10,
+        "accuracy": 0.3,
+        "accuracy_ci95_lo": 0.1078,
+        "accuracy_ci95_hi": 0.6032,
+        "macro_f1": 0.2879,
+        "macro_f1_ci95_lo": 0.0,
+        "macro_f1_ci95_hi": 0.5,
+        "cohens_kappa": 0.0278,
+        "per_class": {
+          "bullish": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5,
+            "support": 2
+          },
+          "neutral": {
+            "precision": 0.25,
+            "recall": 0.6667,
+            "f1": 0.3636,
+            "support": 3
+          },
+          "bearish": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 5
+          }
+        },
+        "confusion_matrix": {
+          "bullish": {
+            "bullish": 1,
+            "neutral": 1,
+            "bearish": 0
+          },
+          "neutral": {
+            "bullish": 1,
+            "neutral": 2,
+            "bearish": 0
+          },
+          "bearish": {
+            "bullish": 0,
+            "neutral": 5,
+            "bearish": 0
+          }
+        },
+        "coverage_rate": 1.0,
+        "n_abstained": 0,
+        "selective_accuracy": 0.3,
+        "selective_macro_f1": 0.2879,
+        "calibration": {
+          "n_prob_rows": 10,
+          "brier_score": 1.2849,
+          "ece_10bin": 0.6255
+        },
+        "join_audit": {
+          "n_gold_total": 10,
+          "n_unlabeled": 0,
+          "n_wrong_entity": 0,
+          "n_uncertain": 0,
+          "n_eligible": 10,
+          "n_matched": 10,
+          "n_unmatched": 0,
+          "unmatched_keys": [],
+          "gold_class_counts": {
+            "bearish": 5,
+            "neutral": 3,
+            "bullish": 2
+          }
+        },
+        "evaluated_post_ids": [
+          "021c318100f7f24f70b896c797fd0ee7642f7719",
+          "0ddd7792358e30fa10f632cee08fe102f9df8f9f",
+          "109090bf9092696357e69d610eda6c8c04db51df",
+          "2178215f6384c39098f1c396659350e585036fa3",
+          "34b54251f8f0d37c8b38372e2f8a4fa74b68456d",
+          "4c05103ab9b11c1bf0457e948d42c1f9c137bca6",
+          "84f4fedebc3d70b60219ecc4da8bdb72611c9d78",
+          "ac0cab2952b05a5dd93421f3e7248298fffb6137",
+          "db319b35b684e39c91290708d3f2aa27782e85d1",
+          "ec4b047ae4a69252d31916d9f8298881e86dd803"
+        ],
+        "by_language": {
+          "kr": {
+            "n": 10,
+            "accuracy": 0.3,
+            "accuracy_ci95_lo": 0.1078,
+            "accuracy_ci95_hi": 0.6032,
+            "macro_f1": 0.2879,
+            "macro_f1_ci95_lo": 0.0,
+            "macro_f1_ci95_hi": 0.5,
+            "cohens_kappa": 0.0278,
+            "per_class": {
+              "bullish": {
+                "precision": 0.5,
+                "recall": 0.5,
+                "f1": 0.5,
+                "support": 2
+              },
+              "neutral": {
+                "precision": 0.25,
+                "recall": 0.6667,
+                "f1": 0.3636,
+                "support": 3
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 5
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 1,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 1,
+                "neutral": 2,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 5,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.3,
+            "selective_macro_f1": 0.2879,
+            "calibration": {
+              "n_prob_rows": 10,
+              "brier_score": 1.2849,
+              "ece_10bin": 0.6255
+            }
+          }
+        },
+        "by_source": {
+          "exa_news": {
+            "n": 2,
+            "accuracy": 1.0,
+            "accuracy_ci95_lo": 0.3424,
+            "accuracy_ci95_hi": 1.0,
+            "macro_f1": 0.6667,
+            "macro_f1_ci95_lo": 0.6667,
+            "macro_f1_ci95_hi": 0.6667,
+            "cohens_kappa": 1.0,
+            "per_class": {
+              "bullish": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 1
+              },
+              "neutral": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 1
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 1,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 1.0,
+            "selective_macro_f1": 0.6667,
+            "calibration": {
+              "n_prob_rows": 2,
+              "brier_score": 0.068,
+              "ece_10bin": 0.1471
+            }
+          },
+          "naver": {
+            "n": 7,
+            "accuracy": 0.1429,
+            "accuracy_ci95_lo": 0.0257,
+            "accuracy_ci95_hi": 0.5131,
+            "macro_f1": 0.0833,
+            "macro_f1_ci95_lo": 0.0,
+            "macro_f1_ci95_hi": 0.2,
+            "cohens_kappa": 0.0,
+            "per_class": {
+              "bullish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "neutral": {
+                "precision": 0.1429,
+                "recall": 1.0,
+                "f1": 0.25,
+                "support": 1
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 5
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 5,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.1429,
+            "selective_macro_f1": 0.0833,
+            "calibration": {
+              "n_prob_rows": 7,
+              "brier_score": 1.6224,
+              "ece_10bin": 0.83
+            }
+          },
+          "telegram": {
+            "n": 1,
+            "accuracy": 0.0,
+            "accuracy_ci95_lo": 0.0,
+            "accuracy_ci95_hi": 0.7935,
+            "macro_f1": 0.0,
+            "macro_f1_ci95_lo": 0.0,
+            "macro_f1_ci95_hi": 0.0,
+            "cohens_kappa": 0.0,
+            "per_class": {
+              "bullish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "neutral": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 1,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.0,
+            "selective_macro_f1": 0.0,
+            "calibration": {
+              "n_prob_rows": 1,
+              "brier_score": 1.3559,
+              "ece_10bin": 0.7392
+            }
+          }
+        }
+      },
+      "full_kr": {
+        "rubric_version": "rubric-v2",
+        "dataset_version": "gold-75-v1",
+        "n_evaluated": 25,
+        "accuracy": 0.48,
+        "accuracy_ci95_lo": 0.3003,
+        "accuracy_ci95_hi": 0.665,
+        "macro_f1": 0.4424,
+        "macro_f1_ci95_lo": 0.2564,
+        "macro_f1_ci95_hi": 0.6289,
+        "cohens_kappa": 0.1814,
+        "per_class": {
+          "bullish": {
+            "precision": 0.625,
+            "recall": 0.625,
+            "f1": 0.625,
+            "support": 8
+          },
+          "neutral": {
+            "precision": 0.4,
+            "recall": 0.6,
+            "f1": 0.48,
+            "support": 10
+          },
+          "bearish": {
+            "precision": 0.5,
+            "recall": 0.1429,
+            "f1": 0.2222,
+            "support": 7
+          }
+        },
+        "confusion_matrix": {
+          "bullish": {
+            "bullish": 5,
+            "neutral": 3,
+            "bearish": 0
+          },
+          "neutral": {
+            "bullish": 3,
+            "neutral": 6,
+            "bearish": 1
+          },
+          "bearish": {
+            "bullish": 0,
+            "neutral": 6,
+            "bearish": 1
+          }
+        },
+        "coverage_rate": 0.88,
+        "n_abstained": 3,
+        "selective_accuracy": 0.4545,
+        "selective_macro_f1": 0.4167,
+        "calibration": {
+          "n_prob_rows": 25,
+          "brier_score": 0.9765,
+          "ece_10bin": 0.4814
+        },
+        "join_audit": {
+          "n_gold_total": 25,
+          "n_unlabeled": 0,
+          "n_wrong_entity": 0,
+          "n_uncertain": 0,
+          "n_eligible": 25,
+          "n_matched": 25,
+          "n_unmatched": 0,
+          "unmatched_keys": [],
+          "gold_class_counts": {
+            "neutral": 10,
+            "bullish": 8,
+            "bearish": 7
+          }
+        },
+        "evaluated_post_ids": [
+          "021c318100f7f24f70b896c797fd0ee7642f7719",
+          "0a4cfdac5209dd3d1fff141274a95d2d409ecdd4",
+          "0ddd7792358e30fa10f632cee08fe102f9df8f9f",
+          "109090bf9092696357e69d610eda6c8c04db51df",
+          "1d84c87deb3cef18209f017f1d60f2456ebd0432",
+          "2178215f6384c39098f1c396659350e585036fa3",
+          "34b54251f8f0d37c8b38372e2f8a4fa74b68456d",
+          "4c05103ab9b11c1bf0457e948d42c1f9c137bca6",
+          "5457013eca777fe0f1453816ac75fb2b3c55bea0",
+          "5ea3aedd4e7e91ec46f49514aaae3df2f035c1a2",
+          "7175a5b06889854f5db66a8a99db337cf1f28106",
+          "7fb93122e6786d3ad7b1f3c1907c74853b608591",
+          "84f4fedebc3d70b60219ecc4da8bdb72611c9d78",
+          "8ea446a356eba3678ae253bd72b5458c2f9496fa",
+          "98ded55a795c88606191875262c7a4534843407f",
+          "9ee812f42692c159ffb62f19885682b809838a98",
+          "ac0cab2952b05a5dd93421f3e7248298fffb6137",
+          "afeb752259fe8004d2c39d04b9fe10a0a329307b",
+          "b4ec1aa4416bc9b923027da00f1e78580c2eb41f",
+          "ba12b6a2855b3364a67961ad6825565732226e7b",
+          "bddc45643a35825a1e889d2a9cfb670b38b4bd59",
+          "bfe95e2835899de50b788f998adbc4f0a2079f84",
+          "d4064b07a501317ea84014621f3bc1d6076b33a0",
+          "db319b35b684e39c91290708d3f2aa27782e85d1",
+          "ec4b047ae4a69252d31916d9f8298881e86dd803"
+        ],
+        "by_language": {
+          "kr": {
+            "n": 25,
+            "accuracy": 0.48,
+            "accuracy_ci95_lo": 0.3003,
+            "accuracy_ci95_hi": 0.665,
+            "macro_f1": 0.4424,
+            "macro_f1_ci95_lo": 0.2564,
+            "macro_f1_ci95_hi": 0.6289,
+            "cohens_kappa": 0.1814,
+            "per_class": {
+              "bullish": {
+                "precision": 0.625,
+                "recall": 0.625,
+                "f1": 0.625,
+                "support": 8
+              },
+              "neutral": {
+                "precision": 0.4,
+                "recall": 0.6,
+                "f1": 0.48,
+                "support": 10
+              },
+              "bearish": {
+                "precision": 0.5,
+                "recall": 0.1429,
+                "f1": 0.2222,
+                "support": 7
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 5,
+                "neutral": 3,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 3,
+                "neutral": 6,
+                "bearish": 1
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 6,
+                "bearish": 1
+              }
+            },
+            "coverage_rate": 0.88,
+            "n_abstained": 3,
+            "selective_accuracy": 0.4545,
+            "selective_macro_f1": 0.4167,
+            "calibration": {
+              "n_prob_rows": 25,
+              "brier_score": 0.9765,
+              "ece_10bin": 0.4814
+            }
+          }
+        },
+        "by_source": {
+          "exa_news": {
+            "n": 8,
+            "accuracy": 0.625,
+            "accuracy_ci95_lo": 0.3057,
+            "accuracy_ci95_hi": 0.8632,
+            "macro_f1": 0.6349,
+            "macro_f1_ci95_lo": 0.2222,
+            "macro_f1_ci95_hi": 0.9048,
+            "cohens_kappa": 0.4545,
+            "per_class": {
+              "bullish": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6667,
+                "support": 2
+              },
+              "neutral": {
+                "precision": 1.0,
+                "recall": 0.4,
+                "f1": 0.5714,
+                "support": 5
+              },
+              "bearish": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6667,
+                "support": 1
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 2,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 2,
+                "neutral": 2,
+                "bearish": 1
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 1
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.625,
+            "selective_macro_f1": 0.6349,
+            "calibration": {
+              "n_prob_rows": 8,
+              "brier_score": 0.6968,
+              "ece_10bin": 0.3454
+            }
+          },
+          "naver": {
+            "n": 12,
+            "accuracy": 0.3333,
+            "accuracy_ci95_lo": 0.1381,
+            "accuracy_ci95_hi": 0.6094,
+            "macro_f1": 0.3333,
+            "macro_f1_ci95_lo": 0.0513,
+            "macro_f1_ci95_hi": 0.5152,
+            "cohens_kappa": 0.1724,
+            "per_class": {
+              "bullish": {
+                "precision": 1.0,
+                "recall": 0.5,
+                "f1": 0.6667,
+                "support": 4
+              },
+              "neutral": {
+                "precision": 0.2,
+                "recall": 1.0,
+                "f1": 0.3333,
+                "support": 2
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 6
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 2,
+                "neutral": 2,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 0,
+                "neutral": 2,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 6,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 0.75,
+            "n_abstained": 3,
+            "selective_accuracy": 0.2222,
+            "selective_macro_f1": 0.1212,
+            "calibration": {
+              "n_prob_rows": 12,
+              "brier_score": 1.2899,
+              "ece_10bin": 0.6771
+            }
+          },
+          "telegram": {
+            "n": 5,
+            "accuracy": 0.6,
+            "accuracy_ci95_lo": 0.2307,
+            "accuracy_ci95_hi": 0.8824,
+            "macro_f1": 0.3889,
+            "macro_f1_ci95_lo": 0.1111,
+            "macro_f1_ci95_hi": 0.6667,
+            "cohens_kappa": 0.1667,
+            "per_class": {
+              "bullish": {
+                "precision": 0.5,
+                "recall": 0.5,
+                "f1": 0.5,
+                "support": 2
+              },
+              "neutral": {
+                "precision": 0.6667,
+                "recall": 0.6667,
+                "f1": 0.6667,
+                "support": 3
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 1,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 1,
+                "neutral": 2,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.6,
+            "selective_macro_f1": 0.3889,
+            "calibration": {
+              "n_prob_rows": 5,
+              "brier_score": 0.6716,
+              "ece_10bin": 0.3352
+            }
+          }
+        }
+      }
+    },
+    "kr_finbert_plus_lex_abstain": {
+      "chronological_dev": {
+        "rubric_version": "rubric-v2",
+        "dataset_version": "gold-75-v1",
+        "n_evaluated": 15,
+        "accuracy": 0.6667,
+        "accuracy_ci95_lo": 0.4171,
+        "accuracy_ci95_hi": 0.8482,
+        "macro_f1": 0.6152,
+        "macro_f1_ci95_lo": 0.3194,
+        "macro_f1_ci95_hi": 0.8564,
+        "cohens_kappa": 0.4604,
+        "per_class": {
+          "bullish": {
+            "precision": 0.6667,
+            "recall": 1.0,
+            "f1": 0.8,
+            "support": 6
+          },
+          "neutral": {
+            "precision": 0.75,
+            "recall": 0.4286,
+            "f1": 0.5455,
+            "support": 7
+          },
+          "bearish": {
+            "precision": 0.5,
+            "recall": 0.5,
+            "f1": 0.5,
+            "support": 2
+          }
+        },
+        "confusion_matrix": {
+          "bullish": {
+            "bullish": 6,
+            "neutral": 0,
+            "bearish": 0
+          },
+          "neutral": {
+            "bullish": 3,
+            "neutral": 3,
+            "bearish": 1
+          },
+          "bearish": {
+            "bullish": 0,
+            "neutral": 1,
+            "bearish": 1
+          }
+        },
+        "coverage_rate": 0.8,
+        "n_abstained": 3,
+        "selective_accuracy": 0.6667,
+        "selective_macro_f1": 0.6646,
+        "calibration": {
+          "n_prob_rows": 15,
+          "brier_score": 0.6085,
+          "ece_10bin": 0.2876
+        },
+        "join_audit": {
+          "n_gold_total": 15,
+          "n_unlabeled": 0,
+          "n_wrong_entity": 0,
+          "n_uncertain": 0,
+          "n_eligible": 15,
+          "n_matched": 15,
+          "n_unmatched": 0,
+          "unmatched_keys": [],
+          "gold_class_counts": {
+            "neutral": 7,
+            "bullish": 6,
+            "bearish": 2
+          }
+        },
+        "evaluated_post_ids": [
+          "0a4cfdac5209dd3d1fff141274a95d2d409ecdd4",
+          "1d84c87deb3cef18209f017f1d60f2456ebd0432",
+          "5457013eca777fe0f1453816ac75fb2b3c55bea0",
+          "5ea3aedd4e7e91ec46f49514aaae3df2f035c1a2",
+          "7175a5b06889854f5db66a8a99db337cf1f28106",
+          "7fb93122e6786d3ad7b1f3c1907c74853b608591",
+          "8ea446a356eba3678ae253bd72b5458c2f9496fa",
+          "98ded55a795c88606191875262c7a4534843407f",
+          "9ee812f42692c159ffb62f19885682b809838a98",
+          "afeb752259fe8004d2c39d04b9fe10a0a329307b",
+          "b4ec1aa4416bc9b923027da00f1e78580c2eb41f",
+          "ba12b6a2855b3364a67961ad6825565732226e7b",
+          "bddc45643a35825a1e889d2a9cfb670b38b4bd59",
+          "bfe95e2835899de50b788f998adbc4f0a2079f84",
+          "d4064b07a501317ea84014621f3bc1d6076b33a0"
+        ],
+        "by_language": {
+          "kr": {
+            "n": 15,
+            "accuracy": 0.6667,
+            "accuracy_ci95_lo": 0.4171,
+            "accuracy_ci95_hi": 0.8482,
+            "macro_f1": 0.6152,
+            "macro_f1_ci95_lo": 0.3194,
+            "macro_f1_ci95_hi": 0.8564,
+            "cohens_kappa": 0.4604,
+            "per_class": {
+              "bullish": {
+                "precision": 0.6667,
+                "recall": 1.0,
+                "f1": 0.8,
+                "support": 6
+              },
+              "neutral": {
+                "precision": 0.75,
+                "recall": 0.4286,
+                "f1": 0.5455,
+                "support": 7
+              },
+              "bearish": {
+                "precision": 0.5,
+                "recall": 0.5,
+                "f1": 0.5,
+                "support": 2
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 6,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 3,
+                "neutral": 3,
+                "bearish": 1
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 1
+              }
+            },
+            "coverage_rate": 0.8,
+            "n_abstained": 3,
+            "selective_accuracy": 0.6667,
+            "selective_macro_f1": 0.6646,
+            "calibration": {
+              "n_prob_rows": 15,
+              "brier_score": 0.6085,
+              "ece_10bin": 0.2876
+            }
+          }
+        },
+        "by_source": {
+          "exa_news": {
+            "n": 6,
+            "accuracy": 0.5,
+            "accuracy_ci95_lo": 0.1876,
+            "accuracy_ci95_hi": 0.8124,
+            "macro_f1": 0.5222,
+            "macro_f1_ci95_lo": 0.0952,
+            "macro_f1_ci95_hi": 0.8413,
+            "cohens_kappa": 0.3333,
+            "per_class": {
+              "bullish": {
+                "precision": 0.3333,
+                "recall": 1.0,
+                "f1": 0.5,
+                "support": 1
+              },
+              "neutral": {
+                "precision": 1.0,
+                "recall": 0.25,
+                "f1": 0.4,
+                "support": 4
+              },
+              "bearish": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6667,
+                "support": 1
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 1,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 2,
+                "neutral": 1,
+                "bearish": 1
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 1
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.5,
+            "selective_macro_f1": 0.5222,
+            "calibration": {
+              "n_prob_rows": 6,
+              "brier_score": 0.9065,
+              "ece_10bin": 0.4214
+            }
+          },
+          "naver": {
+            "n": 5,
+            "accuracy": 0.8,
+            "accuracy_ci95_lo": 0.3755,
+            "accuracy_ci95_hi": 0.9638,
+            "macro_f1": 0.5556,
+            "macro_f1_ci95_lo": 0.3333,
+            "macro_f1_ci95_hi": 0.6667,
+            "cohens_kappa": 0.6429,
+            "per_class": {
+              "bullish": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 3
+              },
+              "neutral": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6667,
+                "support": 1
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 3,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 0.4,
+            "n_abstained": 3,
+            "selective_accuracy": 1.0,
+            "selective_macro_f1": 0.6667,
+            "calibration": {
+              "n_prob_rows": 5,
+              "brier_score": 0.5449,
+              "ece_10bin": 0.3849
+            }
+          },
+          "telegram": {
+            "n": 4,
+            "accuracy": 0.75,
+            "accuracy_ci95_lo": 0.3006,
+            "accuracy_ci95_hi": 0.9544,
+            "macro_f1": 0.4889,
+            "macro_f1_ci95_lo": 0.1333,
+            "macro_f1_ci95_hi": 0.6667,
+            "cohens_kappa": 0.5,
+            "per_class": {
+              "bullish": {
+                "precision": 0.6667,
+                "recall": 1.0,
+                "f1": 0.8,
+                "support": 2
+              },
+              "neutral": {
+                "precision": 1.0,
+                "recall": 0.5,
+                "f1": 0.6667,
+                "support": 2
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 2,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 1,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.75,
+            "selective_macro_f1": 0.4889,
+            "calibration": {
+              "n_prob_rows": 4,
+              "brier_score": 0.241,
+              "ece_10bin": 0.2314
+            }
+          }
+        }
+      },
+      "chronological_holdout": {
+        "rubric_version": "rubric-v2",
+        "dataset_version": "gold-75-v1",
+        "n_evaluated": 10,
+        "accuracy": 0.5,
+        "accuracy_ci95_lo": 0.2366,
+        "accuracy_ci95_hi": 0.7634,
+        "macro_f1": 0.4667,
+        "macro_f1_ci95_lo": 0.1481,
+        "macro_f1_ci95_hi": 0.7475,
+        "cohens_kappa": 0.2308,
+        "per_class": {
+          "bullish": {
+            "precision": 0.3333,
+            "recall": 0.5,
+            "f1": 0.4,
+            "support": 2
+          },
+          "neutral": {
+            "precision": 0.3333,
+            "recall": 0.3333,
+            "f1": 0.3333,
+            "support": 3
+          },
+          "bearish": {
+            "precision": 0.75,
+            "recall": 0.6,
+            "f1": 0.6667,
+            "support": 5
+          }
+        },
+        "confusion_matrix": {
+          "bullish": {
+            "bullish": 1,
+            "neutral": 0,
+            "bearish": 1
+          },
+          "neutral": {
+            "bullish": 2,
+            "neutral": 1,
+            "bearish": 0
+          },
+          "bearish": {
+            "bullish": 0,
+            "neutral": 2,
+            "bearish": 3
+          }
+        },
+        "coverage_rate": 1.0,
+        "n_abstained": 0,
+        "selective_accuracy": 0.5,
+        "selective_macro_f1": 0.4667,
+        "calibration": {
+          "n_prob_rows": 10,
+          "brier_score": 0.7668,
+          "ece_10bin": 0.3914
+        },
+        "join_audit": {
+          "n_gold_total": 10,
+          "n_unlabeled": 0,
+          "n_wrong_entity": 0,
+          "n_uncertain": 0,
+          "n_eligible": 10,
+          "n_matched": 10,
+          "n_unmatched": 0,
+          "unmatched_keys": [],
+          "gold_class_counts": {
+            "bearish": 5,
+            "neutral": 3,
+            "bullish": 2
+          }
+        },
+        "evaluated_post_ids": [
+          "021c318100f7f24f70b896c797fd0ee7642f7719",
+          "0ddd7792358e30fa10f632cee08fe102f9df8f9f",
+          "109090bf9092696357e69d610eda6c8c04db51df",
+          "2178215f6384c39098f1c396659350e585036fa3",
+          "34b54251f8f0d37c8b38372e2f8a4fa74b68456d",
+          "4c05103ab9b11c1bf0457e948d42c1f9c137bca6",
+          "84f4fedebc3d70b60219ecc4da8bdb72611c9d78",
+          "ac0cab2952b05a5dd93421f3e7248298fffb6137",
+          "db319b35b684e39c91290708d3f2aa27782e85d1",
+          "ec4b047ae4a69252d31916d9f8298881e86dd803"
+        ],
+        "by_language": {
+          "kr": {
+            "n": 10,
+            "accuracy": 0.5,
+            "accuracy_ci95_lo": 0.2366,
+            "accuracy_ci95_hi": 0.7634,
+            "macro_f1": 0.4667,
+            "macro_f1_ci95_lo": 0.1481,
+            "macro_f1_ci95_hi": 0.7475,
+            "cohens_kappa": 0.2308,
+            "per_class": {
+              "bullish": {
+                "precision": 0.3333,
+                "recall": 0.5,
+                "f1": 0.4,
+                "support": 2
+              },
+              "neutral": {
+                "precision": 0.3333,
+                "recall": 0.3333,
+                "f1": 0.3333,
+                "support": 3
+              },
+              "bearish": {
+                "precision": 0.75,
+                "recall": 0.6,
+                "f1": 0.6667,
+                "support": 5
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 1,
+                "neutral": 0,
+                "bearish": 1
+              },
+              "neutral": {
+                "bullish": 2,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 2,
+                "bearish": 3
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.5,
+            "selective_macro_f1": 0.4667,
+            "calibration": {
+              "n_prob_rows": 10,
+              "brier_score": 0.7668,
+              "ece_10bin": 0.3914
+            }
+          }
+        },
+        "by_source": {
+          "exa_news": {
+            "n": 2,
+            "accuracy": 0.5,
+            "accuracy_ci95_lo": 0.0945,
+            "accuracy_ci95_hi": 0.9055,
+            "macro_f1": 0.2222,
+            "macro_f1_ci95_lo": 0.2222,
+            "macro_f1_ci95_hi": 0.2222,
+            "cohens_kappa": 0.0,
+            "per_class": {
+              "bullish": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6667,
+                "support": 1
+              },
+              "neutral": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 1,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 1,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.5,
+            "selective_macro_f1": 0.2222,
+            "calibration": {
+              "n_prob_rows": 2,
+              "brier_score": 0.3363,
+              "ece_10bin": 0.3522
+            }
+          },
+          "naver": {
+            "n": 7,
+            "accuracy": 0.5714,
+            "accuracy_ci95_lo": 0.2505,
+            "accuracy_ci95_hi": 0.8418,
+            "macro_f1": 0.3889,
+            "macro_f1_ci95_lo": 0.0833,
+            "macro_f1_ci95_hi": 0.6364,
+            "cohens_kappa": 0.1923,
+            "per_class": {
+              "bullish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "neutral": {
+                "precision": 0.3333,
+                "recall": 1.0,
+                "f1": 0.5,
+                "support": 1
+              },
+              "bearish": {
+                "precision": 0.75,
+                "recall": 0.6,
+                "f1": 0.6667,
+                "support": 5
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 1
+              },
+              "neutral": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 2,
+                "bearish": 3
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.5714,
+            "selective_macro_f1": 0.3889,
+            "calibration": {
+              "n_prob_rows": 7,
+              "brier_score": 0.8056,
+              "ece_10bin": 0.5
+            }
+          },
+          "telegram": {
+            "n": 1,
+            "accuracy": 0.0,
+            "accuracy_ci95_lo": 0.0,
+            "accuracy_ci95_hi": 0.7935,
+            "macro_f1": 0.0,
+            "macro_f1_ci95_lo": 0.0,
+            "macro_f1_ci95_hi": 0.0,
+            "cohens_kappa": 0.0,
+            "per_class": {
+              "bullish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "neutral": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 1,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.0,
+            "selective_macro_f1": 0.0,
+            "calibration": {
+              "n_prob_rows": 1,
+              "brier_score": 1.3559,
+              "ece_10bin": 0.7392
+            }
+          }
+        }
+      },
+      "full_kr": {
+        "rubric_version": "rubric-v2",
+        "dataset_version": "gold-75-v1",
+        "n_evaluated": 25,
+        "accuracy": 0.6,
+        "accuracy_ci95_lo": 0.4074,
+        "accuracy_ci95_hi": 0.766,
+        "macro_f1": 0.5953,
+        "macro_f1_ci95_lo": 0.379,
+        "macro_f1_ci95_hi": 0.8003,
+        "cohens_kappa": 0.4005,
+        "per_class": {
+          "bullish": {
+            "precision": 0.5833,
+            "recall": 0.875,
+            "f1": 0.7,
+            "support": 8
+          },
+          "neutral": {
+            "precision": 0.5714,
+            "recall": 0.4,
+            "f1": 0.4706,
+            "support": 10
+          },
+          "bearish": {
+            "precision": 0.6667,
+            "recall": 0.5714,
+            "f1": 0.6154,
+            "support": 7
+          }
+        },
+        "confusion_matrix": {
+          "bullish": {
+            "bullish": 7,
+            "neutral": 0,
+            "bearish": 1
+          },
+          "neutral": {
+            "bullish": 5,
+            "neutral": 4,
+            "bearish": 1
+          },
+          "bearish": {
+            "bullish": 0,
+            "neutral": 3,
+            "bearish": 4
+          }
+        },
+        "coverage_rate": 0.88,
+        "n_abstained": 3,
+        "selective_accuracy": 0.5909,
+        "selective_macro_f1": 0.5972,
+        "calibration": {
+          "n_prob_rows": 25,
+          "brier_score": 0.6718,
+          "ece_10bin": 0.2267
+        },
+        "join_audit": {
+          "n_gold_total": 25,
+          "n_unlabeled": 0,
+          "n_wrong_entity": 0,
+          "n_uncertain": 0,
+          "n_eligible": 25,
+          "n_matched": 25,
+          "n_unmatched": 0,
+          "unmatched_keys": [],
+          "gold_class_counts": {
+            "neutral": 10,
+            "bullish": 8,
+            "bearish": 7
+          }
+        },
+        "evaluated_post_ids": [
+          "021c318100f7f24f70b896c797fd0ee7642f7719",
+          "0a4cfdac5209dd3d1fff141274a95d2d409ecdd4",
+          "0ddd7792358e30fa10f632cee08fe102f9df8f9f",
+          "109090bf9092696357e69d610eda6c8c04db51df",
+          "1d84c87deb3cef18209f017f1d60f2456ebd0432",
+          "2178215f6384c39098f1c396659350e585036fa3",
+          "34b54251f8f0d37c8b38372e2f8a4fa74b68456d",
+          "4c05103ab9b11c1bf0457e948d42c1f9c137bca6",
+          "5457013eca777fe0f1453816ac75fb2b3c55bea0",
+          "5ea3aedd4e7e91ec46f49514aaae3df2f035c1a2",
+          "7175a5b06889854f5db66a8a99db337cf1f28106",
+          "7fb93122e6786d3ad7b1f3c1907c74853b608591",
+          "84f4fedebc3d70b60219ecc4da8bdb72611c9d78",
+          "8ea446a356eba3678ae253bd72b5458c2f9496fa",
+          "98ded55a795c88606191875262c7a4534843407f",
+          "9ee812f42692c159ffb62f19885682b809838a98",
+          "ac0cab2952b05a5dd93421f3e7248298fffb6137",
+          "afeb752259fe8004d2c39d04b9fe10a0a329307b",
+          "b4ec1aa4416bc9b923027da00f1e78580c2eb41f",
+          "ba12b6a2855b3364a67961ad6825565732226e7b",
+          "bddc45643a35825a1e889d2a9cfb670b38b4bd59",
+          "bfe95e2835899de50b788f998adbc4f0a2079f84",
+          "d4064b07a501317ea84014621f3bc1d6076b33a0",
+          "db319b35b684e39c91290708d3f2aa27782e85d1",
+          "ec4b047ae4a69252d31916d9f8298881e86dd803"
+        ],
+        "by_language": {
+          "kr": {
+            "n": 25,
+            "accuracy": 0.6,
+            "accuracy_ci95_lo": 0.4074,
+            "accuracy_ci95_hi": 0.766,
+            "macro_f1": 0.5953,
+            "macro_f1_ci95_lo": 0.379,
+            "macro_f1_ci95_hi": 0.8003,
+            "cohens_kappa": 0.4005,
+            "per_class": {
+              "bullish": {
+                "precision": 0.5833,
+                "recall": 0.875,
+                "f1": 0.7,
+                "support": 8
+              },
+              "neutral": {
+                "precision": 0.5714,
+                "recall": 0.4,
+                "f1": 0.4706,
+                "support": 10
+              },
+              "bearish": {
+                "precision": 0.6667,
+                "recall": 0.5714,
+                "f1": 0.6154,
+                "support": 7
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 7,
+                "neutral": 0,
+                "bearish": 1
+              },
+              "neutral": {
+                "bullish": 5,
+                "neutral": 4,
+                "bearish": 1
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 3,
+                "bearish": 4
+              }
+            },
+            "coverage_rate": 0.88,
+            "n_abstained": 3,
+            "selective_accuracy": 0.5909,
+            "selective_macro_f1": 0.5972,
+            "calibration": {
+              "n_prob_rows": 25,
+              "brier_score": 0.6718,
+              "ece_10bin": 0.2267
+            }
+          }
+        },
+        "by_source": {
+          "exa_news": {
+            "n": 8,
+            "accuracy": 0.5,
+            "accuracy_ci95_lo": 0.2152,
+            "accuracy_ci95_hi": 0.7848,
+            "macro_f1": 0.5238,
+            "macro_f1_ci95_lo": 0.1111,
+            "macro_f1_ci95_hi": 0.8056,
+            "cohens_kappa": 0.3191,
+            "per_class": {
+              "bullish": {
+                "precision": 0.4,
+                "recall": 1.0,
+                "f1": 0.5714,
+                "support": 2
+              },
+              "neutral": {
+                "precision": 1.0,
+                "recall": 0.2,
+                "f1": 0.3333,
+                "support": 5
+              },
+              "bearish": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6667,
+                "support": 1
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 2,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 3,
+                "neutral": 1,
+                "bearish": 1
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 1
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.5,
+            "selective_macro_f1": 0.5238,
+            "calibration": {
+              "n_prob_rows": 8,
+              "brier_score": 0.7639,
+              "ece_10bin": 0.4041
+            }
+          },
+          "naver": {
+            "n": 12,
+            "accuracy": 0.6667,
+            "accuracy_ci95_lo": 0.3906,
+            "accuracy_ci95_hi": 0.8619,
+            "macro_f1": 0.6762,
+            "macro_f1_ci95_lo": 0.3396,
+            "macro_f1_ci95_hi": 0.9221,
+            "cohens_kappa": 0.5102,
+            "per_class": {
+              "bullish": {
+                "precision": 1.0,
+                "recall": 0.75,
+                "f1": 0.8571,
+                "support": 4
+              },
+              "neutral": {
+                "precision": 0.4,
+                "recall": 1.0,
+                "f1": 0.5714,
+                "support": 2
+              },
+              "bearish": {
+                "precision": 0.75,
+                "recall": 0.5,
+                "f1": 0.6,
+                "support": 6
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 3,
+                "neutral": 0,
+                "bearish": 1
+              },
+              "neutral": {
+                "bullish": 0,
+                "neutral": 2,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 3,
+                "bearish": 3
+              }
+            },
+            "coverage_rate": 0.75,
+            "n_abstained": 3,
+            "selective_accuracy": 0.6667,
+            "selective_macro_f1": 0.6667,
+            "calibration": {
+              "n_prob_rows": 12,
+              "brier_score": 0.697,
+              "ece_10bin": 0.3733
+            }
+          },
+          "telegram": {
+            "n": 5,
+            "accuracy": 0.6,
+            "accuracy_ci95_lo": 0.2307,
+            "accuracy_ci95_hi": 0.8824,
+            "macro_f1": 0.3889,
+            "macro_f1_ci95_lo": 0.1111,
+            "macro_f1_ci95_hi": 0.6667,
+            "cohens_kappa": 0.2857,
+            "per_class": {
+              "bullish": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6667,
+                "support": 2
+              },
+              "neutral": {
+                "precision": 1.0,
+                "recall": 0.3333,
+                "f1": 0.5,
+                "support": 3
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 2,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 2,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.6,
+            "selective_macro_f1": 0.3889,
+            "calibration": {
+              "n_prob_rows": 5,
+              "brier_score": 0.464,
+              "ece_10bin": 0.2328
+            }
+          }
+        }
+      }
+    },
+    "lexicon_v2_baseline": {
+      "chronological_dev": {
+        "rubric_version": "rubric-v2",
+        "dataset_version": "gold-75-v1",
+        "n_evaluated": 15,
+        "accuracy": 0.8667,
+        "accuracy_ci95_lo": 0.6212,
+        "accuracy_ci95_hi": 0.9626,
+        "macro_f1": 0.8968,
+        "macro_f1_ci95_lo": 0.5307,
+        "macro_f1_ci95_hi": 1.0,
+        "cohens_kappa": 0.7826,
+        "per_class": {
+          "bullish": {
+            "precision": 0.75,
+            "recall": 1.0,
+            "f1": 0.8571,
+            "support": 6
+          },
+          "neutral": {
+            "precision": 1.0,
+            "recall": 0.7143,
+            "f1": 0.8333,
+            "support": 7
+          },
+          "bearish": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 2
+          }
+        },
+        "confusion_matrix": {
+          "bullish": {
+            "bullish": 6,
+            "neutral": 0,
+            "bearish": 0
+          },
+          "neutral": {
+            "bullish": 2,
+            "neutral": 5,
+            "bearish": 0
+          },
+          "bearish": {
+            "bullish": 0,
+            "neutral": 0,
+            "bearish": 2
+          }
+        },
+        "coverage_rate": 0.8667,
+        "n_abstained": 2,
+        "selective_accuracy": 0.8462,
+        "selective_macro_f1": 0.8889,
+        "calibration": {
+          "n_prob_rows": 15,
+          "brier_score": 0.362,
+          "ece_10bin": 0.3165
+        },
+        "join_audit": {
+          "n_gold_total": 15,
+          "n_unlabeled": 0,
+          "n_wrong_entity": 0,
+          "n_uncertain": 0,
+          "n_eligible": 15,
+          "n_matched": 15,
+          "n_unmatched": 0,
+          "unmatched_keys": [],
+          "gold_class_counts": {
+            "neutral": 7,
+            "bullish": 6,
+            "bearish": 2
+          }
+        },
+        "evaluated_post_ids": [
+          "0a4cfdac5209dd3d1fff141274a95d2d409ecdd4",
+          "1d84c87deb3cef18209f017f1d60f2456ebd0432",
+          "5457013eca777fe0f1453816ac75fb2b3c55bea0",
+          "5ea3aedd4e7e91ec46f49514aaae3df2f035c1a2",
+          "7175a5b06889854f5db66a8a99db337cf1f28106",
+          "7fb93122e6786d3ad7b1f3c1907c74853b608591",
+          "8ea446a356eba3678ae253bd72b5458c2f9496fa",
+          "98ded55a795c88606191875262c7a4534843407f",
+          "9ee812f42692c159ffb62f19885682b809838a98",
+          "afeb752259fe8004d2c39d04b9fe10a0a329307b",
+          "b4ec1aa4416bc9b923027da00f1e78580c2eb41f",
+          "ba12b6a2855b3364a67961ad6825565732226e7b",
+          "bddc45643a35825a1e889d2a9cfb670b38b4bd59",
+          "bfe95e2835899de50b788f998adbc4f0a2079f84",
+          "d4064b07a501317ea84014621f3bc1d6076b33a0"
+        ],
+        "by_language": {
+          "kr": {
+            "n": 15,
+            "accuracy": 0.8667,
+            "accuracy_ci95_lo": 0.6212,
+            "accuracy_ci95_hi": 0.9626,
+            "macro_f1": 0.8968,
+            "macro_f1_ci95_lo": 0.5307,
+            "macro_f1_ci95_hi": 1.0,
+            "cohens_kappa": 0.7826,
+            "per_class": {
+              "bullish": {
+                "precision": 0.75,
+                "recall": 1.0,
+                "f1": 0.8571,
+                "support": 6
+              },
+              "neutral": {
+                "precision": 1.0,
+                "recall": 0.7143,
+                "f1": 0.8333,
+                "support": 7
+              },
+              "bearish": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 2
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 6,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 2,
+                "neutral": 5,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 2
+              }
+            },
+            "coverage_rate": 0.8667,
+            "n_abstained": 2,
+            "selective_accuracy": 0.8462,
+            "selective_macro_f1": 0.8889,
+            "calibration": {
+              "n_prob_rows": 15,
+              "brier_score": 0.362,
+              "ece_10bin": 0.3165
+            }
+          }
+        },
+        "by_source": {
+          "exa_news": {
+            "n": 6,
+            "accuracy": 0.8333,
+            "accuracy_ci95_lo": 0.4365,
+            "accuracy_ci95_hi": 0.9699,
+            "macro_f1": 0.8413,
+            "macro_f1_ci95_lo": 0.2667,
+            "macro_f1_ci95_hi": 1.0,
+            "cohens_kappa": 0.7143,
+            "per_class": {
+              "bullish": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6667,
+                "support": 1
+              },
+              "neutral": {
+                "precision": 1.0,
+                "recall": 0.75,
+                "f1": 0.8571,
+                "support": 4
+              },
+              "bearish": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 1
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 1,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 1,
+                "neutral": 3,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 1
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.8333,
+            "selective_macro_f1": 0.8413,
+            "calibration": {
+              "n_prob_rows": 6,
+              "brier_score": 0.4683,
+              "ece_10bin": 0.3731
+            }
+          },
+          "naver": {
+            "n": 5,
+            "accuracy": 1.0,
+            "accuracy_ci95_lo": 0.5655,
+            "accuracy_ci95_hi": 1.0,
+            "macro_f1": 1.0,
+            "macro_f1_ci95_lo": 0.3333,
+            "macro_f1_ci95_hi": 1.0,
+            "cohens_kappa": 1.0,
+            "per_class": {
+              "bullish": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 3
+              },
+              "neutral": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 1
+              },
+              "bearish": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 1
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 3,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 1
+              }
+            },
+            "coverage_rate": 0.6,
+            "n_abstained": 2,
+            "selective_accuracy": 1.0,
+            "selective_macro_f1": 0.6667,
+            "calibration": {
+              "n_prob_rows": 5,
+              "brier_score": 0.1208,
+              "ece_10bin": 0.2411
+            }
+          },
+          "telegram": {
+            "n": 4,
+            "accuracy": 0.75,
+            "accuracy_ci95_lo": 0.3006,
+            "accuracy_ci95_hi": 0.9544,
+            "macro_f1": 0.4889,
+            "macro_f1_ci95_lo": 0.1333,
+            "macro_f1_ci95_hi": 0.6667,
+            "cohens_kappa": 0.5,
+            "per_class": {
+              "bullish": {
+                "precision": 0.6667,
+                "recall": 1.0,
+                "f1": 0.8,
+                "support": 2
+              },
+              "neutral": {
+                "precision": 1.0,
+                "recall": 0.5,
+                "f1": 0.6667,
+                "support": 2
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 2,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 1,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.75,
+            "selective_macro_f1": 0.4889,
+            "calibration": {
+              "n_prob_rows": 4,
+              "brier_score": 0.5041,
+              "ece_10bin": 0.4166
+            }
+          }
+        }
+      },
+      "chronological_holdout": {
+        "rubric_version": "rubric-v2",
+        "dataset_version": "gold-75-v1",
+        "n_evaluated": 10,
+        "accuracy": 0.4,
+        "accuracy_ci95_lo": 0.1682,
+        "accuracy_ci95_hi": 0.6873,
+        "macro_f1": 0.3175,
+        "macro_f1_ci95_lo": 0.0952,
+        "macro_f1_ci95_hi": 0.5,
+        "cohens_kappa": 0.0625,
+        "per_class": {
+          "bullish": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 2
+          },
+          "neutral": {
+            "precision": 0.25,
+            "recall": 0.3333,
+            "f1": 0.2857,
+            "support": 3
+          },
+          "bearish": {
+            "precision": 0.75,
+            "recall": 0.6,
+            "f1": 0.6667,
+            "support": 5
+          }
+        },
+        "confusion_matrix": {
+          "bullish": {
+            "bullish": 0,
+            "neutral": 1,
+            "bearish": 1
+          },
+          "neutral": {
+            "bullish": 2,
+            "neutral": 1,
+            "bearish": 0
+          },
+          "bearish": {
+            "bullish": 0,
+            "neutral": 2,
+            "bearish": 3
+          }
+        },
+        "coverage_rate": 1.0,
+        "n_abstained": 0,
+        "selective_accuracy": 0.4,
+        "selective_macro_f1": 0.3175,
+        "calibration": {
+          "n_prob_rows": 10,
+          "brier_score": 0.7394,
+          "ece_10bin": 0.3936
+        },
+        "join_audit": {
+          "n_gold_total": 10,
+          "n_unlabeled": 0,
+          "n_wrong_entity": 0,
+          "n_uncertain": 0,
+          "n_eligible": 10,
+          "n_matched": 10,
+          "n_unmatched": 0,
+          "unmatched_keys": [],
+          "gold_class_counts": {
+            "bearish": 5,
+            "neutral": 3,
+            "bullish": 2
+          }
+        },
+        "evaluated_post_ids": [
+          "021c318100f7f24f70b896c797fd0ee7642f7719",
+          "0ddd7792358e30fa10f632cee08fe102f9df8f9f",
+          "109090bf9092696357e69d610eda6c8c04db51df",
+          "2178215f6384c39098f1c396659350e585036fa3",
+          "34b54251f8f0d37c8b38372e2f8a4fa74b68456d",
+          "4c05103ab9b11c1bf0457e948d42c1f9c137bca6",
+          "84f4fedebc3d70b60219ecc4da8bdb72611c9d78",
+          "ac0cab2952b05a5dd93421f3e7248298fffb6137",
+          "db319b35b684e39c91290708d3f2aa27782e85d1",
+          "ec4b047ae4a69252d31916d9f8298881e86dd803"
+        ],
+        "by_language": {
+          "kr": {
+            "n": 10,
+            "accuracy": 0.4,
+            "accuracy_ci95_lo": 0.1682,
+            "accuracy_ci95_hi": 0.6873,
+            "macro_f1": 0.3175,
+            "macro_f1_ci95_lo": 0.0952,
+            "macro_f1_ci95_hi": 0.5,
+            "cohens_kappa": 0.0625,
+            "per_class": {
+              "bullish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 2
+              },
+              "neutral": {
+                "precision": 0.25,
+                "recall": 0.3333,
+                "f1": 0.2857,
+                "support": 3
+              },
+              "bearish": {
+                "precision": 0.75,
+                "recall": 0.6,
+                "f1": 0.6667,
+                "support": 5
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 1
+              },
+              "neutral": {
+                "bullish": 2,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 2,
+                "bearish": 3
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.4,
+            "selective_macro_f1": 0.3175,
+            "calibration": {
+              "n_prob_rows": 10,
+              "brier_score": 0.7394,
+              "ece_10bin": 0.3936
+            }
+          }
+        },
+        "by_source": {
+          "exa_news": {
+            "n": 2,
+            "accuracy": 0.0,
+            "accuracy_ci95_lo": 0.0,
+            "accuracy_ci95_hi": 0.6576,
+            "macro_f1": 0.0,
+            "macro_f1_ci95_lo": 0.0,
+            "macro_f1_ci95_hi": 0.0,
+            "cohens_kappa": -1.0,
+            "per_class": {
+              "bullish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "neutral": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 1,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.0,
+            "selective_macro_f1": 0.0,
+            "calibration": {
+              "n_prob_rows": 2,
+              "brier_score": 0.9648,
+              "ece_10bin": 0.5773
+            }
+          },
+          "naver": {
+            "n": 7,
+            "accuracy": 0.5714,
+            "accuracy_ci95_lo": 0.2505,
+            "accuracy_ci95_hi": 0.8418,
+            "macro_f1": 0.3889,
+            "macro_f1_ci95_lo": 0.0833,
+            "macro_f1_ci95_hi": 0.6364,
+            "cohens_kappa": 0.1923,
+            "per_class": {
+              "bullish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "neutral": {
+                "precision": 0.3333,
+                "recall": 1.0,
+                "f1": 0.5,
+                "support": 1
+              },
+              "bearish": {
+                "precision": 0.75,
+                "recall": 0.6,
+                "f1": 0.6667,
+                "support": 5
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 1
+              },
+              "neutral": {
+                "bullish": 0,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 2,
+                "bearish": 3
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.5714,
+            "selective_macro_f1": 0.3889,
+            "calibration": {
+              "n_prob_rows": 7,
+              "brier_score": 0.4977,
+              "ece_10bin": 0.2555
+            }
+          },
+          "telegram": {
+            "n": 1,
+            "accuracy": 0.0,
+            "accuracy_ci95_lo": 0.0,
+            "accuracy_ci95_hi": 0.7935,
+            "macro_f1": 0.0,
+            "macro_f1_ci95_lo": 0.0,
+            "macro_f1_ci95_hi": 0.0,
+            "cohens_kappa": 0.0,
+            "per_class": {
+              "bullish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              },
+              "neutral": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 1
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 1,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.0,
+            "selective_macro_f1": 0.0,
+            "calibration": {
+              "n_prob_rows": 1,
+              "brier_score": 1.9811,
+              "ece_10bin": 0.994
+            }
+          }
+        }
+      },
+      "full_kr": {
+        "rubric_version": "rubric-v2",
+        "dataset_version": "gold-75-v1",
+        "n_evaluated": 25,
+        "accuracy": 0.68,
+        "accuracy_ci95_lo": 0.4841,
+        "accuracy_ci95_hi": 0.8279,
+        "macro_f1": 0.6892,
+        "macro_f1_ci95_lo": 0.4867,
+        "macro_f1_ci95_hi": 0.8633,
+        "cohens_kappa": 0.5157,
+        "per_class": {
+          "bullish": {
+            "precision": 0.6,
+            "recall": 0.75,
+            "f1": 0.6667,
+            "support": 8
+          },
+          "neutral": {
+            "precision": 0.6667,
+            "recall": 0.6,
+            "f1": 0.6316,
+            "support": 10
+          },
+          "bearish": {
+            "precision": 0.8333,
+            "recall": 0.7143,
+            "f1": 0.7692,
+            "support": 7
+          }
+        },
+        "confusion_matrix": {
+          "bullish": {
+            "bullish": 6,
+            "neutral": 1,
+            "bearish": 1
+          },
+          "neutral": {
+            "bullish": 4,
+            "neutral": 6,
+            "bearish": 0
+          },
+          "bearish": {
+            "bullish": 0,
+            "neutral": 2,
+            "bearish": 5
+          }
+        },
+        "coverage_rate": 0.92,
+        "n_abstained": 2,
+        "selective_accuracy": 0.6522,
+        "selective_macro_f1": 0.6613,
+        "calibration": {
+          "n_prob_rows": 25,
+          "brier_score": 0.513,
+          "ece_10bin": 0.1198
+        },
+        "join_audit": {
+          "n_gold_total": 25,
+          "n_unlabeled": 0,
+          "n_wrong_entity": 0,
+          "n_uncertain": 0,
+          "n_eligible": 25,
+          "n_matched": 25,
+          "n_unmatched": 0,
+          "unmatched_keys": [],
+          "gold_class_counts": {
+            "neutral": 10,
+            "bullish": 8,
+            "bearish": 7
+          }
+        },
+        "evaluated_post_ids": [
+          "021c318100f7f24f70b896c797fd0ee7642f7719",
+          "0a4cfdac5209dd3d1fff141274a95d2d409ecdd4",
+          "0ddd7792358e30fa10f632cee08fe102f9df8f9f",
+          "109090bf9092696357e69d610eda6c8c04db51df",
+          "1d84c87deb3cef18209f017f1d60f2456ebd0432",
+          "2178215f6384c39098f1c396659350e585036fa3",
+          "34b54251f8f0d37c8b38372e2f8a4fa74b68456d",
+          "4c05103ab9b11c1bf0457e948d42c1f9c137bca6",
+          "5457013eca777fe0f1453816ac75fb2b3c55bea0",
+          "5ea3aedd4e7e91ec46f49514aaae3df2f035c1a2",
+          "7175a5b06889854f5db66a8a99db337cf1f28106",
+          "7fb93122e6786d3ad7b1f3c1907c74853b608591",
+          "84f4fedebc3d70b60219ecc4da8bdb72611c9d78",
+          "8ea446a356eba3678ae253bd72b5458c2f9496fa",
+          "98ded55a795c88606191875262c7a4534843407f",
+          "9ee812f42692c159ffb62f19885682b809838a98",
+          "ac0cab2952b05a5dd93421f3e7248298fffb6137",
+          "afeb752259fe8004d2c39d04b9fe10a0a329307b",
+          "b4ec1aa4416bc9b923027da00f1e78580c2eb41f",
+          "ba12b6a2855b3364a67961ad6825565732226e7b",
+          "bddc45643a35825a1e889d2a9cfb670b38b4bd59",
+          "bfe95e2835899de50b788f998adbc4f0a2079f84",
+          "d4064b07a501317ea84014621f3bc1d6076b33a0",
+          "db319b35b684e39c91290708d3f2aa27782e85d1",
+          "ec4b047ae4a69252d31916d9f8298881e86dd803"
+        ],
+        "by_language": {
+          "kr": {
+            "n": 25,
+            "accuracy": 0.68,
+            "accuracy_ci95_lo": 0.4841,
+            "accuracy_ci95_hi": 0.8279,
+            "macro_f1": 0.6892,
+            "macro_f1_ci95_lo": 0.4867,
+            "macro_f1_ci95_hi": 0.8633,
+            "cohens_kappa": 0.5157,
+            "per_class": {
+              "bullish": {
+                "precision": 0.6,
+                "recall": 0.75,
+                "f1": 0.6667,
+                "support": 8
+              },
+              "neutral": {
+                "precision": 0.6667,
+                "recall": 0.6,
+                "f1": 0.6316,
+                "support": 10
+              },
+              "bearish": {
+                "precision": 0.8333,
+                "recall": 0.7143,
+                "f1": 0.7692,
+                "support": 7
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 6,
+                "neutral": 1,
+                "bearish": 1
+              },
+              "neutral": {
+                "bullish": 4,
+                "neutral": 6,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 2,
+                "bearish": 5
+              }
+            },
+            "coverage_rate": 0.92,
+            "n_abstained": 2,
+            "selective_accuracy": 0.6522,
+            "selective_macro_f1": 0.6613,
+            "calibration": {
+              "n_prob_rows": 25,
+              "brier_score": 0.513,
+              "ece_10bin": 0.1198
+            }
+          }
+        },
+        "by_source": {
+          "exa_news": {
+            "n": 8,
+            "accuracy": 0.625,
+            "accuracy_ci95_lo": 0.3057,
+            "accuracy_ci95_hi": 0.8632,
+            "macro_f1": 0.6889,
+            "macro_f1_ci95_lo": 0.1818,
+            "macro_f1_ci95_hi": 0.9048,
+            "cohens_kappa": 0.3514,
+            "per_class": {
+              "bullish": {
+                "precision": 0.3333,
+                "recall": 0.5,
+                "f1": 0.4,
+                "support": 2
+              },
+              "neutral": {
+                "precision": 0.75,
+                "recall": 0.6,
+                "f1": 0.6667,
+                "support": 5
+              },
+              "bearish": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 1
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 1,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 2,
+                "neutral": 3,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 1
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.625,
+            "selective_macro_f1": 0.6889,
+            "calibration": {
+              "n_prob_rows": 8,
+              "brier_score": 0.5924,
+              "ece_10bin": 0.1355
+            }
+          },
+          "naver": {
+            "n": 12,
+            "accuracy": 0.75,
+            "accuracy_ci95_lo": 0.4677,
+            "accuracy_ci95_hi": 0.9111,
+            "macro_f1": 0.7504,
+            "macro_f1_ci95_lo": 0.4051,
+            "macro_f1_ci95_hi": 1.0,
+            "cohens_kappa": 0.617,
+            "per_class": {
+              "bullish": {
+                "precision": 1.0,
+                "recall": 0.75,
+                "f1": 0.8571,
+                "support": 4
+              },
+              "neutral": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6667,
+                "support": 2
+              },
+              "bearish": {
+                "precision": 0.8,
+                "recall": 0.6667,
+                "f1": 0.7273,
+                "support": 6
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 3,
+                "neutral": 0,
+                "bearish": 1
+              },
+              "neutral": {
+                "bullish": 0,
+                "neutral": 2,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 2,
+                "bearish": 4
+              }
+            },
+            "coverage_rate": 0.8333,
+            "n_abstained": 2,
+            "selective_accuracy": 0.7,
+            "selective_macro_f1": 0.7111,
+            "calibration": {
+              "n_prob_rows": 12,
+              "brier_score": 0.3407,
+              "ece_10bin": 0.0786
+            }
+          },
+          "telegram": {
+            "n": 5,
+            "accuracy": 0.6,
+            "accuracy_ci95_lo": 0.2307,
+            "accuracy_ci95_hi": 0.8824,
+            "macro_f1": 0.3889,
+            "macro_f1_ci95_lo": 0.1111,
+            "macro_f1_ci95_hi": 0.6667,
+            "cohens_kappa": 0.2857,
+            "per_class": {
+              "bullish": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6667,
+                "support": 2
+              },
+              "neutral": {
+                "precision": 1.0,
+                "recall": 0.3333,
+                "f1": 0.5,
+                "support": 3
+              },
+              "bearish": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 0
+              }
+            },
+            "confusion_matrix": {
+              "bullish": {
+                "bullish": 2,
+                "neutral": 0,
+                "bearish": 0
+              },
+              "neutral": {
+                "bullish": 2,
+                "neutral": 1,
+                "bearish": 0
+              },
+              "bearish": {
+                "bullish": 0,
+                "neutral": 0,
+                "bearish": 0
+              }
+            },
+            "coverage_rate": 1.0,
+            "n_abstained": 0,
+            "selective_accuracy": 0.6,
+            "selective_macro_f1": 0.3889,
+            "calibration": {
+              "n_prob_rows": 5,
+              "brier_score": 0.7995,
+              "ece_10bin": 0.5317
+            }
+          }
+        }
+      }
+    }
+  }
+}

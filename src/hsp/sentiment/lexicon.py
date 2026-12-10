@@ -2,12 +2,28 @@
 
 from __future__ import annotations
 
+import hashlib
+import math
 import re
 from datetime import datetime
 from typing import Any, Iterable, Literal
 
 from hsp.sentiment.models import SentimentResult
 from hsp.universe.registry import AssetSpec
+
+
+def compute_text_hash(text: str) -> str:
+    """Compute canonical normalized SHA-256 prefix for reproducible text provenance."""
+    norm = re.sub(r"\s+", " ", (text or "").strip())
+    return hashlib.sha256(norm.encode("utf-8")).hexdigest()[:32]
+
+
+def compute_prob_entropy(p_bull: float, p_neut: float, p_bear: float) -> float:
+    """Shannon entropy (nats, max=ln(3)≈1.0986) for calibrated 3-class sentiment probabilities."""
+    vals = [max(1e-12, float(p)) for p in (p_bull, p_neut, p_bear)]
+    total = sum(vals)
+    probs = [v / total for v in vals]
+    return round(float(-sum(p * math.log(p) for p in probs)), 4)
 
 _NEGATED_LONG_RE = re.compile(
     r"(?:\b(?:not|never|don't|dont|avoid|stop|no)\s+(?:buying|buy|going\s+long|long|adding|holding)\b|"
@@ -102,6 +118,7 @@ def stance_to_position(stance: str) -> Literal["long", "short", "none"]:
 
 _POS_TERMS = re.compile(
     r"(상승|급등|폭등|떡상|반등|돌파|호재|매수|흑자|어닝서프라이즈|목표가\s*상향|저평가|수주|신고가|"
+    r"골든크로스|상한가|자사주\s*소각|소각|줍줍|순매수|저점\s*매수|우상향|불장|슈팅|가즈아|매집|바닥|"
     r"升|大升|暴升|爆升|反彈|突破|利好|買入|加倉|掃貨|睇好|看好|大賺|盈利|目標價上調|強勢|回暖|"
     r"bullish|bull|rally|surge|soar|beat|upgrade|outperform|upside|strong|growth|record\s+high)",
     flags=re.IGNORECASE,
@@ -109,6 +126,7 @@ _POS_TERMS = re.compile(
 
 _NEG_TERMS = re.compile(
     r"(하락|급락|폭락|떡락|하한가|악재|매도|적자|어닝쇼크|목표가\s*하향|고평가|손절|개미털기|공매도|위기|"
+    r"데드크로스|하락장|나락|작살|골로|유상증자|증발|싸늘|안티|거품|개미지옥|투매|상폐|박살|물량\s*떠넘|"
     r"跌|大跌|暴跌|仆街|散水|沽空|淡|睇淡|看淡|利空|止蝕|斬倉|苦主|蟹貨|虧損|下調|疲弱|插水|"
     r"bearish|bear|drop|plunge|crash|miss|downgrade|underperform|downside|weak|loss|risk|lawsuit)",
     flags=re.IGNORECASE,
@@ -116,7 +134,10 @@ _NEG_TERMS = re.compile(
 
 _RUMOR_RE = re.compile(r"(찌라시|카더라|소문|傳聞|传闻|rumor|reportedly|allegedly|unconfirmed)", re.I)
 _PROMO_RE = re.compile(r"(리딩방|무료상담|선착순|카톡문의|进群|加群|稳赚|free signal|join vip)", re.I)
-_SARCASM_RE = re.compile(r"(ㅋㅋㅋ|ㅎㅎㅎ|笑死|好撚|含撚|開香檳|聰明絕頂|/s\b|yeah right)", re.I)
+_SARCASM_RE = re.compile(
+    r"(ㅋㅋㅋ|ㅎㅎㅎ|웃긴말|누가\s*믿|참\s*잘도|笑死|好撚|含撚|開香檳|聰明絕頂|/s\b|yeah right)",
+    re.I,
+)
 
 _FINANCE_RELEVANCE_RE = re.compile(
     r"(stock|share|shares|market|earnings|revenue|guidance|price|trading|hkex|krx|kospi|hang seng|equity|analyst|"
@@ -128,7 +149,8 @@ _FINANCE_RELEVANCE_RE = re.compile(
 
 def score_news_relevance(title: str, text: str, asset: AssetSpec) -> float:
     """Compute [0, 1] relevance score for Exa news or social items against target AssetSpec (R-12)."""
-    combined = f"{title or ''} {text or ''}".strip()
+    raw_combined = f"{title or ''} {text or ''}".strip()
+    combined = re.sub(r"https?://\S+", " ", raw_combined).strip()
     if not combined:
         return 0.0
     score = 0.0
@@ -163,8 +185,10 @@ def classify_lexicon(
 ) -> SentimentResult:
     """Deterministic multilingual lexicon fallback strictly for offline tests & cross-check baselines."""
     combined = f"{title} {text}".strip()
-    pos_hits = len(_POS_TERMS.findall(combined))
-    neg_hits = len(_NEG_TERMS.findall(combined))
+    cleaned_neg = _NEGATED_LONG_RE.sub(" ", combined)
+    cleaned_neg = _NEGATED_SHORT_RE.sub(" ", cleaned_neg)
+    pos_hits = len(_POS_TERMS.findall(cleaned_neg))
+    neg_hits = len(_NEG_TERMS.findall(cleaned_neg))
     raw_diff = pos_hits - neg_hits
     total_hits = pos_hits + neg_hits
 
@@ -179,21 +203,50 @@ def classify_lexicon(
     conf = min(0.85, 0.35 + 0.15 * min(3, total_hits)) if total_hits > 0 else 0.25
     rel = score_news_relevance(title, text, asset) if asset is not None else 0.75
     is_promo = bool(_PROMO_RE.search(combined))
+    sarcasm = bool(_SARCASM_RE.search(combined))
+
+    # Derive calibrated 3-class probabilities from lexicon hit counts cleanly
+    e_bull = math.exp(1.2 * pos_hits)
+    e_bear = math.exp(1.2 * neg_hits)
+    e_neut = math.exp(1.0 if total_hits == 0 else 0.35)
+    z = e_bull + e_bear + e_neut
+    p_bull, p_neut, p_bear = e_bull / z, e_neut / z, e_bear / z
+    ent = compute_prob_entropy(p_bull, p_neut, p_bear)
+
+    is_abstained = False
+    abstain_reason: str | None = None
+    if asset is not None and rel < 0.45:
+        is_abstained = True
+        abstain_reason = "LOW_ENTITY_RELEVANCE"
+    elif sarcasm:
+        is_abstained = True
+        abstain_reason = "SARCASM_SUSPECTED"
+    elif stance != "neutral" and conf < 0.40:
+        is_abstained = True
+        abstain_reason = "LOW_CONFIDENCE"
 
     return SentimentResult(
         post_id=post_id,
         ticker=ticker,
         backend="lexicon",
-        model_version="lexicon-v1",
-        prompt_version="lexicon-v1",
+        model_version="lexicon-v2",
+        prompt_version="lexicon-v2",
         stance=stance,
         score=round(score, 4),
         confidence=round(conf, 3),
+        prob_bullish=round(p_bull, 4),
+        prob_neutral=round(p_neut, 4),
+        prob_bearish=round(p_bear, 4),
+        entropy=ent,
+        calibrated_confidence=round(max(p_bull, p_neut, p_bear), 4),
+        is_abstained=is_abstained,
+        abstain_reason=abstain_reason,
+        text_hash=compute_text_hash(combined),
         relevance=rel,
         is_opinion=not is_promo,
         is_rumor=bool(_RUMOR_RE.search(combined)),
         is_promo=is_promo,
-        sarcasm_suspected=bool(_SARCASM_RE.search(combined)),
+        sarcasm_suspected=sarcasm,
         text_en="",
         created_at_utc=created_at_utc,
     )

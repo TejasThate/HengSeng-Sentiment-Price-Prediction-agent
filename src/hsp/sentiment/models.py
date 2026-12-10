@@ -21,6 +21,14 @@ class SentimentResult(BaseModel):
     stance: Literal["bullish", "neutral", "bearish"]
     score: float = Field(ge=-1.0, le=1.0)
     confidence: float = Field(ge=0.0, le=1.0)
+    prob_bullish: float | None = Field(default=None, ge=0.0, le=1.0)
+    prob_neutral: float | None = Field(default=None, ge=0.0, le=1.0)
+    prob_bearish: float | None = Field(default=None, ge=0.0, le=1.0)
+    entropy: float | None = Field(default=None, ge=0.0)
+    calibrated_confidence: float | None = Field(default=None, ge=0.0, le=1.0)
+    is_abstained: bool = False
+    abstain_reason: str | None = None
+    text_hash: str = ""
     relevance: float = Field(ge=0.0, le=1.0)
     is_opinion: bool = True
     is_rumor: bool = False
@@ -53,6 +61,11 @@ class BucketSentiment(BaseModel):
     disagreement: float = Field(ge=0.0)
     mention_z: float
     coverage_ok: bool
+    n_abstained: int = Field(default=0, ge=0)
+    days_with_posts: int = Field(default=0, ge=0)
+    coverage_score: float = Field(default=1.0, ge=0.0, le=1.0)
+    has_truncated_source: bool = False
+    effective_weight_scale: float = Field(default=1.0, ge=0.0, le=1.0)
 
     @field_validator("asof_utc")
     @classmethod

@@ -464,3 +464,164 @@ def test_zh_slang_rescue_and_v2_ensemble_features(tmp_path: Path):
         assert feat["retail_s_mom_1d"].isna().all()
     finally:
         store.close()
+
+
+def test_p0_p2_gold_uniqueness_url_safety_abstention_panel_eval_and_manifest(tmp_path: Path):
+    from hsp.eval import (
+        benjamini_hochberg_fdr,
+        date_clustered_directional_test,
+        date_clustered_dm_hln,
+    )
+    from hsp.ingest.market import normalize_historical_actor_rows
+    from hsp.models.forecasting import evaluate_sentiment_ablation
+    from hsp.reports import generate_run_manifest
+    from hsp.sentiment import (
+        SentimentResult,
+        aggregate_sentiment_buckets,
+        classify_lexicon,
+        evaluate_sentiment_predictions,
+        export_versioned_public_gold,
+    )
+    from validation.data_quality import run_full_quality_audit
+
+    reg = UniverseRegistry.from_yaml(ROOT / "config" / "universe.yaml")
+    # 1. URL-domain matching bug fix: premium.naver.com link without NAVER stock mention must NOT match 035420.KS
+    hits = reg.resolve_aliases("하이젠알앤엠 데이터센터 로봇 수주 https://contents.premium.naver.com/test/123", "KRX")
+    assert all(tk != "035420.KS" for tk, _ in hits)
+
+    # 2. Gold evaluator must fail fast on duplicate keys and return confusion matrix / per-class / calibration
+    gold_df = pd.DataFrame(
+        [
+            {"post_id": "p1", "matched_ticker": "005930.KS", "gold_stance": "bullish", "lang_bucket": "kr", "source": "naver"},
+            {"post_id": "p2", "matched_ticker": "005930.KS", "gold_stance": "bearish", "lang_bucket": "kr", "source": "naver"},
+            {"post_id": "p3", "matched_ticker": "0700.HK", "gold_stance": "neutral", "lang_bucket": "zh", "source": "lihkg"},
+        ]
+    )
+    pred_df = pd.DataFrame(
+        [
+            {"post_id": "p1", "ticker": "005930.KS", "backend": "hf_hybrid", "stance": "bullish", "prob_bullish": 0.75, "prob_neutral": 0.15, "prob_bearish": 0.10, "is_abstained": False},
+            {"post_id": "p2", "ticker": "005930.KS", "backend": "hf_hybrid", "stance": "bearish", "prob_bullish": 0.10, "prob_neutral": 0.20, "prob_bearish": 0.70, "is_abstained": False},
+            {"post_id": "p3", "ticker": "0700.HK", "backend": "hf_hybrid", "stance": "neutral", "prob_bullish": 0.20, "prob_neutral": 0.60, "prob_bearish": 0.20, "is_abstained": True},
+        ]
+    )
+    ev = evaluate_sentiment_predictions(gold_df, pred_df, strict_complete=True)
+    assert ev["accuracy"] == 1.0 and ev["coverage_rate"] == round(2 / 3, 4)
+    assert ev["calibration"]["ece_10bin"] >= 0.0
+    assert ev["confusion_matrix"]["bullish"]["bullish"] == 1
+
+    dup_gold = pd.concat([gold_df, gold_df.iloc[:1]], ignore_index=True)
+    with pytest.raises(ValueError, match="Duplicate"):
+        evaluate_sentiment_predictions(dup_gold, pred_df)
+    dup_pred = pd.concat([pred_df, pred_df.iloc[:1]], ignore_index=True)
+    with pytest.raises(ValueError, match="Duplicate"):
+        evaluate_sentiment_predictions(gold_df, dup_pred)
+
+    # 3. Public versioned gold export includes rubric metadata + SHA-256 provenance
+    raw_g = tmp_path / "gold_in.csv"
+    gold_df.assign(
+        blind_id=["G001", "G002", "G003"],
+        source_stream=["retail_social", "retail_social", "retail_social"],
+        exchange=["KRX", "KRX", "HKEX"],
+        created_at_utc=["2026-12-07T00:00:00Z"] * 3,
+        text_clean=["삼성전자 매수 user@example.com", "SK하이닉스 데드크로스 하락장", "騰訊觀察"],
+        gold_notes=["", "technical bear", ""],
+    ).to_csv(raw_g, index=False)
+    man = export_versioned_public_gold(raw_g, tmp_path / "pub.csv", tmp_path / "pub_man.json")
+    assert man["n_rows"] == 3 and len(man["provenance_sha256"]) == 64
+    assert "user@example.com" not in (tmp_path / "pub.csv").read_text(encoding="utf-8")
+
+    # 4. KR rescue + sarcasm abstention gate
+    ts = datetime(2026, 12, 7, 4, 0, tzinfo=UTC)
+    clf = HybridLocalTransformerClassifier(cache_path=tmp_path / "hf_kr.jsonl")
+    mock_kr = MagicMock()
+    mock_kr.model_id = "snunlp/test"
+    mock_kr.classify_batch.side_effect = lambda items, backend_label=None: [
+        SentimentResult(
+            post_id=it[0],
+            ticker=it[1],
+            backend="hf_hybrid",
+            model_version="snunlp/test",
+            prompt_version="hf-v2",
+            stance="neutral",
+            score=0.0,
+            confidence=0.80,
+            prob_bullish=0.10,
+            prob_neutral=0.80,
+            prob_bearish=0.10,
+            entropy=0.639,
+            calibrated_confidence=0.80,
+            relevance=it[4],
+            created_at_utc=it[3],
+        )
+        for it in items
+    ]
+    clf._models["kr"] = mock_kr
+    kr_res = clf.classify_batch(
+        [
+            ("k1", "000660.KS", "데드크로스 월봉 하락장 작살나겟네", ts, 0.85),
+            ("k2", "035720.KS", "제일 웃긴말이 뭔지 아냐 ㅋㅋㅋ /s", ts, 0.85),
+        ]
+    )
+    assert kr_res[0].stance == "bearish" and kr_res[0].prompt_version == "hf-v2+kr-lex" and kr_res[0].is_abstained is False
+    assert kr_res[1].is_abstained is True and kr_res[1].abstain_reason == "SARCASM_SUSPECTED"
+
+    # 5. OHLC clamping flag + panel evaluation / BH-FDR / run_manifest count reconciliation
+    hk_asset = reg.get_asset("0700.HK")
+    clamped_bars = normalize_historical_actor_rows(
+        [{"symbol": "0700.HK", "date": "2026-12-08", "open": 340.0, "high": 335.0, "low": 345.0, "close": 349.0, "volume": 1000}],
+        hk_asset,
+    )
+    assert clamped_bars and clamped_bars[0].ohlc_clamped is True and "HIGH_LT_BODY" in clamped_bars[0].validation_flags
+
+    dates = [date(2026, 1, d) for d in range(1, 21) if date(2026, 1, d).weekday() < 5]
+    y_p = np.array([0.01 if i % 2 == 0 else -0.01 for i in range(len(dates))])
+    assert date_clustered_directional_test(y_p, y_p, dates)["dir_ci95_hi"] == 1.0
+    assert date_clustered_dm_hln(y_p, y_p, -y_p, dates)["n_dates"] == float(len(dates))
+    assert benjamini_hochberg_fdr([0.01, 0.04, 0.5])[0] == 0.03
+
+    store = DuckDBStore(tmp_path / "man.duckdb", tmp_path / "p_man")
+    try:
+        store.upsert_price_bars(_synthetic_panel(reg, n_days=300))
+        ok_post = SocialPost(
+            post_id="sp_ok",
+            source="naver",
+            exchange="KRX",
+            run_id="r1",
+            native_id="1",
+            matched_ticker="005930.KS",
+            matched_via="board",
+            text_raw="삼성전자 실적 반등",
+            text_clean="삼성전자 실적 반등",
+            created_at_utc=ts,
+            created_at_local=ts.replace(tzinfo=None),
+            available_at_utc=ts,
+            first_seen_at_utc=ts,
+            session_date=date(2026, 12, 7),
+            engagement_snapshot_utc=ts,
+            author_hash="h1",
+            data_origin=DataOrigin.MOCK,
+        )
+        short_post = ok_post.model_copy(
+            update={"post_id": "sp_empty", "native_id": "2", "text_raw": "ok", "text_clean": "ok"}
+        )
+        store.upsert_social_posts([ok_post, short_post])
+        store.upsert_sentiment_posts([classify_lexicon("sp_ok", "005930.KS", "삼성전자 실적 반등", ts)])
+        aggregate_sentiment_buckets(store, reg, backend="lexicon")
+
+        dq = run_full_quality_audit(store, reg, tmp_path / "rep")
+        assert dq.valid_unique_rows == 1 and dq.quarantined_non_dup_rows == 1
+        assert dq.market_validation["total_price_bars"] == 3000
+        man_out = generate_run_manifest(store, reg, tmp_path / "rep", quality_summary=dq.to_dict(), base_dir=ROOT)
+        assert man_out["stage_counts"]["social_valid_unique_count"] == 1
+
+        # A2: verify predict_next_session gates News + sparse Social off by default
+        feat = build_asof_feature_matrix(store, reg, sr_tail_rows=5, export_parquet=False)
+        wf = run_purged_walk_forward(feat, min_train_dates=252, test_window_dates=21, embargo_dates=1)
+        assert "validation_vs_untouched_test" in wf and "diagnostics" in wf and "by_ticker" in wf["conformal"]
+        ab = evaluate_sentiment_ablation(feat, wf)
+        preds = predict_next_session(
+            store, reg, feat, wf, ledger_path=tmp_path / "led.jsonl", allow_mock=True, ablation_result=ab
+        )
+        assert all(r.model_id == "PriceCore_Ensemble_v2_Conformal" for r in preds)
+    finally:
+        store.close()

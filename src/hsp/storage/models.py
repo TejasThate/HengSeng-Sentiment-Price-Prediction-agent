@@ -189,6 +189,8 @@ class PriceBar(BaseModel):
     currency: str
     source: str
     fetched_at_utc: datetime
+    ohlc_clamped: bool = False
+    validation_flags: str = ""
     data_origin: DataOrigin = DataOrigin.HISTORICAL
 
     @field_validator("ts_utc", "fetched_at_utc")
