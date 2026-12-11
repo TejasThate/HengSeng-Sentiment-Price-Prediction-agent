@@ -868,7 +868,7 @@ def score_sentiment(
                     openai_api_key=oai_key,
                     cache_path=base / "data" / "cache" / "sentiment_llm_cache.jsonl",
                     known_secrets=secrets.secret_values(),
-                    request_delay_sec=0.35,
+                    request_delay_sec=1.5,
                 )
                 if resolved_hybrid != "local"
                 else None

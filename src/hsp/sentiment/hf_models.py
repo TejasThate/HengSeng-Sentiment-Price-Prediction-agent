@@ -17,7 +17,7 @@ from hsp.sentiment.lexicon import (
     compute_prob_entropy,
     compute_text_hash,
 )
-from hsp.sentiment.llm import llm_stance_to_probs
+from hsp.sentiment.llm import QuotaExhaustedLLMError, llm_stance_to_probs
 from hsp.sentiment.models import SentimentResult
 
 log = get_logger("hsp.sentiment.hf_models")
@@ -557,6 +557,7 @@ class HybridLocalTransformerClassifier:
                 candidates = candidates[: max(0, int(self.max_llm_escalations))]
 
             known_secrets = list(getattr(self.llm_classifier, "known_secrets", []) or [])
+            consecutive_errors = 0
             for _, idx in candidates:
                 pid, ticker, text, ts, _ = items[idx]
                 layer1_res = final_results[idx]
@@ -568,6 +569,7 @@ class HybridLocalTransformerClassifier:
                         text=text,
                         created_at_utc=ts,
                     )
+                    consecutive_errors = 0
                     fused = self._fuse_with_llm(layer1_res, llm_res, sarcasm=sarcasm)
                     final_results[idx] = fused
                     stats["llm_escalated"] += 1
@@ -575,9 +577,19 @@ class HybridLocalTransformerClassifier:
                         stats["llm_rescued_from_abstain"] += 1
                     elif fused.abstain_reason == "LLM_PROMO_OR_OFFTOPIC":
                         stats["llm_rejected_offtopic"] += 1
+                except QuotaExhaustedLLMError as exc:
+                    stats["llm_errors"] += 1
+                    stats["llm_quota_exhausted"] = True
+                    log.warning("Stopping Layer-2 LLM escalation due to quota exhaustion: %s", redact(str(exc), known_secrets))
+                    break
                 except Exception as exc:
                     stats["llm_errors"] += 1
+                    consecutive_errors += 1
                     log.warning("Layer-2 LLM escalation fallback to Layer-1 HF (%s): %s", ticker, redact(str(exc), known_secrets))
+                    if consecutive_errors >= 5:
+                        stats["llm_quota_exhausted"] = True
+                        log.warning("Stopping Layer-2 LLM escalation after %d consecutive errors.", consecutive_errors)
+                        break
 
         self.last_run_stats = stats
         return final_results

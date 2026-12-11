@@ -27,7 +27,7 @@ pytest -v
 
 ## 2. Apify Actors & External API Registry
 
-All market, social, and news ingestion uses **only** official **Apify** actors and **Exa** search (`exa-py`). Sentiment routing (`hf_hybrid`) is a two-layer engine: **Layer 1** runs cached open-weights HuggingFace models (`ProsusAI/finbert`, `snunlp/KR-FinBert-SC`, `hw2942/bert-base-chinese-finetuning-financial-news-sentiment-v2`), and **Layer 2** automatically activates selective `gemini-2.5-flash` escalation (`--hybrid-mode auto|selective|all`) whenever `GEMINI_API_KEY` is present in `.env` to resolve sarcasm, ambiguous entropy, and low-confidence ZH/KR forum slang.
+All market, social, and news ingestion uses **only** official **Apify** actors and **Exa** search (`exa-py`). Sentiment routing (`hf_hybrid`) is a two-layer engine: **Layer 1** runs cached open-weights HuggingFace models (`ProsusAI/finbert`, `snunlp/KR-FinBert-SC`, `hw2942/bert-base-chinese-finetuning-financial-news-sentiment-v2`), and **Layer 2** selectively activates `gemini-3.5-flash` (fallback `gemini-3.5-flash-lite`) escalation (`--hybrid-mode auto|selective|all`) whenever `GEMINI_API_KEY` is present in `.env` to resolve sarcasm, ambiguous entropy, and low-confidence ZH/KR forum slang.
 
 | Exchange | Stream | Actor / API Slug | Canonical Actor ID | Notes |
 |---|---|---|---|---|

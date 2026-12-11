@@ -18,9 +18,9 @@ A reproducible, leakage-safe multi-exchange (`HKEX` + `KRX`) financial sentiment
 |---|---|---|
 | **Multi-Exchange Asset Universe** | 5 HKEX (`0700.HK`, `9988.HK`, `1810.HK`, `3690.HK`, `1211.HK`) & 5 KRX (`005930.KS`, `000660.KS`, `035420.KS`, `035720.KS`, `005380.KS`) | [`config/universe.yaml`](config/universe.yaml) · `12,261` daily bars |
 | **2+ Social Sources / Exchange + Exa** | HKEX: `LIHKG` + vetted institutional `Telegram`; KRX: `Naver 종목토론실` + vetted `Telegram`; `Exa.com` news | `906` valid unique social posts · `359` news items (`249` high-conf) |
-| **Multilingual Sentiment & Position** | Two-layer hybrid: Layer-1 `FinBERT` + `KR-FinBert-SC` + `ZH-FinBERT`, Layer-2 selective `gemini-2.5-flash` escalation (auto when `GEMINI_API_KEY` is set), Empirical Bayes (`τ=5.0`) + Kish shrinkage, regex position & `S/R` levels | `gold-75-v1` (`n=73`, Layer-1 HF baseline): `67.1%` Acc / `0.671` Macro-F1 (see caveat) |
+| **Multilingual Sentiment & Position** | Two-layer hybrid: Layer-1 `FinBERT` + `KR-FinBert-SC` + `ZH-FinBERT`, Layer-2 selective `gemini-3.5-flash-lite` (`151` escalated, `86` rescued), Empirical Bayes (`τ=5.0`), regex position & `S/R` levels | `gold-75-v1` (`n=73`): `69.9%` Acc / `0.698` Macro-F1 (`+2.7pp` over HF alone) |
 | **Causal Walk-Forward & Conformal** | 35-feature `PriceCore_Ensemble_v2` across `46` purged folds (`9,216` OOS obs) + rolling per-ticker conformal `80%`/`90%` bands | `RMSE 0.02862` · Conformal `80.0%–81.5%` / `90.0%–91.6%` |
-| **Statistical Honesty Gate** | Date-clustered Diebold–Mariano tests + Benjamini–Hochberg FDR across 10 models; sparse `7`-session sentiment overlays gated **off** | `PriceOnly` (`0.02253`) beats `PlusSocial` (`0.02314`) & `PlusNews` (`0.02358`) |
+| **Statistical Honesty Gate** | Date-clustered Diebold–Mariano tests + Benjamini–Hochberg FDR across 10 models; sparse `7`-session sentiment overlays gated **off** | `PriceOnly` (`0.02253`) beats `PlusSocial` (`0.02300`) & `PlusNews` (`0.02357`) |
 | **Prospective `n+1` Verification** | Append-only SHA-256 hash-chained `prediction_ledger.jsonl` & `realized_checks.jsonl` scoring finalized bars post-close | `20/20` bands hit · `12-08`: `3/10` (`2.13%` err) -> `12-09`: `6/10` (`1.36%` err) |
 
 ### Key Engineering Principles
@@ -50,7 +50,7 @@ flowchart LR
     subgraph NLP["3. Two-Layer Hybrid Sentiment"]
         direction TB
         HF["Layer 1: EN FinBERT · KR-FinBert · ZH-FinBERT<br/>No-Lookahead Lexicon Rescue"]
-        GEM["Layer 2: Selective Gemini 2.5 Flash<br/>Escalates Sarcasm & Low-Conf Cases"]
+        GEM["Layer 2: Selective Gemini 3.5 Flash-Lite<br/>Escalates Sarcasm & Low-Conf Cases"]
         SHR["Kish + Empirical Bayes (tau=5)<br/>Abstain Gate & Position Extractor"]
     end
 
@@ -242,9 +242,9 @@ From [`reports/generated/metrics.json`](reports/generated/metrics.json):
 | Variant | RMSE (LogRet) | `R²_OS` vs Zero | Dir Acc | `DM_clust` vs PriceOnly (`p`) | Production Status |
 |---|---:|---:|---:|---:|---|
 | **`PriceOnly`** | **`0.022534`** | **`+0.03686`** | **`54.24%`** | `0.00 (1.000)` | **Active Default** |
-| `PlusSocial` | `0.023138` | `-0.01542` | `52.54%` | `-1.48 (0.190)` *(unclust `p=0.099`)* | Gated **OFF** |
-| `PlusBoth` | `0.023235` | `-0.02397` | `52.54%` | `-1.33 (0.231)` *(unclust `p=0.039`)* | Gated **OFF** |
-| `PlusNews` | `0.023579` | `-0.05450` | `50.85%` | `-1.51 (0.181)` *(unclust `p=0.035`)* | Disabled |
+| `PlusSocial` | `0.022999` | `-0.00326` | `55.93%` | `-0.67 (0.526)` *(unclust `p=0.351`)* | Gated **OFF** |
+| `PlusBoth` | `0.023132` | `-0.01494` | `54.24%` | `-0.94 (0.383)` *(unclust `p=0.118`)* | Gated **OFF** |
+| `PlusNews` | `0.023568` | `-0.05354` | `50.85%` | `-1.50 (0.185)` *(unclust `p=0.038`)* | Disabled |
 
 #### Prospective `n+1` Live Verification ([`realized_checks.jsonl`](reports/generated/realized_checks.jsonl))
 | Session Date | Model Rev | Tickers Scored | Direction HITs | Mean Abs Price Err% | 80% Conformal In-Band | 90% Conformal In-Band |
@@ -261,11 +261,12 @@ From [`reports/generated/metrics.json`](reports/generated/metrics.json):
 
 Evaluated against [`reports/generated/gold_eval_75_v1.csv`](reports/generated/gold_eval_75_v1.csv) under [`docs/LABELING_RUBRIC.md`](docs/LABELING_RUBRIC.md) ([`gold_evaluation.json`](reports/generated/gold_evaluation.json), [`gold_eval_manifest.json`](reports/generated/gold_eval_manifest.json)):
 
-- **Overall (`n = 73` matched of `75`; `2` unmatched keys):** Accuracy **`67.12%`** (`95% CI [55.7%, 76.8%]`), Macro-F1 **`0.6706`**, Cohen's `κ = 0.5034`, Calibration `ECE = 0.2062`; Selective accuracy at `75.34%` coverage (`18` abstained): `65.45%`.
-- **By Language:** English (`n=25`): `68.00%` Acc (`0.6825` F1) · Chinese (`n=23`): `69.57%` Acc (`0.6833` F1) · Korean (`n=25`): `64.00%` Acc (`0.6359` F1).
-- **Chronological Korean Error Analysis (`korean_error_analysis.json`, `60%` dev / `40%` untouched holdout before `2026-12-07 06:33:46 UTC`):** Zero-lookahead phrase/negation/sarcasm rescue + calibration raised `KR-FinBert` accuracy on `dev (n=15)` from `60.0%` -> `66.7%`, and on `untouched holdout (n=10)` from `30.0%` (`0.2879` F1) -> **`50.0%`** (`0.4667` F1).
+- **Live Layer-2 Escalation (`gemini-3.5-flash-lite`, selective):** `151 / 1,265` tricky posts escalated (`0` errors), **`86` posts rescued** from Layer-1 HF abstentions (`231 -> 147` abstained across the corpus), and **`52` promo/off-topic rows rejected**.
+- **Overall (`n = 73` matched of `75`; `2` unmatched keys):** Accuracy **`69.86%`** (`95% CI [58.6%, 79.2%]`), Macro-F1 **`0.6978`**, Cohen's `κ = 0.5466`, Calibration `Brier = 0.5342` / `ECE = 0.1941`; Non-abstained coverage `80.82%` (`14` abstained) — up from `67.12%` Acc / `0.6706` F1 / `75.34%` coverage on Layer-1 HF alone.
+- **By Language:** English (`n=25`): **`72.00%`** Acc (`0.7242` F1, `84.0%` cov) · Chinese (`n=23`): `69.57%` Acc (`0.6833` F1, `65.2%` cov) · Korean (`n=25`): **`68.00%`** Acc (`0.6798` F1, `92.0%` cov); Naver social slice reached `75.00%` Acc (`0.7504` F1, `100%` cov).
+- **Chronological Korean Layer-1 Error Analysis (`korean_error_analysis.json`, `60%` dev / `40%` untouched holdout before `2026-12-07 06:33:46 UTC`):** Zero-lookahead phrase/negation/sarcasm rescue + calibration raised Layer-1 `KR-FinBert` accuracy on `dev (n=15)` from `60.0%` -> `66.7%`, and on `untouched holdout (n=10)` from `30.0%` (`0.2879` F1) -> **`50.0%`** (`0.4667` F1).
 - **Mandatory Disclosures & Limitations:**
-  1. **Gold Provenance:** `gold-75-v1` (`31` neutral, `25` bullish, `19` bearish) was drafted with Claude Code assistance (`human_verified_claude_draft`, `n=1` rater) without viewing HF predictions, and includes `4` bare-URL rows and `3` flagged off-target rows (`inter_annotator_kappa_available = false`). Treat `67.1%` as a baseline diagnostic; formal claims require a clean bare-URL-filtered `>= 100/lang` multi-rater holdout (`hsp gold-blind --exclude-csv reports/generated/gold_eval_75_v1.csv`).
+  1. **Gold Provenance:** `gold-75-v1` (`31` neutral, `25` bullish, `19` bearish) was drafted with Claude Code assistance (`human_verified_claude_draft`, `n=1` rater) without viewing HF or Gemini predictions, and includes `4` bare-URL rows and `3` flagged off-target rows (`inter_annotator_kappa_available = false`). Treat `69.9%` as a baseline diagnostic; formal claims require a clean bare-URL-filtered `>= 100/lang` multi-rater holdout (`hsp gold-blind --exclude-csv reports/generated/gold_eval_75_v1.csv`).
   2. **Chinese Model Tradeoff:** Uses `hw2942/bert-base-chinese-finetuning-financial-news-sentiment-v2` (`409 MB` disk-budget swap), weaker on colloquial LIHKG Cantonese slang (`20%` non-abstained coverage on LIHKG vs `97.6%` on Exa news).
   3. **Privacy & Key Safety:** `.env`, raw Apify/Exa payloads, and DuckDB binaries are excluded from version control and checked in CI; author handles are hashed (`sha256` prefix) in public outputs per [`docs/SECURITY.md`](docs/SECURITY.md).
 

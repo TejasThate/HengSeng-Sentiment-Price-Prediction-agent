@@ -1,7 +1,7 @@
 {
   "manifest_version": "1.0",
-  "generated_at_utc": "2026-12-11T13:55:53.129078+00:00",
-  "code_revision": "8598c7d",
+  "generated_at_utc": "2026-12-11T15:42:36.472760+00:00",
+  "code_revision": "0b10613",
   "data_snapshot_id": "456cec03029672eb",
   "latest_bar_session": "2026-12-09",
   "rubric_version": "rubric-v2.1",
@@ -10,6 +10,7 @@
     "sentiment_en": "ProsusAI/finbert",
     "sentiment_kr": "snunlp/KR-FinBert-SC",
     "sentiment_zh": "hw2942/bert-base-chinese-finetuning-financial-news-sentiment-v2",
+    "sentiment_llm_hybrid": "active (151/1265 Layer-2 LLM fused rows)",
     "forecasting_core": "PriceCore_Ensemble_v2_Conformal"
   },
   "overlay_policy": {
@@ -26,7 +27,7 @@
       "telegram": 171
     },
     "sentiment_posts_scored": 1265,
-    "sentiment_posts_abstained": 231,
+    "sentiment_posts_abstained": 147,
     "news_total_count": 359,
     "news_high_med_conf_count": 249,
     "price_bars_count": 12261

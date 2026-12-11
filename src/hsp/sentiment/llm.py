@@ -53,15 +53,19 @@ class LLMClassificationPayload(BaseModel):
 
 
 class _RetryableLLMError(IngestionError):
-    """Internal sentinel for transient 429/5xx HTTP errors retried via tenacity."""
+    """Internal sentinel for transient RPM/5xx HTTP errors retried via tenacity."""
+
+
+class QuotaExhaustedLLMError(IngestionError):
+    """Non-retryable daily/plan quota exhaustion so batch loops stop waiting immediately."""
 
 
 def _is_retryable_llm_error(exc: BaseException) -> bool:
-    """Retry transient network/429/5xx failures, but fail fast on invalid config or auth errors."""
+    """Retry transient network/RPM 429/5xx failures, fail fast on auth or daily quota exhaustion."""
+    if isinstance(exc, (ConfigError, QuotaExhaustedLLMError)):
+        return False
     if isinstance(exc, _RetryableLLMError):
         return True
-    if isinstance(exc, ConfigError):
-        return False
     return isinstance(exc, (httpx.TimeoutException, httpx.ConnectError, httpx.ReadError))
 
 
@@ -88,7 +92,8 @@ class CachedLLMClassifier:
         gemini_api_key: str | None = None,
         openai_api_key: str | None = None,
         cache_path: Path = Path("data/cache/sentiment_llm_cache.jsonl"),
-        gemini_model: str = "gemini-2.5-flash",
+        gemini_model: str = "gemini-3.5-flash-lite",
+        gemini_fallback_models: tuple[str, ...] = ("gemini-3.1-flash-lite", "gemini-flash-latest"),
         openai_model: str = "gpt-4o-mini",
         known_secrets: list[str] | None = None,
         request_delay_sec: float = 0.0,
@@ -97,6 +102,7 @@ class CachedLLMClassifier:
         self.openai_api_key = (openai_api_key or "").strip() or None
         self.cache_path = cache_path
         self.gemini_model = gemini_model
+        self.gemini_fallback_models = gemini_fallback_models
         self.openai_model = openai_model
         self.known_secrets = known_secrets or []
         self.request_delay_sec = max(0.0, float(request_delay_sec))
@@ -166,10 +172,6 @@ class CachedLLMClassifier:
         try:
             self._last_request_monotonic = time.monotonic()
             if self.provider == "gemini":
-                url = (
-                    f"https://generativelanguage.googleapis.com/v1beta/models/"
-                    f"{self.gemini_model}:generateContent"
-                )
                 body = {
                     "systemInstruction": {"parts": [{"text": _SYSTEM_PROMPT}]},
                     "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
@@ -193,15 +195,43 @@ class CachedLLMClassifier:
                         },
                     },
                 }
-                resp = httpx.post(
-                    url,
-                    headers={"x-goog-api-key": self.gemini_api_key or "", "Content-Type": "application/json"},
-                    json=body,
-                    timeout=30.0,
-                )
-                resp.raise_for_status()
-                raw_json = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
-                return json.loads(raw_json)
+                models_to_try = [self.gemini_model] + [
+                    m for m in self.gemini_fallback_models if m != self.gemini_model
+                ]
+                last_resp: httpx.Response | None = None
+                for candidate_model in models_to_try:
+                    url = (
+                        f"https://generativelanguage.googleapis.com/v1beta/models/"
+                        f"{candidate_model}:generateContent"
+                    )
+                    resp = httpx.post(
+                        url,
+                        headers={"x-goog-api-key": self.gemini_api_key or "", "Content-Type": "application/json"},
+                        json=body,
+                        timeout=45.0,
+                    )
+                    last_resp = resp
+                    if resp.status_code == 404:
+                        log.warning("Gemini model '%s' returned 404 NOT_FOUND; trying fallback.", candidate_model)
+                        continue
+                    if resp.status_code == 429 and (
+                        "PerDay" in resp.text or ("free_tier" in resp.text and "PerMinute" not in resp.text)
+                    ):
+                        log.warning("Gemini model '%s' hit free-tier daily quota; switching model.", candidate_model)
+                        continue
+                    resp.raise_for_status()
+                    if candidate_model != self.gemini_model:
+                        self.gemini_model = candidate_model
+                        self.model_version = candidate_model
+                    raw_json = resp.json()["candidates"][0]["content"]["parts"][0]["text"]
+                    return json.loads(raw_json)
+                if last_resp is not None:
+                    if last_resp.status_code == 429:
+                        raise QuotaExhaustedLLMError(
+                            f"All configured Gemini models exhausted free-tier quota: {last_resp.text[:240]}"
+                        )
+                    last_resp.raise_for_status()
+                raise IngestionError("No reachable Gemini model succeeded.")
 
             # OpenAI structured JSON mode
             from openai import OpenAI
@@ -218,6 +248,8 @@ class CachedLLMClassifier:
             )
             content = completion.choices[0].message.content or "{}"
             return json.loads(content)
+        except QuotaExhaustedLLMError:
+            raise
         except httpx.HTTPStatusError as exc:
             safe_msg = redact(str(exc), self.known_secrets)
             if exc.response.status_code in (408, 429, 500, 502, 503, 504):

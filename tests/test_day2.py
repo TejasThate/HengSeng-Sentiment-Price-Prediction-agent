@@ -209,7 +209,7 @@ def test_cached_llm_classifier_security_and_cache_hit(tmp_path: Path):
 
     with respx.mock(assert_all_called=True) as mock_http:
         route = mock_http.post(
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
         ).mock(return_value=httpx.Response(200, json=mock_payload))
 
         clf = CachedLLMClassifier(gemini_api_key="AIzaFakeTestKey123", cache_path=cache_file)

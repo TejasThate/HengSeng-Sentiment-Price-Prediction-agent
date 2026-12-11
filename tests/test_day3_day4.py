@@ -834,7 +834,7 @@ def test_hf_gemini_hybrid_selective_escalation_and_manifest(tmp_path: Path):
 
     with respx.mock(assert_all_called=True) as mock_http:
         route = mock_http.post(
-            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent"
         ).mock(side_effect=_gemini_handler)
         out = clf.classify_batch(items)
 
@@ -843,7 +843,7 @@ def test_hf_gemini_hybrid_selective_escalation_and_manifest(tmp_path: Path):
     assert out[0].model_version == "ProsusAI/finbert" and not out[0].is_abstained
     assert out[1].is_abstained and out[1].abstain_reason == "LOW_ENTITY_RELEVANCE"
     assert out[2].stance == "bearish" and out[2].score == -0.82
-    assert not out[2].is_abstained and "gemini-2.5-flash" in out[2].model_version
+    assert not out[2].is_abstained and "gemini-3.5-flash-lite" in out[2].model_version
     assert out[2].text_en.startswith("Sarcastic congrats")
     assert out[3].is_abstained and out[3].abstain_reason == "LLM_PROMO_OR_OFFTOPIC"
     assert clf.last_run_stats["llm_escalated"] == 2
