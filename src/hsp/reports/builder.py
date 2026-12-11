@@ -33,14 +33,14 @@ _HTML_TEMPLATE = Template(
       --bull: #10b981; --bear: #ef4444; --flat: #f59e0b; --accent: #38bdf8;
     }
     body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); }
-    .wrap { max-width: 1280px; margin: 0 auto; padding: 24px; }
+    .wrap { max-width: 1360px; margin: 0 auto; padding: 24px; }
     .banner-real { background: #064e3b; border: 1px solid #10b981; color: #d1fae5; padding: 10px 16px; border-radius: 8px; margin-bottom: 18px; font-size: 13px; }
     .banner-mock { background: #7f1d1d; border: 2px solid #ef4444; color: #fee2e2; padding: 12px 16px; border-radius: 8px; margin-bottom: 18px; font-weight: 600; }
     header { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; border-bottom: 1px solid var(--border); padding-bottom: 14px; margin-bottom: 22px; }
     h1 { margin: 0; font-size: 24px; color: #fff; }
     .meta { color: var(--muted); font-size: 13px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 18px; margin-bottom: 24px; }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(560px, 1fr)); gap: 18px; margin-bottom: 24px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; overflow: hidden; min-width: 0; }
     .card h2 { margin: 0 0 12px 0; font-size: 16px; color: var(--accent); }
     table { width: 100%; border-collapse: collapse; font-size: 13px; }
     th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border); }
@@ -256,6 +256,21 @@ _HTML_TEMPLATE = Template(
     </p>
   </div>
 </div>
+<script>
+(function() {
+  function fitCharts() {
+    if (!window.Plotly) return;
+    document.querySelectorAll(".card .plotly-graph-div").forEach(function(gd) {
+      var card = gd.closest(".card");
+      if (!card) return;
+      var w = Math.max(280, card.clientWidth - 36);
+      window.Plotly.relayout(gd, { width: w });
+    });
+  }
+  window.addEventListener("load", fitCharts);
+  window.addEventListener("resize", fitCharts);
+})();
+</script>
 </body>
 </html>"""
 )
@@ -411,14 +426,17 @@ def _make_charts(rows: list[dict[str, Any]]) -> tuple[str, str, str]:
             )
         ]
     )
+    max_mentions = max(mentions, default=10)
     fig1.update_layout(
         template="plotly_dark",
+        width=580,
+        autosize=True,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        margin=dict(l=80, r=20, t=20, b=40),
-        height=300,
+        margin=dict(l=92, r=28, t=24, b=48),
+        height=320,
         yaxis=dict(autorange="reversed"),
-        xaxis_title="Valid Social Mentions (10d)",
+        xaxis=dict(title="Valid Social Mentions (10d)", range=[0, max(10.0, max_mentions * 1.25)]),
     )
 
     ret_vals = [r["sentiment_score"] for r in rows]
@@ -432,16 +450,23 @@ def _make_charts(rows: list[dict[str, Any]]) -> tuple[str, str, str]:
     )
     fig2.update_layout(
         template="plotly_dark",
+        width=580,
+        autosize=True,
         barmode="group",
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        margin=dict(l=40, r=20, t=20, b=40),
-        height=300,
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0.0),
+        margin=dict(l=58, r=24, t=48, b=68),
+        height=320,
+        xaxis=dict(tickangle=-25),
         yaxis_title="Shrunk Sentiment [-1, +1]",
     )
 
     fc_tks = [r["ticker"] for r in rows if r["pred_price"] is not None]
     fc_lr = [r["pred_logret_pct"] for r in rows if r["pred_price"] is not None]
+    y_min = min(fc_lr, default=-0.5)
+    y_max = max(fc_lr, default=0.5)
+    pad = max(0.15, (y_max - y_min) * 0.25)
     fig3 = go.Figure(
         data=[
             go.Bar(
@@ -450,22 +475,32 @@ def _make_charts(rows: list[dict[str, Any]]) -> tuple[str, str, str]:
                 marker_color=["#10b981" if v >= 0 else "#ef4444" for v in fc_lr],
                 text=[f"{v:+.2f}%" for v in fc_lr],
                 textposition="outside",
+                cliponaxis=False,
             )
         ]
     )
     fig3.update_layout(
         template="plotly_dark",
+        width=580,
+        autosize=True,
         paper_bgcolor="rgba(0,0,0,0)",
         plot_bgcolor="rgba(0,0,0,0)",
-        margin=dict(l=40, r=20, t=20, b=40),
-        height=300,
-        yaxis_title="Predicted Next-Session Return (%)",
+        margin=dict(l=58, r=24, t=34, b=68),
+        height=320,
+        xaxis=dict(tickangle=-25),
+        yaxis=dict(
+            title="Predicted Next-Session Return (%)",
+            range=[y_min - pad, y_max + pad],
+            zeroline=True,
+            zerolinecolor="#475569",
+        ),
     )
 
+    cfg = {"responsive": True, "displayModeBar": False}
     return (
-        fig1.to_html(full_html=False, include_plotlyjs=False),
-        fig2.to_html(full_html=False, include_plotlyjs=False),
-        fig3.to_html(full_html=False, include_plotlyjs=False),
+        fig1.to_html(full_html=False, include_plotlyjs=False, config=cfg),
+        fig2.to_html(full_html=False, include_plotlyjs=False, config=cfg),
+        fig3.to_html(full_html=False, include_plotlyjs=False, config=cfg),
     )
 
 

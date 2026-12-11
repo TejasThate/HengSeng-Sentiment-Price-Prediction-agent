@@ -1,29 +1,73 @@
-# Reproducibility & Actor Registry (`R-22`)
+# Reproducibility & Reviewer Verification Guide (`R-22`)
 
-All market, social, and news ingestion uses **only** the official assessment platforms (**Apify** and **Exa**, plus optional **Tavily**), while default local NLP scoring (`hf_hybrid`) requires no extra paid LLM keys.
+This project is structured so a technical reviewer can verify **everything offline in under 60 seconds** without spending Apify/Exa credits, **or** execute the full live ingestion & prediction pipeline end-to-end using `.env` keys.
 
-## Apify Actors Used
+---
 
-| Exchange | Stream | Actor Slug | Canonical Actor ID | Notes |
+## 1. Fast Offline Verification (Zero API Keys Required)
+
+```powershell
+# Activate virtual environment (Windows PowerShell)
+.\.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"
+
+# Run the full deterministic 26-test offline suite (HF inference mocked)
+pytest -v
+```
+
+**Pre-generated, sanitized artifacts committed for offline inspection:**
+- Visual Reports (open locally in any browser): `reports/generated/report_all.html`, `reports/generated/report_HKEX.html`, `reports/generated/report_KRX.html`
+- Unified Run Manifest & Stage Reconciliation: `reports/generated/run_manifest.json`, `reports/generated/data_quality_report.json`
+- Quantitative Walk-Forward & Conformal Evaluation: `reports/generated/metrics.json`
+- Auditable Gold Set (`rubric-v2.1`, 75 items + KR chronological audit): `reports/generated/gold_eval_75_v1.csv`, `reports/generated/gold_evaluation.json`, `reports/generated/korean_error_analysis.json`
+- Append-Only Tamper-Evident Ledgers: `reports/generated/prediction_ledger.jsonl`, `reports/generated/realized_checks.jsonl`
+- Non-PII Sample Tables (`buckets=135`, `levels=30`, `preds=20`, `bars=600`): `data/sample/`
+
+---
+
+## 2. Apify Actors & External API Registry
+
+All market, social, and news ingestion uses **only** official **Apify** actors and **Exa** search (`exa-py`). Local sentiment routing (`hf_hybrid`) runs on CPU/GPU via cached open-weights HuggingFace models (`ProsusAI/finbert`, `snunlp/KR-FinBert-SC`, `hw2942/bert-base-chinese-finetuning-financial-news-sentiment-v2`) with zero extra paid API keys required.
+
+| Exchange | Stream | Actor / API Slug | Canonical Actor ID | Notes |
 |---|---|---|---|---|
 | HKEX | LIHKG (Keyword + Search) | `claude_code_reviewer/lihkg-scraper-en` | `PJDFRxJdpPknN9nYn` | Thread search + Finance board `catIds=["15"]`; fallback `pwCnD34epqg3YfeMB` |
-| HKEX | LIHKG (Megathread Replies) | `thescrapelab/lihkg-posts-replies` | `LglGOvjs9zaGTR2vi` | Low-cost per-reply scraper used on `4185234` (`hi 淡友 HSI`) and HKEX/BYD threads (`$0.0007`/item) |
-| HKEX / KRX | Telegram (Public Channels) | `pomlabs/telegram-channel-scraper` | `hcagb7uhGdnhn2kmd` | Public `t.me/s/<channel>` previews; fallback `alexmorain/telegram-channel-scraper` (`GEt2zRzZxbWqVpjhx`) |
-| KRX | Naver 종목토론실 (Social Primary) | `hgservices/naver-stock-discussion-scraper` | `xXFbG2oX6UpaPtcTC` | Filters out `postType == itemNewsPrice` auto-alerts; supports newest-first `maxResults` only (no page/cursor pagination) |
-| HKEX / KRX | Historical OHLCV Prices | `newpo/historical-stock-prices` | `YWZJS3JOlxhGhb9io` | Batched 5-year daily OHLCV bars for all 10 tickers |
-| KRX | KRX OHLCV Cross-Check | `huggable_quote/krx-stock-scraper` | `fOzr1Krr5KqS139By` | Optional 10-day KRX KOSPI/KOSDAQ cross-check (`mode="stock_detail"`) |
-| KRX | Naver Finance (Optional) | `parseforge/naver-finance-scraper` | `hfcdSLPz4pVMWKqyo` | Fundamental/price cross-check (does not cover 종목토론실 discussion boards) |
+| HKEX | LIHKG (Megathread Replies) | `thescrapelab/lihkg-posts-replies` | `LglGOvjs9zaGTR2vi` | Low-cost per-reply scraper extracting ticker mentions from bodies |
+| HKEX / KRX | Telegram (Public Channels) | `pomlabs/telegram-channel-scraper` | `hcagb7uhGdnhn2kmd` | Public `t.me/s/<channel>` previews; fallback `GEt2zRzZxbWqVpjhx` |
+| KRX | Naver 종목토론실 (Primary) | `hgservices/naver-stock-discussion-scraper` | `xXFbG2oX6UpaPtcTC` | Filters `itemNewsPrice` alerts; newest-first `maxResults` only (no cursor pagination) |
+| HKEX / KRX | Historical OHLCV Prices (5y) | `newpo/historical-stock-prices` | `YWZJS3JOlxhGhb9io` | Batched 5-year daily OHLCV bars across all 10 tickers |
+| KRX | KRX OHLCV Cross-Check (10d) | `huggable_quote/krx-stock-scraper` | `fOzr1Krr5KqS139By` | Optional KRX daily bar cross-check (`mode="stock_detail"`) |
+| KRX | Naver Finance Cross-Check | `parseforge/naver-finance-scraper` | `hfcdSLPz4pVMWKqyo` | Supplemental price/fundamental check |
+| HKEX / KRX | Financial News (10d) | `exa.com` (`exa-py`) | `exa-py` | Search + highlights with strict `date_confidence` gating (`tavily.enabled: false`) |
 
-## Reproducing Full Pipeline
+---
 
-1. Copy `.env.example` to `.env` and set **`APIFY_TOKEN`** and **`EXA_API_KEY`**.
-2. Activate `.venv` and install package: `pip install -e ".[dev]"`.
-3. Verify offline test suite (`pytest -v`) and config invariants (`hsp doctor`).
-4. Execute Day 1 dry-run & live collection:
-   - `hsp ingest-all --dry-run`
-   - `hsp ingest-market --range 5y` -> `hsp ingest-social` -> `hsp ingest-news` -> `hsp audit-quality`
-5. Execute Stage 2–4 sentiment, levels, modeling, and reports:
-   - `hsp run-pipeline` (runs default Option 2 `hf_hybrid` transformer router on GPU/CPU -> causal Support/Resistance -> purged walk-forward + sentiment overlay ablation -> conformal $n+1$ prediction ledger -> Plotly HTML reports)
-   - *(Optional)* Add `GEMINI_API_KEY` to `.env` and run `hsp score-sentiment --backend auto --compare-llm` to benchmark local HuggingFace against `gemini-2.5-flash` on the 150-post stratified gold sample (`reports/generated/gold_comparison.json`).
+## 3. Full Live End-to-End Reproduction (With `.env` Tokens)
 
-Every external API call writes immutable SHA-256 hashed raw JSONL snapshots to `data/raw/<provider>/<run_id>.jsonl` and logs `actor_id`, `build`, `run_id`, `dataset_id`, `input_hash`, and `cost_usd` in DuckDB table `source_runs`.
+```powershell
+# 1. Configure .env from .env.example with APIFY_TOKEN and EXA_API_KEY
+hsp doctor
+
+# 2. Dry-run and ingest live market (5y), social (10d), and news (10d) data
+hsp ingest-all --dry-run
+hsp ingest-market --range 5y
+hsp ingest-social
+hsp ingest-news
+hsp audit-quality
+
+# 3. Run full post-ingestion NLP, S/R levels, feature matrix, walk-forward eval & reports
+hsp run-pipeline
+
+# 4. Safe post-close verification against finalized session bars (append-only)
+hsp score
+
+# 5. Export clean disjoint holdout CSV or run strict 1-to-1 gold evaluation
+hsp gold-blind --n-per-lang 100 --exclude-csv reports/generated/gold_eval_75_v1.csv --out data/gold/gold_holdout_clean.csv
+hsp eval-gold --backend hf_hybrid
+
+# 6. Rebuild reconciled reports, run_manifest.json, and non-PII samples
+hsp build-report
+hsp export-sample
+```
+
+Every external API call archives immutable SHA-256 hashed raw JSONL snapshots under `data/raw/<provider>/<run_id>.jsonl` and logs `actor_id`, `build`, `run_id`, `dataset_id`, `input_hash`, and `cost_usd` in DuckDB (`source_runs`).

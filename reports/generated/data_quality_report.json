@@ -170,9 +170,9 @@
       "source": "lihkg",
       "total_posts": 31,
       "valid_unique_posts": 30,
-      "days_with_valid_posts": 3,
+      "days_with_valid_posts": 2,
       "total_trading_days": 9,
-      "coverage_score": 0.333
+      "coverage_score": 0.222
     },
     {
       "exchange": "HKEX",
@@ -190,9 +190,9 @@
       "source": "ALL",
       "total_posts": 33,
       "valid_unique_posts": 32,
-      "days_with_valid_posts": 5,
+      "days_with_valid_posts": 4,
       "total_trading_days": 9,
-      "coverage_score": 0.556
+      "coverage_score": 0.444
     },
     {
       "exchange": "HKEX",
@@ -220,9 +220,9 @@
       "source": "lihkg",
       "total_posts": 3,
       "valid_unique_posts": 3,
-      "days_with_valid_posts": 1,
+      "days_with_valid_posts": 0,
       "total_trading_days": 9,
-      "coverage_score": 0.111
+      "coverage_score": 0.0
     },
     {
       "exchange": "HKEX",
@@ -230,9 +230,9 @@
       "source": "telegram",
       "total_posts": 1,
       "valid_unique_posts": 1,
-      "days_with_valid_posts": 1,
+      "days_with_valid_posts": 0,
       "total_trading_days": 9,
-      "coverage_score": 0.111
+      "coverage_score": 0.0
     },
     {
       "exchange": "HKEX",
@@ -240,9 +240,9 @@
       "source": "ALL",
       "total_posts": 4,
       "valid_unique_posts": 4,
-      "days_with_valid_posts": 1,
+      "days_with_valid_posts": 0,
       "total_trading_days": 9,
-      "coverage_score": 0.111
+      "coverage_score": 0.0
     },
     {
       "exchange": "HKEX",
@@ -350,9 +350,9 @@
       "source": "telegram",
       "total_posts": 100,
       "valid_unique_posts": 94,
-      "days_with_valid_posts": 7,
+      "days_with_valid_posts": 6,
       "total_trading_days": 9,
-      "coverage_score": 0.778
+      "coverage_score": 0.667
     },
     {
       "exchange": "KRX",
@@ -360,9 +360,9 @@
       "source": "ALL",
       "total_posts": 200,
       "valid_unique_posts": 194,
-      "days_with_valid_posts": 7,
+      "days_with_valid_posts": 6,
       "total_trading_days": 9,
-      "coverage_score": 0.778
+      "coverage_score": 0.667
     },
     {
       "exchange": "KRX",
@@ -419,7 +419,7 @@
     "Run apify_naver_20261207T184700Z_e5852f36 (apify_naver) flagged TRUNCATED at 500 items.",
     "Low 10d trading-day coverage for 0700.HK (1/9 sessions, 5 posts).",
     "Low 10d trading-day coverage for 1810.HK (1/9 sessions, 1 posts).",
-    "Low 10d trading-day coverage for 3690.HK (1/9 sessions, 4 posts).",
+    "Low 10d trading-day coverage for 3690.HK (0/9 sessions, 4 posts).",
     "Low 10d trading-day coverage for 1211.HK (2/9 sessions, 23 posts).",
     "Low 10d trading-day coverage for 000660.KS (3/9 sessions, 116 posts).",
     "Low 10d trading-day coverage for 035720.KS (3/9 sessions, 189 posts)."
