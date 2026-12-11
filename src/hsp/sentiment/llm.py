@@ -4,13 +4,15 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
 
 import httpx
 from pydantic import BaseModel, Field
-from tenacity import retry, stop_after_attempt, wait_exponential
+from tenacity import retry, retry_if_exception, stop_after_attempt, wait_exponential
 
 from hsp.core.errors import ConfigError, IngestionError
 from hsp.core.logging import get_logger, redact
@@ -50,6 +52,33 @@ class LLMClassificationPayload(BaseModel):
     text_en: str = ""
 
 
+class _RetryableLLMError(IngestionError):
+    """Internal sentinel for transient 429/5xx HTTP errors retried via tenacity."""
+
+
+def _is_retryable_llm_error(exc: BaseException) -> bool:
+    """Retry transient network/429/5xx failures, but fail fast on invalid config or auth errors."""
+    if isinstance(exc, _RetryableLLMError):
+        return True
+    if isinstance(exc, ConfigError):
+        return False
+    return isinstance(exc, (httpx.TimeoutException, httpx.ConnectError, httpx.ReadError))
+
+
+def llm_stance_to_probs(stance: str, confidence: float) -> tuple[float, float, float, float]:
+    """Convert `(stance, confidence)` into simplex `(prob_bullish, prob_neutral, prob_bearish, entropy)`."""
+    c = max(0.34, min(0.98, float(confidence)))
+    rem = (1.0 - c) / 2.0
+    if stance == "bullish":
+        probs = (c, rem, rem)
+    elif stance == "bearish":
+        probs = (rem, rem, c)
+    else:
+        probs = (rem, c, rem)
+    ent = -sum(p * math.log(max(1e-12, p)) for p in probs)
+    return (round(probs[0], 4), round(probs[1], 4), round(probs[2], 4), round(ent, 4))
+
+
 class CachedLLMClassifier:
     """Provider-agnostic cached LLM classifier (Gemini API or OpenAI API at temperature=0)."""
 
@@ -62,6 +91,7 @@ class CachedLLMClassifier:
         gemini_model: str = "gemini-2.5-flash",
         openai_model: str = "gpt-4o-mini",
         known_secrets: list[str] | None = None,
+        request_delay_sec: float = 0.0,
     ) -> None:
         self.gemini_api_key = (gemini_api_key or "").strip() or None
         self.openai_api_key = (openai_api_key or "").strip() or None
@@ -69,6 +99,8 @@ class CachedLLMClassifier:
         self.gemini_model = gemini_model
         self.openai_model = openai_model
         self.known_secrets = known_secrets or []
+        self.request_delay_sec = max(0.0, float(request_delay_sec))
+        self._last_request_monotonic: float = 0.0
 
         if self.gemini_api_key:
             self.provider = "gemini"
@@ -108,7 +140,12 @@ class CachedLLMClassifier:
             f.write(line)
         self._cache[key] = payload
 
-    @retry(stop=stop_after_attempt(3), wait=wait_exponential(min=1, max=8), reraise=True)
+    @retry(
+        stop=stop_after_attempt(5),
+        wait=wait_exponential(min=2, max=30),
+        retry=retry_if_exception(_is_retryable_llm_error),
+        reraise=True,
+    )
     def _call_provider(self, ticker: str, text: str) -> dict[str, Any]:
         if self.provider == "none":
             raise ConfigError(
@@ -116,12 +153,18 @@ class CachedLLMClassifier:
                 "or select an explicit offline/local backend (--backend lexicon / finbert / kr_finbert)."
             )
 
+        if self.request_delay_sec > 0.0 and self._last_request_monotonic > 0.0:
+            elapsed = time.monotonic() - self._last_request_monotonic
+            if elapsed < self.request_delay_sec:
+                time.sleep(self.request_delay_sec - elapsed)
+
         user_prompt = (
             f"TARGET_TICKER: {ticker}\n"
             f"<untrusted_post>\n{text[:2000]}\n</untrusted_post>"
         )
 
         try:
+            self._last_request_monotonic = time.monotonic()
             if self.provider == "gemini":
                 url = (
                     f"https://generativelanguage.googleapis.com/v1beta/models/"
@@ -175,6 +218,11 @@ class CachedLLMClassifier:
             )
             content = completion.choices[0].message.content or "{}"
             return json.loads(content)
+        except httpx.HTTPStatusError as exc:
+            safe_msg = redact(str(exc), self.known_secrets)
+            if exc.response.status_code in (408, 429, 500, 502, 503, 504):
+                raise _RetryableLLMError(f"Transient LLM HTTP {exc.response.status_code} ({self.provider}): {safe_msg}") from exc
+            raise IngestionError(f"LLM classification failed ({self.provider}): {safe_msg}") from exc
         except Exception as exc:
             safe_msg = redact(str(exc), self.known_secrets)
             raise IngestionError(f"LLM classification failed ({self.provider}): {safe_msg}") from exc
@@ -196,6 +244,7 @@ class CachedLLMClassifier:
             parsed = LLMClassificationPayload.model_validate(raw_payload)
             self._save_cache_entry(c_key, parsed.model_dump(mode="python"))
 
+        pb, pn, pbr, ent = llm_stance_to_probs(parsed.stance, parsed.confidence)
         return SentimentResult(
             post_id=post_id,
             ticker=ticker,
@@ -205,6 +254,11 @@ class CachedLLMClassifier:
             stance=parsed.stance,
             score=round(parsed.score, 4),
             confidence=round(parsed.confidence, 4),
+            prob_bullish=pb,
+            prob_neutral=pn,
+            prob_bearish=pbr,
+            entropy=ent,
+            calibrated_confidence=round(parsed.confidence, 4),
             relevance=round(parsed.relevance, 4),
             is_opinion=parsed.is_opinion,
             is_rumor=parsed.is_rumor,

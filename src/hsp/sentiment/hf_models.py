@@ -10,13 +10,18 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal
 
+from hsp.core.logging import get_logger, redact
 from hsp.sentiment.lexicon import (
     _SARCASM_RE,
     classify_lexicon,
     compute_prob_entropy,
     compute_text_hash,
 )
+from hsp.sentiment.llm import llm_stance_to_probs
 from hsp.sentiment.models import SentimentResult
+
+log = get_logger("hsp.sentiment.hf_models")
+_URL_STRIP_RE = re.compile(r"https?://\S+", flags=re.IGNORECASE)
 
 _FINBERT_ID = "ProsusAI/finbert"
 _KR_FINBERT_ID = "snunlp/KR-FinBert-SC"
@@ -210,10 +215,13 @@ class LocalFinBertClassifier:
 
 
 class HybridLocalTransformerClassifier:
-    """Default zero-API-key multilingual sentiment router with deterministic SHA-256 disk cache.
+    """Two-layer multilingual sentiment router with optional selective Gemini/LLM escalation.
 
-    Routes English -> `ProsusAI/finbert`, Korean -> `snunlp/KR-FinBert-SC`,
-    and Chinese/Cantonese/mixed -> `hw2942/bert-base-chinese-finetuning-financial-news-sentiment-v2`.
+    Layer 1: Local HuggingFace router (`ProsusAI/finbert` -> EN, `snunlp/KR-FinBert-SC` -> KR,
+    `hw2942/bert-base-chinese-finetuning-financial-news-sentiment-v2` -> ZH) + lexicon rescue + abstention gate.
+    Layer 2 (when `llm_classifier` with `GEMINI_API_KEY` / `OPENAI_API_KEY` is provided):
+    selectively escalates sarcastic, ambiguous, abstained, or colloquial low-confidence ZH/KR items
+    to `CachedLLMClassifier` (`gemini-2.5-flash`) with deterministic SHA-256 disk caching.
     """
 
     def __init__(
@@ -226,6 +234,9 @@ class HybridLocalTransformerClassifier:
         min_relevance_for_stance: float = 0.45,
         min_calibrated_conf: float = 0.42,
         max_entropy: float = 1.04,
+        llm_classifier: Any | None = None,
+        hybrid_mode: Literal["local", "selective", "all"] = "selective",
+        max_llm_escalations: int | None = 300,
     ) -> None:
         self.cache_path = cache_path
         self.enable_zh_rescue = enable_zh_rescue
@@ -234,9 +245,103 @@ class HybridLocalTransformerClassifier:
         self.min_relevance_for_stance = min_relevance_for_stance
         self.min_calibrated_conf = min_calibrated_conf
         self.max_entropy = max_entropy
+        self.llm_classifier = llm_classifier
+        self.hybrid_mode = hybrid_mode
+        self.max_llm_escalations = max_llm_escalations
         self._models: dict[str, LocalFinBertClassifier] = {}
         self._cache: dict[str, dict[str, Any]] = {}
+        self.last_run_stats: dict[str, Any] = {}
         self._load_cache()
+
+    def _should_escalate_to_llm(
+        self,
+        res: SentimentResult,
+        text: str,
+        route: Literal["kr", "zh", "en"],
+        rel: float,
+    ) -> tuple[bool, int]:
+        """Return `(should_escalate, priority_rank)` (lower rank = escalated first)."""
+        non_url = re.sub(r"\s+", " ", _URL_STRIP_RE.sub(" ", text or "")).strip()
+        if len(non_url) < 8:
+            return False, 99
+        if self.hybrid_mode == "all":
+            return True, 1
+        if res.sarcasm_suspected or (
+            res.is_abstained
+            and res.abstain_reason in ("SARCASM_SUSPECTED", "HIGH_ENTROPY_AMBIGUOUS", "LOW_CALIBRATED_CONFIDENCE")
+        ):
+            return True, 0
+        if route in ("zh", "kr") and res.stance == "neutral" and (res.calibrated_confidence or res.confidence) < 0.72 and rel >= 0.35:
+            return True, 1
+        if res.is_abstained and res.abstain_reason == "LOW_ENTITY_RELEVANCE" and rel >= 0.20:
+            return True, 2
+        return False, 99
+
+    @staticmethod
+    def _fuse_with_llm(res: SentimentResult, llm_res: SentimentResult, *, sarcasm: bool) -> SentimentResult:
+        """Fuse Layer-1 HF output with Layer-2 Gemini/LLM classification preserving calibrated simplex."""
+        if (
+            llm_res.prob_bullish is not None
+            and llm_res.prob_neutral is not None
+            and llm_res.prob_bearish is not None
+        ):
+            lp = (llm_res.prob_bullish, llm_res.prob_neutral, llm_res.prob_bearish)
+        else:
+            lp = llm_stance_to_probs(llm_res.stance, llm_res.confidence)[:3]
+
+        eff_sarcasm = bool(sarcasm or llm_res.sarcasm_suspected)
+        has_hf_probs = (
+            res.prob_bullish is not None
+            and res.prob_neutral is not None
+            and res.prob_bearish is not None
+        )
+        if eff_sarcasm or not has_hf_probs:
+            pb, pn, pbr = lp
+            blended_score = float(llm_res.score)
+        else:
+            pb = 0.80 * lp[0] + 0.20 * float(res.prob_bullish or 0.0)
+            pn = 0.80 * lp[1] + 0.20 * float(res.prob_neutral or 0.0)
+            pbr = 0.80 * lp[2] + 0.20 * float(res.prob_bearish or 0.0)
+            tot = max(1e-9, pb + pn + pbr)
+            pb, pn, pbr = pb / tot, pn / tot, pbr / tot
+            blended_score = 0.80 * float(llm_res.score) + 0.20 * float(res.score)
+
+        ent = compute_prob_entropy(pb, pn, pbr)
+        eff_conf = max(float(llm_res.confidence), max(pb, pn, pbr))
+        eff_rel = round(max(0.0, min(1.0, float(llm_res.relevance))), 3)
+
+        is_abstained = False
+        abstain_reason: str | None = None
+        if llm_res.is_promo or eff_rel < 0.35:
+            is_abstained = True
+            abstain_reason = "LLM_PROMO_OR_OFFTOPIC"
+        elif float(llm_res.confidence) < 0.42:
+            is_abstained = True
+            abstain_reason = "LLM_LOW_CONFIDENCE"
+
+        return res.model_copy(
+            update={
+                "backend": "hf_hybrid",
+                "model_version": f"{res.model_version}+{llm_res.model_version}",
+                "prompt_version": f"hybrid-{res.prompt_version}+{llm_res.prompt_version}",
+                "stance": llm_res.stance,
+                "score": round(max(-1.0, min(1.0, blended_score)), 4),
+                "confidence": round(min(1.0, eff_conf), 4),
+                "prob_bullish": round(pb, 4),
+                "prob_neutral": round(pn, 4),
+                "prob_bearish": round(pbr, 4),
+                "entropy": ent,
+                "calibrated_confidence": round(min(1.0, eff_conf), 4),
+                "is_abstained": is_abstained,
+                "abstain_reason": abstain_reason,
+                "relevance": eff_rel,
+                "is_opinion": bool(llm_res.is_opinion),
+                "is_rumor": bool(llm_res.is_rumor),
+                "is_promo": bool(llm_res.is_promo),
+                "sarcasm_suspected": eff_sarcasm,
+                "text_en": str(llm_res.text_en or "")[:200],
+            }
+        )
 
     @staticmethod
     def cache_key(ticker: str, route: str, text: str) -> str:
@@ -422,4 +527,57 @@ class HybridLocalTransformerClassifier:
                     )
 
             final_results.append(res)
+
+        llm_active = (
+            self.llm_classifier is not None
+            and getattr(self.llm_classifier, "provider", "none") != "none"
+            and self.hybrid_mode != "local"
+        )
+        stats: dict[str, Any] = {
+            "total": len(final_results),
+            "hybrid_mode": self.hybrid_mode if llm_active else "local",
+            "llm_provider": getattr(self.llm_classifier, "provider", "none") if llm_active else "none",
+            "llm_model": getattr(self.llm_classifier, "model_version", "none") if llm_active else "none",
+            "llm_escalated": 0,
+            "llm_rescued_from_abstain": 0,
+            "llm_rejected_offtopic": 0,
+            "llm_errors": 0,
+        }
+
+        if llm_active and final_results:
+            candidates: list[tuple[int, int]] = []
+            for idx, ((pid, ticker, text, ts, rel), res) in enumerate(zip(items, final_results)):
+                route = detect_script_route(text)
+                esc, prio = self._should_escalate_to_llm(res, text, route, rel)
+                if esc:
+                    candidates.append((prio, idx))
+
+            candidates.sort(key=lambda pair: (pair[0], pair[1]))
+            if self.max_llm_escalations is not None and self.hybrid_mode != "all":
+                candidates = candidates[: max(0, int(self.max_llm_escalations))]
+
+            known_secrets = list(getattr(self.llm_classifier, "known_secrets", []) or [])
+            for _, idx in candidates:
+                pid, ticker, text, ts, _ = items[idx]
+                layer1_res = final_results[idx]
+                sarcasm = bool(layer1_res.sarcasm_suspected or _SARCASM_RE.search(text or ""))
+                try:
+                    llm_res = self.llm_classifier.classify(
+                        post_id=pid,
+                        ticker=ticker,
+                        text=text,
+                        created_at_utc=ts,
+                    )
+                    fused = self._fuse_with_llm(layer1_res, llm_res, sarcasm=sarcasm)
+                    final_results[idx] = fused
+                    stats["llm_escalated"] += 1
+                    if layer1_res.is_abstained and not fused.is_abstained:
+                        stats["llm_rescued_from_abstain"] += 1
+                    elif fused.abstain_reason == "LLM_PROMO_OR_OFFTOPIC":
+                        stats["llm_rejected_offtopic"] += 1
+                except Exception as exc:
+                    stats["llm_errors"] += 1
+                    log.warning("Layer-2 LLM escalation fallback to Layer-1 HF (%s): %s", ticker, redact(str(exc), known_secrets))
+
+        self.last_run_stats = stats
         return final_results

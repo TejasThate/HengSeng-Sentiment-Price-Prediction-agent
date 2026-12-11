@@ -595,11 +595,18 @@ def generate_visual_reports(
     try:
         origins = [str(r[0]) for r in cur.execute("SELECT DISTINCT data_origin FROM price_bars UNION SELECT DISTINCT data_origin FROM social_posts").fetchall()]
         backends = [str(r[0]) for r in cur.execute("SELECT DISTINCT backend FROM sentiment_posts").fetchall()]
+        llm_hybrid_cnt = int(
+            cur.execute(
+                "SELECT COUNT(*) FROM sentiment_posts WHERE backend = 'hf_hybrid' AND model_version LIKE '%+%'"
+            ).fetchone()[0]
+        )
     finally:
         cur.close()
 
     non_real = any(o in ("mock", "synthetic") for o in origins)
     sent_backend = ", ".join(backends) if backends else "unscored"
+    if llm_hybrid_cnt > 0:
+        sent_backend = f"{sent_backend} + gemini_layer2 ({llm_hybrid_cnt})"
     scorecard_rows = (wf_result or {}).get("scorecard", [])[:12]
     ablation_rows = (ablation_result or {}).get("ablation", [])
     ablation_n = (ablation_result or {}).get("n_sentiment_obs", 0)
@@ -693,6 +700,11 @@ def generate_run_manifest(
         bars_tot = int(cur.execute("SELECT COUNT(*) FROM price_bars").fetchone()[0])
         sent_tot = int(cur.execute("SELECT COUNT(*) FROM sentiment_posts").fetchone()[0])
         abs_tot = int(cur.execute("SELECT COUNT(*) FROM sentiment_posts WHERE COALESCE(is_abstained, FALSE)").fetchone()[0])
+        llm_hybrid_cnt = int(
+            cur.execute(
+                "SELECT COUNT(*) FROM sentiment_posts WHERE backend = 'hf_hybrid' AND model_version LIKE '%+%'"
+            ).fetchone()[0]
+        )
         max_bar_d = cur.execute("SELECT MAX(session_date) FROM price_bars").fetchone()[0]
     finally:
         cur.close()
@@ -736,6 +748,11 @@ def generate_run_manifest(
             "sentiment_en": "ProsusAI/finbert",
             "sentiment_kr": "snunlp/KR-FinBert-SC",
             "sentiment_zh": "hw2942/bert-base-chinese-finetuning-financial-news-sentiment-v2",
+            "sentiment_llm_hybrid": (
+                f"active ({llm_hybrid_cnt}/{sent_tot} Layer-2 LLM fused rows)"
+                if llm_hybrid_cnt > 0
+                else "inactive (local HF only — set GEMINI_API_KEY in .env to enable Layer-2 Gemini escalation)"
+            ),
             "forecasting_core": "PriceCore_Ensemble_v2_Conformal",
         },
         "overlay_policy": (ablation_result or {}).get("overlay_policy", {"news_enabled": False, "social_enabled": False}),

@@ -18,7 +18,7 @@ A reproducible, leakage-safe multi-exchange (`HKEX` + `KRX`) financial sentiment
 |---|---|---|
 | **Multi-Exchange Asset Universe** | 5 HKEX (`0700.HK`, `9988.HK`, `1810.HK`, `3690.HK`, `1211.HK`) & 5 KRX (`005930.KS`, `000660.KS`, `035420.KS`, `035720.KS`, `005380.KS`) | [`config/universe.yaml`](config/universe.yaml) · `12,261` daily bars |
 | **2+ Social Sources / Exchange + Exa** | HKEX: `LIHKG` + vetted institutional `Telegram`; KRX: `Naver 종목토론실` + vetted `Telegram`; `Exa.com` news | `906` valid unique social posts · `359` news items (`249` high-conf) |
-| **Multilingual Sentiment & Position** | Local `FinBERT` (EN) + `KR-FinBert-SC` + `ZH-FinBERT`, Empirical Bayes (`τ=5.0`) + Kish shrinkage, regex position & `S/R` levels | `gold-75-v1` (`n=73`): `67.1%` Acc / `0.671` Macro-F1 (see caveat) |
+| **Multilingual Sentiment & Position** | Two-layer hybrid: Layer-1 `FinBERT` + `KR-FinBert-SC` + `ZH-FinBERT`, Layer-2 selective `gemini-2.5-flash` escalation (auto when `GEMINI_API_KEY` is set), Empirical Bayes (`τ=5.0`) + Kish shrinkage, regex position & `S/R` levels | `gold-75-v1` (`n=73`, Layer-1 HF baseline): `67.1%` Acc / `0.671` Macro-F1 (see caveat) |
 | **Causal Walk-Forward & Conformal** | 35-feature `PriceCore_Ensemble_v2` across `46` purged folds (`9,216` OOS obs) + rolling per-ticker conformal `80%`/`90%` bands | `RMSE 0.02862` · Conformal `80.0%–81.5%` / `90.0%–91.6%` |
 | **Statistical Honesty Gate** | Date-clustered Diebold–Mariano tests + Benjamini–Hochberg FDR across 10 models; sparse `7`-session sentiment overlays gated **off** | `PriceOnly` (`0.02253`) beats `PlusSocial` (`0.02314`) & `PlusNews` (`0.02358`) |
 | **Prospective `n+1` Verification** | Append-only SHA-256 hash-chained `prediction_ledger.jsonl` & `realized_checks.jsonl` scoring finalized bars post-close | `20/20` bands hit · `12-08`: `3/10` (`2.13%` err) -> `12-09`: `6/10` (`1.36%` err) |
@@ -47,9 +47,10 @@ flowchart LR
         CAL["session_align.py<br/>UTC -> HKEX / KRX Cutoffs"]
     end
 
-    subgraph NLP["3. Multilingual Sentiment"]
+    subgraph NLP["3. Two-Layer Hybrid Sentiment"]
         direction TB
-        HF["EN FinBERT · KR-FinBert · ZH-FinBERT<br/>No-Lookahead Lexicon Rescue"]
+        HF["Layer 1: EN FinBERT · KR-FinBert · ZH-FinBERT<br/>No-Lookahead Lexicon Rescue"]
+        GEM["Layer 2: Selective Gemini 2.5 Flash<br/>Escalates Sarcasm & Low-Conf Cases"]
         SHR["Kish + Empirical Bayes (tau=5)<br/>Abstain Gate & Position Extractor"]
     end
 
@@ -68,7 +69,7 @@ flowchart LR
     S --> DQ --> CAL
     N --> DQ
     M --> CAL
-    CAL --> HF --> SHR --> ENS --> CNF --> LGR --> VIS
+    CAL --> HF --> GEM --> SHR --> ENS --> CNF --> LGR --> VIS
 ```
 
 ---
@@ -120,10 +121,12 @@ pytest -v
 cp .env.example .env
 # Populate APIFY_TOKEN and EXA_API_KEY (optionally GEMINI_API_KEY for optional LLM comparison)
 
-hsp doctor                    # Verify configs, DuckDB paths, and token readiness
+hsp doctor                    # Verify configs, DuckDB paths, and API/Gemini key readiness
 hsp ingest-all --dry-run      # Preview Apify & Exa ingestion payloads without spending credits
 hsp ingest-all                # Ingest 5y OHLCV + 10d LIHKG/Naver/Telegram + Exa news into DuckDB
-hsp run-pipeline              # Score sentiment -> S/R levels -> features -> walk-forward -> predict -> score -> reports
+hsp run-pipeline              # Two-layer HF+Gemini sentiment -> S/R levels -> walk-forward -> predict -> reports
+# Or re-score sentiment only after adding GEMINI_API_KEY:
+# hsp score-sentiment --hybrid-mode selective && hsp eval-gold && hsp build-report
 hsp score                     # Optional standalone check of finalized n+1 closes (append-only)
 hsp build-report              # Rebuild report_{HKEX,KRX,all}.html & reconcile run_manifest.json
 ```

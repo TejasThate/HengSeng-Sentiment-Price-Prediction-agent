@@ -728,3 +728,134 @@ def test_gold_pre_sampling_hygiene_filters_bare_urls_wrong_entity_and_disjoint(t
             assert col in bdf.columns
     finally:
         store.close()
+
+
+def test_hf_gemini_hybrid_selective_escalation_and_manifest(tmp_path: Path):
+    import json
+    import httpx
+    import respx
+    from hsp.reports import generate_run_manifest
+    from hsp.sentiment import CachedLLMClassifier, SentimentResult
+
+    ts = datetime(2026, 12, 7, 4, 0, tzinfo=UTC)
+    llm = CachedLLMClassifier(
+        gemini_api_key="AIzaFakeTestHybridKey123",
+        cache_path=tmp_path / "llm_cache.jsonl",
+        request_delay_sec=0.0,
+    )
+    clf = HybridLocalTransformerClassifier(
+        cache_path=tmp_path / "hf_cache.jsonl",
+        llm_classifier=llm,
+        hybrid_mode="selective",
+        max_llm_escalations=10,
+    )
+
+    mock_en = MagicMock()
+    mock_en.classify_batch.side_effect = lambda items, backend_label=None: [
+        SentimentResult(
+            post_id=it[0],
+            ticker=it[1],
+            backend="hf_hybrid",
+            model_version="ProsusAI/finbert",
+            prompt_version="hf-v2",
+            stance="bullish",
+            score=0.84,
+            confidence=0.92,
+            prob_bullish=0.92,
+            prob_neutral=0.05,
+            prob_bearish=0.03,
+            entropy=0.33,
+            calibrated_confidence=0.92,
+            relevance=it[4],
+            created_at_utc=it[3],
+        )
+        for it in items
+    ]
+    mock_zh = MagicMock()
+    mock_zh.classify_batch.side_effect = lambda items, backend_label=None: [
+        SentimentResult(
+            post_id=it[0],
+            ticker=it[1],
+            backend="hf_hybrid",
+            model_version="hw2942/zh-finbert",
+            prompt_version="hf-v2",
+            stance="neutral",
+            score=0.02,
+            confidence=0.40,
+            prob_bullish=0.33,
+            prob_neutral=0.40,
+            prob_bearish=0.27,
+            entropy=1.08,
+            calibrated_confidence=0.40,
+            relevance=it[4],
+            sarcasm_suspected="火棒" in it[2],
+            created_at_utc=it[3],
+        )
+        for it in items
+    ]
+    clf._models["en"] = mock_en
+    clf._models["zh"] = mock_zh
+
+    items = [
+        ("p_clean_en", "0700.HK", "Tencent cloud margins expanded strongly", ts, 0.90),
+        ("p_bare_url", "0700.HK", "https://t.me/s/test/123", ts, 0.40),
+        ("p_zh_sarc", "0700.HK", "恭喜接火棒 騰訊升得好假準備大跌", ts, 0.90),
+        ("p_zh_promo", "9988.HK", "阿里巴巴歡迎加入VIP收費投資群", ts, 0.70),
+    ]
+
+    def _gemini_handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content.decode("utf-8"))
+        user_txt = body["contents"][0]["parts"][0]["text"]
+        if "火棒" in user_txt:
+            payload = {
+                "stance": "bearish",
+                "score": -0.82,
+                "confidence": 0.91,
+                "relevance": 0.92,
+                "is_opinion": True,
+                "is_rumor": False,
+                "is_promo": False,
+                "sarcasm_suspected": True,
+                "text_en": "Sarcastic congrats on bagholding Tencent before drop.",
+            }
+        else:
+            payload = {
+                "stance": "bullish",
+                "score": 0.50,
+                "confidence": 0.80,
+                "relevance": 0.15,
+                "is_opinion": False,
+                "is_rumor": False,
+                "is_promo": True,
+                "sarcasm_suspected": False,
+                "text_en": "Paid investment group promo spam.",
+            }
+        return httpx.Response(200, json={"candidates": [{"content": {"parts": [{"text": json.dumps(payload)}]}}] })
+
+    with respx.mock(assert_all_called=True) as mock_http:
+        route = mock_http.post(
+            "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent"
+        ).mock(side_effect=_gemini_handler)
+        out = clf.classify_batch(items)
+
+    # Clean EN & bare URL skip Gemini -> only the 2 ZH tricky rows call Gemini
+    assert route.call_count == 2
+    assert out[0].model_version == "ProsusAI/finbert" and not out[0].is_abstained
+    assert out[1].is_abstained and out[1].abstain_reason == "LOW_ENTITY_RELEVANCE"
+    assert out[2].stance == "bearish" and out[2].score == -0.82
+    assert not out[2].is_abstained and "gemini-2.5-flash" in out[2].model_version
+    assert out[2].text_en.startswith("Sarcastic congrats")
+    assert out[3].is_abstained and out[3].abstain_reason == "LLM_PROMO_OR_OFFTOPIC"
+    assert clf.last_run_stats["llm_escalated"] == 2
+    assert clf.last_run_stats["llm_rescued_from_abstain"] == 1
+    assert clf.last_run_stats["llm_rejected_offtopic"] == 1
+
+    # Verify manifest reports active Gemini Layer-2 provenance accurately
+    reg = UniverseRegistry.from_yaml(ROOT / "config" / "universe.yaml")
+    store = DuckDBStore(tmp_path / "m2.duckdb", tmp_path / "p_m2")
+    try:
+        store.upsert_sentiment_posts(out)
+        man = generate_run_manifest(store, reg, tmp_path / "rep", base_dir=ROOT)
+        assert man["model_artifacts"]["sentiment_llm_hybrid"].startswith("active (2/4 Layer-2 LLM fused rows)")
+    finally:
+        store.close()

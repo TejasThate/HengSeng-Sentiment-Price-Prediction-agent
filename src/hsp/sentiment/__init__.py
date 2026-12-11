@@ -24,7 +24,7 @@ from hsp.sentiment.lexicon import (
     stance_to_position,
     summarize_ticker_positions,
 )
-from hsp.sentiment.llm import CachedLLMClassifier
+from hsp.sentiment.llm import CachedLLMClassifier, llm_stance_to_probs
 from hsp.sentiment.models import BucketSentiment, SentimentResult
 from hsp.sentiment.weighting import aggregate_sentiment_buckets, compute_age_normalised_engagement
 
@@ -46,6 +46,7 @@ __all__ = [
     "evaluate_sentiment_predictions",
     "export_versioned_public_gold",
     "extract_post_position",
+    "llm_stance_to_probs",
     "sample_blind_gold_set",
     "sample_gold_evaluation_set",
     "score_news_relevance",

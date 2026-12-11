@@ -97,8 +97,8 @@ def doctor() -> None:
         )
         table.add_row(
             "LLM Key (Gemini/OpenAI)",
-            "[green]SET[/green]" if llm_ok else "[yellow]OPTIONAL (not set)[/yellow]",
-            "Optional accuracy comparison on gold set (GEMINI_API_KEY)",
+            "[green]SET (Layer-2 Hybrid ACTIVE)[/green]" if llm_ok else "[yellow]OPTIONAL (not set)[/yellow]",
+            "Enables Layer-2 Gemini escalation in hf_hybrid + optional gold comparison (GEMINI_API_KEY)",
         )
         table.add_row(
             "Telegram Channels",
@@ -795,10 +795,12 @@ def export_sample(
 def score_sentiment(
     backend: str = typer.Option("auto", help="auto | hf_hybrid | llm | finbert | kr_finbert | zh_finbert | lexicon"),
     allow_fallback: bool = typer.Option(False, help="Allow lexicon fallback if transformers/LLM are unavailable."),
+    hybrid_mode: str = typer.Option("auto", help="Layer-2 LLM escalation in hf_hybrid: auto | selective | local | all"),
+    max_llm_escalations: int = typer.Option(300, help="Max selective Layer-2 LLM escalations per run."),
     compare_llm: bool = typer.Option(False, help="If GEMINI_API_KEY/OPENAI_API_KEY is set, also evaluate on gold sample."),
     max_items: Optional[int] = typer.Option(None, help="Optional cap on items per stream."),
 ) -> None:
-    """Run Option 2 default local HF router (or optional LLM) & aggregate shrunk session buckets."""
+    """Run two-layer HF router (+ optional selective Gemini escalation) & aggregate shrunk buckets."""
     import importlib.util
     import json
     from hsp.core.errors import ConfigError
@@ -850,8 +852,32 @@ def score_sentiment(
 
         results = []
         if chosen == "hf_hybrid":
+            req_mode = str(getattr(hybrid_mode, "default", hybrid_mode)).lower()
+            max_esc = int(getattr(max_llm_escalations, "default", max_llm_escalations))
+            if req_mode not in ("auto", "selective", "local", "all"):
+                raise ConfigError(f"Unknown hybrid_mode '{hybrid_mode}'. Expected: auto | selective | local | all.")
+            has_llm_key = bool(gem_key or oai_key)
+            if req_mode in ("selective", "all") and not has_llm_key:
+                raise ConfigError(
+                    f"hybrid_mode='{req_mode}' requires GEMINI_API_KEY or OPENAI_API_KEY in .env."
+                )
+            resolved_hybrid = "local" if (req_mode == "local" or not has_llm_key) else ("all" if req_mode == "all" else "selective")
+            llm_clf = (
+                CachedLLMClassifier(
+                    gemini_api_key=gem_key,
+                    openai_api_key=oai_key,
+                    cache_path=base / "data" / "cache" / "sentiment_llm_cache.jsonl",
+                    known_secrets=secrets.secret_values(),
+                    request_delay_sec=0.35,
+                )
+                if resolved_hybrid != "local"
+                else None
+            )
             clf_hf = HybridLocalTransformerClassifier(
-                cache_path=base / "data" / "cache" / "sentiment_hf_cache.jsonl"
+                cache_path=base / "data" / "cache" / "sentiment_hf_cache.jsonl",
+                llm_classifier=llm_clf,
+                hybrid_mode=resolved_hybrid,  # type: ignore[arg-type]
+                max_llm_escalations=max_esc,
             )
             batch = []
             for _, r in s_df.iterrows():
@@ -870,6 +896,17 @@ def score_sentiment(
                 batch.append((str(r["news_id"]), str(r["matched_ticker"]), txt, r["available_at_utc"].to_pydatetime(), rel))
             results = clf_hf.classify_batch(batch)
             bucket_backend = "hf_hybrid"
+            if clf_hf.last_run_stats.get("llm_provider", "none") != "none":
+                st = clf_hf.last_run_stats
+                console.print(
+                    f"Hybrid Layer-2 ({st['llm_provider']}/{st['llm_model']}, mode={st['hybrid_mode']}): "
+                    f"escalated={st['llm_escalated']}, rescued={st['llm_rescued_from_abstain']}, "
+                    f"rejected_offtopic={st['llm_rejected_offtopic']}, errors={st['llm_errors']}"
+                )
+            else:
+                console.print(
+                    "[yellow]Hybrid Layer-2 inactive (GEMINI_API_KEY not set in .env -> running Layer-1 local HF router only).[/yellow]"
+                )
         elif chosen == "llm":
             clf = CachedLLMClassifier(
                 gemini_api_key=gem_key,
@@ -1216,9 +1253,10 @@ def build_report() -> None:
 def run_pipeline(
     backend: str = typer.Option("auto", help="Sentiment backend: auto (hf_hybrid) | llm | lexicon"),
     allow_fallback: bool = typer.Option(False, help="Allow lexicon fallback if HF/LLM unavailable."),
+    hybrid_mode: str = typer.Option("auto", help="Layer-2 LLM escalation mode: auto | selective | local | all"),
 ) -> None:
     """Run full post-ingestion Day 2-4 pipeline: score -> levels -> features -> train-eval -> predict -> report."""
-    score_sentiment(backend=backend, allow_fallback=allow_fallback, compare_llm=True, max_items=None)
+    score_sentiment(backend=backend, allow_fallback=allow_fallback, hybrid_mode=hybrid_mode, compare_llm=True, max_items=None)
     build_levels()
     build_features(sr_tail_rows=30)
     train_eval(sr_tail_rows=30)

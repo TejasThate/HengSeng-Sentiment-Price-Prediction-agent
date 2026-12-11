@@ -11,7 +11,7 @@ This project is structured so a technical reviewer can verify **everything offli
 .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"
 
-# Run the full deterministic 26-test offline suite (HF inference mocked)
+# Run the full deterministic 27-test offline suite (HF & Gemini HTTP calls mocked)
 pytest -v
 ```
 
@@ -27,7 +27,7 @@ pytest -v
 
 ## 2. Apify Actors & External API Registry
 
-All market, social, and news ingestion uses **only** official **Apify** actors and **Exa** search (`exa-py`). Local sentiment routing (`hf_hybrid`) runs on CPU/GPU via cached open-weights HuggingFace models (`ProsusAI/finbert`, `snunlp/KR-FinBert-SC`, `hw2942/bert-base-chinese-finetuning-financial-news-sentiment-v2`) with zero extra paid API keys required.
+All market, social, and news ingestion uses **only** official **Apify** actors and **Exa** search (`exa-py`). Sentiment routing (`hf_hybrid`) is a two-layer engine: **Layer 1** runs cached open-weights HuggingFace models (`ProsusAI/finbert`, `snunlp/KR-FinBert-SC`, `hw2942/bert-base-chinese-finetuning-financial-news-sentiment-v2`), and **Layer 2** automatically activates selective `gemini-2.5-flash` escalation (`--hybrid-mode auto|selective|all`) whenever `GEMINI_API_KEY` is present in `.env` to resolve sarcasm, ambiguous entropy, and low-confidence ZH/KR forum slang.
 
 | Exchange | Stream | Actor / API Slug | Canonical Actor ID | Notes |
 |---|---|---|---|---|
@@ -45,7 +45,7 @@ All market, social, and news ingestion uses **only** official **Apify** actors a
 ## 3. Full Live End-to-End Reproduction (With `.env` Tokens)
 
 ```powershell
-# 1. Configure .env from .env.example with APIFY_TOKEN and EXA_API_KEY
+# 1. Configure .env from .env.example with APIFY_TOKEN, EXA_API_KEY, and optional GEMINI_API_KEY
 hsp doctor
 
 # 2. Dry-run and ingest live market (5y), social (10d), and news (10d) data
@@ -55,8 +55,12 @@ hsp ingest-social
 hsp ingest-news
 hsp audit-quality
 
-# 3. Run full post-ingestion NLP, S/R levels, feature matrix, walk-forward eval & reports
+# 3. Run full post-ingestion NLP (Layer-1 HF + Layer-2 Gemini if GEMINI_API_KEY set), levels, eval & reports
 hsp run-pipeline
+# To re-score sentiment after adding GEMINI_API_KEY without re-scraping Apify/Exa:
+# hsp score-sentiment --hybrid-mode selective
+# hsp eval-gold --backend hf_hybrid
+# hsp build-report
 
 # 4. Safe post-close verification against finalized session bars (append-only)
 hsp score
