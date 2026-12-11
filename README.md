@@ -113,7 +113,6 @@ pytest -v
 
 - **Open Visual Reports:** Open [`reports/generated/report_all.html`](reports/generated/report_all.html), [`report_HKEX.html`](reports/generated/report_HKEX.html), or [`report_KRX.html`](reports/generated/report_KRX.html) in any browser.
 - **Inspect Tracked Data & Metrics:** [`data/sample/`](data/sample/) contains sanitized CSV exports (`levels`, `predictions`, `price_bars_tail`, `sentiment_buckets`), while [`reports/generated/`](reports/generated/) holds `metrics.json`, `gold_evaluation.json`, `data_quality_report.json`, and hash-chained ledgers.
-- **Launch Interactive UI:** `hsp ui` starts the local Streamlit viewer ([`src/hsp/dashboard/app.py`](src/hsp/dashboard/app.py)) backed by tracked sample/report data.
 
 ### Option B — Full Live End-to-End Pipeline (With Reviewer Tokens)
 
@@ -121,13 +120,15 @@ pytest -v
 cp .env.example .env
 # Populate APIFY_TOKEN and EXA_API_KEY (optionally GEMINI_API_KEY for optional LLM comparison)
 
-hsp doctor          # Verify configs, DuckDB paths, and token readiness
-hsp run-pipeline    # Full 5y OHLCV + 10d social + Exa news + sentiment + walk-forward + report build
-hsp score           # Fetch finalized n+1 closes & append immutable entries to realized_checks.jsonl
-hsp build-report    # Rebuild report_{HKEX,KRX,all}.html & reconcile run_manifest.json
+hsp doctor                    # Verify configs, DuckDB paths, and token readiness
+hsp ingest-all --dry-run      # Preview Apify & Exa ingestion payloads without spending credits
+hsp ingest-all                # Ingest 5y OHLCV + 10d LIHKG/Naver/Telegram + Exa news into DuckDB
+hsp run-pipeline              # Score sentiment -> S/R levels -> features -> walk-forward -> predict -> score -> reports
+hsp score                     # Optional standalone check of finalized n+1 closes (append-only)
+hsp build-report              # Rebuild report_{HKEX,KRX,all}.html & reconcile run_manifest.json
 ```
 
-See [`docs/REPRODUCE.md`](docs/REPRODUCE.md) for actor parameters, gold evaluation commands (`hsp gold-blind`, `hsp eval-gold`), and budget guard settings (`apify_total_max_usd: 4.50`).
+> **Optional Live Streamlit UI:** Install `pip install -e ".[dashboard]"` and run `hsp dashboard` (reads your locally populated `data/hsp.duckdb` after ingestion). See [`docs/REPRODUCE.md`](docs/REPRODUCE.md) for actor parameters, gold evaluation commands (`hsp gold-blind`, `hsp eval-gold`), and budget guard settings (`apify_total_max_usd: 4.50`).
 
 ---
 
